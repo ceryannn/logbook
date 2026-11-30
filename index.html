@@ -188,7 +188,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v37'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v38'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -543,7 +543,7 @@ function editFlight(id){
     (s?$('#simreg'):regHome).appendChild(regLab);regHome.hidden=s;upd()};
   tSel.onchange=simUI;simUI();
   const shot=$('#shot'),sb=$('#scan');sb.onclick=()=>shot.click();
-  shot.onchange=async()=>{const file=shot.files[0];shot.value='';if(!file)return;sb.disabled=true;sb.textContent='Resim okunuyor…';
+  const runScan=async file=>{sb.disabled=true;sb.textContent='Resim okunuyor…';
     try{const o=await ocrImage(file,pct=>{const b=$('#scan');if(b)b.textContent='Resim okunuyor… %'+pct});const duty=parseDutyShot(o.text);
       if(duty.length){const pick=await dutyDialog(duty);if(pick&&pick.length){const n=await addDutyFlights(pick);toast(n+' uçuş eklendi. Ekip ve tescili uçuşa girip ekleyebilirsin.',5000);back()}return}
       const r=parseCrewShot(o.text);const got=[];
@@ -561,6 +561,8 @@ function editFlight(id){
       toast((got.length?'Okundu: '+got.join(', ')+'.':'Resimden bilgi okunamadı.')+(dup?' Dikkat: '+trDate(r.date)+' '+dup.flt+' zaten kayıtlı.':got.length?' Kontrol edip kaydet.':''),6000)}
     catch(e){toast(e.message||'Resim okunamadı')}
     finally{const b=$('#scan');if(b){b.disabled=false;b.textContent='Resimden tarat'}}};
+  shot.onchange=()=>{const file=shot.files[0];shot.value='';if(file)runScan(file)};
+  if(sharedFile){const sf=sharedFile;sharedFile=null;setTimeout(()=>runScan(sf),0)} /* Paylaş menüsünden gelen resim */
   $('#f_off').oninput=upd;$('#f_on').oninput=upd;
   ['dep','arr'].forEach(k=>{const i=$('#f_'+k);autoc(i,aptSource);i.addEventListener('input',()=>{$('#c_'+k).textContent=city(i.value)})});
   const slotPilot=k=>{const i=$('#f_'+k),v=i.value.trim(),pid=i.dataset.pid||'';if(!v)return null;if(pid&&!pid.startsWith('new:'))return pilotById(pid);if(pid)return null;return pilotByName(v)};
@@ -1110,12 +1112,17 @@ function renderSettings(){
     download(`logbook-${isoToday()}.csv`,'﻿'+[cols.map(c=>cell(c[1])).join(';'),...rows].join('\r\n'),'text/csv')};
 }
 
+/* Android Paylaş menüsünden gelen resim (servis çalışanı önbelleğe koyar, uygulama ?share=1 ile açılır) */
+let sharedFile=null;
+async function takeShared(){try{const c=await caches.open('share-inbox');const r=await c.match('shared-image');if(!r)return null;const b=await r.blob();await c.delete('shared-image');return b.size?b:null}catch{return null}}
 /* ---------- Başlat ---------- */
 (async()=>{
   try{navigator.storage?.persist?.()}catch{}
   await load();fillLists();
   const code=location.hash.startsWith('#kurulum=')?location.hash.slice(1):null;
-  history.replaceState({v:'list'},'',location.pathname+location.search);render();setSync(sync?'ok':'off');
+  const shareMode=new URLSearchParams(location.search).has('share');
+  history.replaceState({v:'list'},'',location.pathname+(shareMode?'':location.search));render();
+  if(shareMode){sharedFile=await takeShared();if(sharedFile)nav({v:'editFlight',id:null});else toast('Paylaşılan resim alınamadı. Uygulamada Resimden tarat ile seçebilirsin.')}setSync(sync?'ok':'off');
   if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
   $('#sync').onclick=async()=>{const r=await runSync();if(r.ok)toast(r.got||r.sent?`${r.got} kayıt alındı, ${r.sent} gönderildi`:'Her şey güncel');else if(r.error)toast(r.error)};
   window.addEventListener('online',()=>runSync());

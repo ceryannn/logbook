@@ -1,4 +1,4 @@
-const CACHE = 'logbook-v37';
+const CACHE = 'logbook-v38';
 const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -7,13 +7,25 @@ self.addEventListener('install', e => {
 
 self.addEventListener('activate', e => {
   e.waitUntil(
-    caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+    caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE && k !== 'share-inbox').map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
 
 // Önce internetten dene (güncelleme gelsin), olmazsa önbellekten aç (uçakta da çalışsın)
 self.addEventListener('fetch', e => {
+  // Android "Paylaş" menüsünden gelen resim: önbelleğe koy, uygulamayı ?share=1 ile aç
+  if (e.request.method === 'POST' && new URL(e.request.url).pathname.endsWith('/share-target')) {
+    e.respondWith((async () => {
+      try {
+        const fd = await e.request.formData();
+        const f = fd.getAll('image').find(x => x && x.size);
+        if (f) { const c = await caches.open('share-inbox'); await c.put('shared-image', new Response(f, { headers: { 'Content-Type': f.type || 'image/jpeg' } })); }
+      } catch (err) {}
+      return Response.redirect(new URL('./?share=1', self.registration.scope).href, 303);
+    })());
+    return;
+  }
   if (e.request.method !== 'GET') return;
   e.respondWith(
     // Kendi dosyalarımız için tarayıcı önbelleğini atla: GitHub yeni sürümü yayınlayınca hemen gelsin
