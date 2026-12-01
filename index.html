@@ -192,7 +192,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v44'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v46'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -844,7 +844,11 @@ const crewOf=f=>[f.p1,f.p2,f.p3,f.p4,f.js,f.ins];
 const SLOTS=['p1','p2','p3','p4','js','ins'];
 /* Uçuştaki kişi: seçilmiş kayıt (f.pid) varsa o, yoksa isimden. Aynı isimli iki pilotta eski uçuşlar ikisinde de görünür; uçuşa girip doğru kişiyi seçince ayrılır. */
 function crewIndex(){const m=new Map(),inc=(k,f)=>{const e=m.get(k)||{n:0,m:0,d:''};e.n++;e.m+=f.blk||0;if(f.date>e.d)e.d=f.date;m.set(k,e)};
-  for(const f of flights)for(const s of SLOTS){const v=String(f[s]||'').trim();if(!v)continue;const id=f.pid&&f.pid[s];if(id)inc(id,f);else{const k=fold(v);if(k&&k!=='self')inc('n:'+k,f)}}return m}
+  for(const f of flights){let me=false;const seen=new Set(); /* aynı kişi bir uçuşta iki koltukta yazılı olsa da bir kez sayılır */
+    for(const s of SLOTS){const v=String(f[s]||'').trim();if(!v)continue;const k=fold(v);if(k==='self'){me=true;continue} /* SELF: her uçuş bir kez sayılır */
+      const id=f.pid&&f.pid[s],key=id||(k?'n:'+k:'');if(key&&!seen.has(key)){seen.add(key);inc(key,f)}}
+    if(me&&!f.sim)inc('n:self',f)} /* SELF: simülatör hariç, Özet'teki uçuş sayısıyla aynı */
+  return m}
 function pilotLast(p,idx){const a=(idx.get(p.id)||{}).d||'',b=(idx.get('n:'+fold(p.name))||{}).d||'';return a>b?a:b} /* birlikte son uçuş tarihi */
 let pilotSort=(()=>{try{return localStorage.getItem('pilotSort')||'az'}catch{return 'az'}})();
 function pilotCount(p,idx){return ((idx.get(p.id)||{}).n||0)+((idx.get('n:'+fold(p.name))||{}).n||0)}
@@ -893,7 +897,8 @@ function renderPilots(){
   const idx=crewIndex(), q=low(pilotQuery.trim());
   const qd=/^\d+$/.test(q)?sic0(q):'';const list=pilots.filter(p=>!q||(qd&&sic0(p.sicil).includes(qd))||low(p.name+' '+p.sicil+' '+(p.tel||'')+(showNotes?' '+p.note:'')).includes(q)).sort((a,b)=>a.name.localeCompare(b.name,'tr'));
   const recent=pilotSort==='recent';
-  if(recent){const L=new Map(list.map(p=>[p.id,pilotLast(p,idx)]));list.sort((a,b)=>(L.get(b.id)||'').localeCompare(L.get(a.id)||''))} /* sıralama sabit: aynı tarihte alfabetik kalır */
+  if(recent){for(let i=list.length-1;i>=0;i--)if(fold(list[i].name)==='self')list.splice(i,1); /* son uçuş sırasında SELF gösterilmez */
+    const L=new Map(list.map(p=>[p.id,pilotLast(p,idx)]));list.sort((a,b)=>(L.get(b.id)||'').localeCompare(L.get(a.id)||''))} /* sıralama sabit: aynı tarihte alfabetik kalır */
   main.innerHTML=`<div class="pqbar"><input class="search" id="pq" type="search" placeholder="Ara" value="${esc(pilotQuery)}"><button class="btn ghost" type="button" id="phup">Resim güncelle</button><input type="file" id="phshot" accept="image/*" multiple hidden></div>
   <div class="pmeta"><div class="meta">${list.length.toLocaleString('tr-TR')} pilot · ${pilots.filter(p=>p.note).length} notlu</div><div class="seg psort" role="group" aria-label="Sıralama"><button type="button" data-s="az">A–Z</button><button type="button" data-s="recent">Son uçuş</button></div></div><div class="list" id="pl"></div><button class="more" id="pmore" hidden>Daha fazla göster</button>`;
   const draw=()=>{
