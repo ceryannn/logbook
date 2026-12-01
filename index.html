@@ -86,6 +86,7 @@ a.btn{display:inline-block;text-align:center;text-decoration:none}
 .mx b{font:700 13px var(--mono)}.mx small{color:var(--mute);font-size:11px}
 .mx button{border:0;background:transparent;color:var(--mute);font-size:16px;line-height:1;width:24px;height:24px;border-radius:50%;cursor:pointer}
 .mx button:hover{background:var(--line);color:var(--fg)}
+.pmtile .mx{padding-right:9px}
 .mxadd{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
 .mxadd input{width:68px;padding:7px 8px;font:15px var(--mono);text-align:center;min-height:36px}
 .mxseg{grid-template-columns:1fr 1fr}.mxseg button{padding:7px 10px;font-size:13px}
@@ -188,7 +189,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v38'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v39'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -621,6 +622,10 @@ function renderStats(){
   const d28=since(isoMinus(27)), d90=since(isoMinus(89)), y12=since(isoMinus(364)), yr=real.filter(f=>f.date.startsWith(y));
   const ym=isoToday().slice(0,7), mo=real.filter(f=>f.date.startsWith(ym)), moName=new Date().toLocaleDateString('tr-TR',{month:'long'});
   const mx=settings.filter(s=>s.kind==='month'&&s.ym===ym).sort((a,b)=>String(a.id).localeCompare(String(b.id))), mxSum=mx.reduce((s,e)=>s+(+e.m||0),0);
+  /* Bir önceki ay: uçuşlar + o aya elle eklenen pas/sim süreleri (sadece gösterim) */
+  const pd=new Date();pd.setDate(1);pd.setMonth(pd.getMonth()-1);
+  const pym=pd.getFullYear()+'-'+String(pd.getMonth()+1).padStart(2,'0'), pmo=real.filter(f=>f.date.startsWith(pym)), pmName=pd.toLocaleDateString('tr-TR',{month:'long'});
+  const pmx=settings.filter(s=>s.kind==='month'&&s.ym===pym).sort((a,b)=>String(a.id).localeCompare(String(b.id))), pmxSum=pmx.reduce((s,e)=>s+(+e.m||0),0);
   const pf90=d90.filter(f=>f.pf==='SELF').length;
   const a330=d90.filter(f=>/^A330/.test(f.ac)), a350=d90.filter(f=>/^A350/.test(f.ac));
   const pfOf=a=>a.filter(f=>f.pf==='SELF').length;
@@ -644,6 +649,8 @@ function renderStats(){
     <div class="tile mtile"><div><div class="l">${esc(moName)} ayı</div><div class="v">${hm(sum(mo)+mxSum)}</div><div class="s">${mo.length} uçuş${mxSum?' · elle '+hm(mxSum):''}</div></div>
       <div class="mright">${mx.length?`<div class="mxl">${mx.map(e=>`<span class="mx"><b class="num">${hm(e.m)}</b><small>${esc(e.t)}</small><button type="button" data-id="${esc(e.id)}" aria-label="Sil">×</button></span>`).join('')}</div>`:''}
         <div class="mxadd"><input id="mxIn" placeholder="0:00" inputmode="decimal" autocomplete="off" aria-label="Süre"><div class="seg mxseg"><button type="button" data-t="pas">Pas</button><button type="button" data-t="sim">Sim</button></div><button type="button" class="btn" id="mxAdd">Ekle</button></div></div></div>
+    <div class="tile mtile pmtile"><div><div class="l">${esc(pmName)} ayı · geçen ay</div><div class="v">${hm(sum(pmo)+pmxSum)}</div><div class="s">${pmo.length} uçuş${pmxSum?' · elle '+hm(pmxSum):''}</div></div>
+      ${pmx.length?`<div class="mright"><div class="mxl">${pmx.map(e=>`<span class="mx"><b class="num">${hm(e.m)}</b><small>${esc(e.t)}</small></span>`).join('')}</div></div>`:''}</div>
     <div class="tile"><div class="l">Son 28 gün</div><div class="v">${hm(sum(d28))}</div><div class="s">${d28.length} uçuş</div></div>
     <div class="tile"><div class="l">Son 12 ay</div><div class="v">${hm(sum(y12))}</div><div class="s">${y12.length} uçuş</div></div>
     <div class="tile"><div class="l">${y} yılı</div><div class="v">${hm(sum(yr))}</div><div class="s">${yr.length} uçuş</div></div>
