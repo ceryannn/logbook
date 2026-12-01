@@ -191,7 +191,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v42'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v43'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -653,10 +653,9 @@ function renderStats(){
     <div class="tile${sum(d28)>100*60?' over':''}"><div class="l hl"><span>Son 28 gün</span><span class="lim">(limit: 100 saat)</span></div><div class="v">${hm(sum(d28))}</div><div class="s">${d28.length} uçuş</div></div>
     <div class="tile"><div class="l">Son 12 ay</div><div class="v">${hm(sum(y12))}</div><div class="s">${y12.length} uçuş</div></div>
     <div class="tile${sum(yr)>900*60?' over':''}"><div class="l hl"><span>${y} yılı</span><span class="lim">(limit: 900 saat)</span></div><div class="v">${hm(sum(yr))}</div><div class="s">${yr.length} uçuş</div></div>
-    <div class="tile"><div class="l">Son 90 gün PF</div><div class="v">${pf90}</div><div class="s">${d90.length} uçuşun içinde</div></div>
+    <div class="tile"><div class="l">Simülatör</div><div class="v">${hm(simT)}</div><div class="s">${sims.length} seans${sims[0]?' · son '+trDate(sims[0].date):''}</div></div>
     <div class="tile"><div class="l">Son 90 gün A330 PF</div><div class="v">${pfOf(a330)}</div><div class="s">${a330.length} A330 uçuşunun içinde</div></div>
     <div class="tile"><div class="l">Son 90 gün A350 PF</div><div class="v">${pfOf(a350)}</div><div class="s">${a350.length} A350 uçuşunun içinde</div></div>
-    <div class="tile"><div class="l">Simülatör</div><div class="v">${hm(simT)}</div><div class="s">${sims.length} seans${sims[0]?' · son '+trDate(sims[0].date):''}</div></div>
   </div>
   <h2>Uçak tiplerine göre</h2>
   <div style="overflow-x:auto"><table><tr><th>Tip</th><th class="r">Uçuş</th><th class="r">Süre</th><th class="r">Kaptan</th></tr>${tRows}</table></div>
