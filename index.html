@@ -169,7 +169,8 @@ textarea{min-height:90px;resize:vertical}
 .toast span{flex:1;min-width:0;overflow-wrap:anywhere}
 .toast button{flex:none;background:rgba(255,255,255,.12);color:#fff;border:0;border-radius:8px;padding:8px 14px;font:700 14px var(--sans);cursor:pointer}
 .toast button:active{background:rgba(255,255,255,.22)}
-.pqbar{display:flex;gap:8px;align-items:center}.pqbar .search{flex:1;min-width:0;margin:0}.pqbar .btn{flex:none;width:auto;margin:0;padding:10px 14px;white-space:nowrap}
+.pqbar{display:flex;gap:8px;align-items:center}
+.pmeta{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:8px 0}.pmeta .meta{margin:0}.seg.psort button{padding:6px 12px;font-size:13px;min-height:32px}.pqbar .search{flex:1;min-width:0;margin:0}.pqbar .btn{flex:none;width:auto;margin:0;padding:10px 14px;white-space:nowrap}
 .empty{text-align:center;color:var(--mute);padding:40px 10px}
 button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 [hidden]{display:none!important}
@@ -191,7 +192,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v43'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v44'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -842,8 +843,10 @@ async function cropByLines(img,lines,crew){
 const crewOf=f=>[f.p1,f.p2,f.p3,f.p4,f.js,f.ins];
 const SLOTS=['p1','p2','p3','p4','js','ins'];
 /* Uçuştaki kişi: seçilmiş kayıt (f.pid) varsa o, yoksa isimden. Aynı isimli iki pilotta eski uçuşlar ikisinde de görünür; uçuşa girip doğru kişiyi seçince ayrılır. */
-function crewIndex(){const m=new Map(),inc=(k,f)=>{const e=m.get(k)||{n:0,m:0};e.n++;e.m+=f.blk||0;m.set(k,e)};
+function crewIndex(){const m=new Map(),inc=(k,f)=>{const e=m.get(k)||{n:0,m:0,d:''};e.n++;e.m+=f.blk||0;if(f.date>e.d)e.d=f.date;m.set(k,e)};
   for(const f of flights)for(const s of SLOTS){const v=String(f[s]||'').trim();if(!v)continue;const id=f.pid&&f.pid[s];if(id)inc(id,f);else{const k=fold(v);if(k&&k!=='self')inc('n:'+k,f)}}return m}
+function pilotLast(p,idx){const a=(idx.get(p.id)||{}).d||'',b=(idx.get('n:'+fold(p.name))||{}).d||'';return a>b?a:b} /* birlikte son uçuş tarihi */
+let pilotSort=(()=>{try{return localStorage.getItem('pilotSort')||'az'}catch{return 'az'}})();
 function pilotCount(p,idx){return ((idx.get(p.id)||{}).n||0)+((idx.get('n:'+fold(p.name))||{}).n||0)}
 function flightHasPilot(f,p){const k=fold(p.name);return SLOTS.some(s=>{const v=String(f[s]||'').trim();if(!v)return false;const id=f.pid&&f.pid[s];return id?id===p.id:fold(v)===k})}
 const SLOT_LABEL={p1:'CM1',p2:'CM2',p3:'CM3',p4:'CM4',js:'Jump seat',ins:'Instructor'};
@@ -889,16 +892,19 @@ function renderPilots(){
   setHeader('Pilotlar',false,{label:showNotes?'Notları gizle':'Notları göster',fn:()=>toggleNotes(renderPilots)});
   const idx=crewIndex(), q=low(pilotQuery.trim());
   const qd=/^\d+$/.test(q)?sic0(q):'';const list=pilots.filter(p=>!q||(qd&&sic0(p.sicil).includes(qd))||low(p.name+' '+p.sicil+' '+(p.tel||'')+(showNotes?' '+p.note:'')).includes(q)).sort((a,b)=>a.name.localeCompare(b.name,'tr'));
+  const recent=pilotSort==='recent';
+  if(recent){const L=new Map(list.map(p=>[p.id,pilotLast(p,idx)]));list.sort((a,b)=>(L.get(b.id)||'').localeCompare(L.get(a.id)||''))} /* sıralama sabit: aynı tarihte alfabetik kalır */
   main.innerHTML=`<div class="pqbar"><input class="search" id="pq" type="search" placeholder="Ara" value="${esc(pilotQuery)}"><button class="btn ghost" type="button" id="phup">Resim güncelle</button><input type="file" id="phshot" accept="image/*" multiple hidden></div>
-  <div class="meta">${list.length.toLocaleString('tr-TR')} pilot · ${pilots.filter(p=>p.note).length} notlu</div><div class="list" id="pl"></div><button class="more" id="pmore" hidden>Daha fazla göster</button>`;
+  <div class="pmeta"><div class="meta">${list.length.toLocaleString('tr-TR')} pilot · ${pilots.filter(p=>p.note).length} notlu</div><div class="seg psort" role="group" aria-label="Sıralama"><button type="button" data-s="az">A–Z</button><button type="button" data-s="recent">Son uçuş</button></div></div><div class="list" id="pl"></div><button class="more" id="pmore" hidden>Daha fazla göster</button>`;
   const draw=()=>{
     $('#pl').innerHTML=list.slice(0,pilotShown).map(p=>{const cn=pilotCount(p,idx),e=cn?{n:cn}:null;return `<div class="row prow" data-id="${p.id}">${avatar(p)}
       <div style="font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(p.name)}</div><div class="sub num" style="text-align:right">${e?e.n+' uçuş':''}</div>
-      <div class="sub">${p.sicil?'<span class="num">#'+esc(p.sicil)+'</span> · ':''}${p.note?(showNotes?esc(p.note):'<span class="mask">••••••••</span>'):'<i>not yok</i>'}</div><div></div></div>`}).join('')||'<div class="empty">Sonuç yok</div>';
+      <div class="sub">${p.sicil?'<span class="num">#'+esc(p.sicil)+'</span> · ':''}${p.note?(showNotes?esc(p.note):'<span class="mask">••••••••</span>'):'<i>not yok</i>'}</div><div class="sub num" style="text-align:right">${recent?(()=>{const d=pilotLast(p,idx);return d?trDate(d):''})():''}</div></div>`}).join('')||'<div class="empty">Sonuç yok</div>';
     $('#pmore').hidden=list.length<=pilotShown;
     document.querySelectorAll('#pl .row').forEach(r=>r.onclick=()=>nav({v:'editPilot',id:r.dataset.id}));
   };
   $('#pmore').onclick=()=>{pilotShown+=100;draw()};
+  document.querySelectorAll('.psort button').forEach(b=>{b.classList.toggle('on',b.dataset.s===pilotSort);b.onclick=()=>{pilotSort=b.dataset.s;try{localStorage.setItem('pilotSort',pilotSort)}catch{}pilotShown=60;renderPilots();scrollTo(0,0)}});
   const hs=$('#phshot');$('#phup').onclick=()=>hs.click();
   hs.onchange=async()=>{const files=[...hs.files];hs.value='';if(files.length)await updatePhotos(files)};
   const pq=$('#pq');pq.oninput=()=>{pilotQuery=pq.value;pilotShown=60;renderPilots();const e=$('#pq');e.focus();e.setSelectionRange(e.value.length,e.value.length)};
