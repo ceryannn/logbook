@@ -139,6 +139,7 @@ select{-webkit-appearance:none;appearance:none;min-height:44px;background-image:
 span.nosim,span.onlysim,#simreg{display:flex;flex-direction:column;min-width:0}
 .pfbox{flex-direction:row;align-items:center;gap:12px;font-size:15px;color:var(--fg);text-transform:none;letter-spacing:0;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:var(--card)}
 .pfbox input{width:24px;height:24px;flex:none}
+.pfsel{display:flex;flex-wrap:wrap}.pfsel .pfl{font-weight:700}.pfsel .seg{flex:none;flex-wrap:nowrap;display:inline-flex}.pfsel .seg button{padding:7px 11px;min-height:34px;flex:none}.pfsel .pfn{color:var(--mute);font-size:14px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pinov{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px}
 .pinbox{background:var(--card);color:var(--fg);border-radius:16px;padding:20px;width:100%;max-width:320px;display:flex;flex-direction:column;gap:10px;text-align:center}
 .pinbox b{font-size:17px}.pinbox .meta{margin:0}
@@ -193,7 +194,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v48'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v49'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -533,7 +534,7 @@ function editFlight(id){
       <span class="onlysim"><label>Simülatör tipi<select id="f_simt">${simOpts.map(t=>`<option${t===curSim?' selected':''}>${esc(t)}</option>`).join('')}</select></label></span>
       <span class="nosim">${inp('reg','Tescil','class="code" autocapitalize="characters" spellcheck="false"')}</span></div>
     <div class="f2 onlysim"><span id="simreg"></span><span></span></div>
-    <label class="pfbox nosim"><input type="checkbox" id="f_pf" ${f.pf==='SELF'?'checked':''}> Pilot Flying (PF): uçağı ben uçurdum</label>
+    <div class="pfbox pfsel nosim"><span class="pfl">PF</span><div class="seg" id="f_pfcm" role="group" aria-label="Uçağı uçuran (PF)">${['p1','p2','p3','p4'].map((s,i)=>`<button type="button" data-s="${s}">CM${i+1}</button>`).join('')}</div><span class="pfn" id="pfn"></span></div>
     <div class="f2">${cinp('p1','CM1')}${cinp('p2','CM2')}</div>
     <div class="f2">${cinp('p3','CM3')}${cinp('p4','CM4')}</div>
     <div class="f2">${cinp('js','Jump seat')}${cinp('ins','Instructor')}</div>
@@ -544,6 +545,13 @@ function editFlight(id){
   const tSel=$('#f_type'), isSim=()=>tSel.value==='SIM';
   const upd=()=>{const b=blockOf($('#f_off').value,$('#f_on').value);$('#blk').textContent=hm(b||(isSim()?(f.sim&&f.simt?f.simt:240):0));$('#blkl').textContent=isSim()?'Simülatör süresi':'Blok süre'};
   const regLab=$('#f_reg').closest('label'), regHome=regLab.parentElement;
+  /* PF: uçağı uçuran koltuk (CM1–CM4). Eski kayıtta "PF: ben" işaretliyse SELF'in koltuğu seçili gelir */
+  let pfcm=f.pfcm||(f.pf==='SELF'?(['p1','p2','p3','p4'].find(s=>fold(f[s]||'')==='self')||''):'');
+  const pfUI=()=>{document.querySelectorAll('#f_pfcm button').forEach(b=>b.classList.toggle('on',b.dataset.s===pfcm));
+    const v=pfcm?($('#f_'+pfcm)?.value||'').trim():'';$('#pfn').textContent=pfcm?(v?(fold(v)==='self'?'Sen':v):'boş koltuk'):'seçilmedi'};
+  document.querySelectorAll('#f_pfcm button').forEach(b=>b.onclick=()=>{pfcm=pfcm===b.dataset.s?'':b.dataset.s;pfUI()});
+  ['p1','p2','p3','p4'].forEach(s=>$('#f_'+s)?.addEventListener('input',pfUI));
+  setTimeout(pfUI,0);
   const simUI=()=>{const s=isSim();document.querySelectorAll('#frm .nosim').forEach(e=>e.hidden=s);document.querySelectorAll('#frm .onlysim').forEach(e=>e.hidden=!s);
     (s?$('#simreg'):regHome).appendChild(regLab);regHome.hidden=s;upd()};
   tSel.onchange=simUI;simUI();
@@ -573,7 +581,7 @@ function editFlight(id){
   const slotPilot=k=>{const i=$('#f_'+k),v=i.value.trim(),pid=i.dataset.pid||'';if(!v)return null;if(pid&&!pid.startsWith('new:'))return pilotById(pid);if(pid)return null;return pilotByName(v)};
   const crewAv=k=>{const v=$('#f_'+k).value.trim(),el=$('#av_'+k);if(!el)return;const p=slotPilot(k),ph=scannedPhotos[k]||(p&&p.photo);
     el.innerHTML=ph?`<img src="${ph}" alt="">`:(v?esc(fold(v)==='self'?'S':initials(v)):'');el.classList.toggle('empty',!v);el.parentElement.classList.toggle('noav',!v)};
-  const formSnap=()=>[...document.querySelectorAll('#frm input,#frm select,#frm textarea')].map(e=>e.type==='checkbox'?e.checked:e.value).join('\u0001');
+  const formSnap=()=>[...document.querySelectorAll('#frm input,#frm select,#frm textarea')].map(e=>e.type==='checkbox'?e.checked:e.value).join('\u0001')+'\u0001'+pfcm;
   const snap0=formSnap();
   ['p1','p2','p3','p4','js','ins'].forEach(k=>{const i=$('#f_'+k);if(f.pid&&f.pid[k])i.dataset.pid=f.pid[k];autoc(i,nameSource);crewAv(k);i.addEventListener('input',()=>crewAv(k));i.addEventListener('picked',()=>crewAv(k));
     $('#av_'+k).onclick=e=>{e.preventDefault();const v=i.value.trim();if(!v)return;const p=slotPilot(k);
@@ -590,7 +598,7 @@ function editFlight(id){
     for(const k of ['dep','arr'])f[k]=f[k].toUpperCase();
     const wasSim=!!f.sim, b=blockOf(f.off,f.on);f.role=f.role||'CPT';
     if(isSim()){f.sim=true;f.ac=$('#f_simt').value;f.flt='';f.pf='';f.simt=b||(wasSim&&f.simt?f.simt:240);f.blk=0}
-    else{f.sim=false;delete f.simt;f.ac=tSel.value;f.pf=$('#f_pf').checked?'SELF':(f.role==='CPT'?'FO':'CPT');if(b||!ex||!f.blk)f.blk=b}
+    else{f.sim=false;delete f.simt;f.ac=tSel.value;f.pfcm=pfcm;f.pf=pfcm&&fold(f[pfcm]||'')==='self'?'SELF':(f.role==='CPT'?'FO':'CPT');if(b||!ex||!f.blk)f.blk=b}
     normF(f);
     if(!f.date){toast('Tarih gerekli');return}
     /* Elle yazılan isim kayıtlı bir pilotla aynıysa sor: aynı kişi mi, yeni pilot mu? (listeden seçince sorulmaz) */
