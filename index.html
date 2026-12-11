@@ -12,14 +12,14 @@
 /* Layout: tek sütun, üstte başlık, altta sabit sekme çubuğu */
 :root{
   --bg:#f2f4f7; --card:#ffffff; --fg:#14202e; --mute:#5d6b7c; --line:#dde3ea;
-  --accent:#123456; --accent-fg:#ffffff; --sea:#e6edf5; --land:#cdd6e1; --tbg:#123456; --tline:#123456; --tbar:#5b9be0; --amber:#c98a12; --red:#b3261e; --chip:#e6edf5;
+  --accent:#123456; --accent-fg:#ffffff; --sea:#e6edf5; --land:#cdd6e1; --landx:#ecd2d5; --tbg:#123456; --tline:#123456; --tbar:#5b9be0; --amber:#c98a12; --red:#b3261e; --chip:#e6edf5;
   --mono:ui-monospace,"SF Mono","Roboto Mono",Menlo,Consolas,monospace;
   --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){:root{
   --bg:#0c131b; --card:#151f2b; --fg:#e6edf5; --mute:#8b9aab; --line:#253344;
-  --accent:#4f8fd6; --accent-fg:#0c131b; --sea:#0e151e; --land:#26323f; --tbg:#1a3a5f; --tline:#2c5582; --tbar:#7fb2ec; --amber:#f0b43c; --red:#ff7b72; --chip:#1d2b3a;
+  --accent:#4f8fd6; --accent-fg:#0c131b; --sea:#0e151e; --land:#26323f; --landx:#5c2e34; --tbg:#1a3a5f; --tline:#2c5582; --tbar:#7fb2ec; --amber:#f0b43c; --red:#ff7b72; --chip:#1d2b3a;
   color-scheme:dark;
 }}
 *{box-sizing:border-box}
@@ -42,7 +42,7 @@ nav button.on{color:var(--accent)}
 .mapsum{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;margin:4px 0 10px;font-size:15px}.mapsum span{color:var(--mute);font-size:13px;margin-left:auto}
 .mapbox{position:relative;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--sea);min-height:280px}
 .mapbox svg{display:block;width:100%;height:auto;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
-.mapbox path.c{fill:var(--land);stroke:var(--sea);stroke-width:.6px;vector-effect:non-scaling-stroke}
+.mapbox path.c{fill:var(--landx);stroke:var(--sea);stroke-width:.6px;vector-effect:non-scaling-stroke}
 .mapbox path.c.v{fill:var(--accent);cursor:pointer}
 .mapbox .aps circle{fill:#f5a524;stroke:#fff;cursor:pointer}
 .mapmsg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;color:var(--mute);font-size:14px}
@@ -52,6 +52,7 @@ nav button.on{color:var(--accent)}
 .mapzoom button{width:36px;height:36px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--fg);font:600 18px var(--sans);cursor:pointer;padding:0}
 .maplegend{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--mute);margin:8px 2px 4px}
 .maplegend i{width:90px;height:8px;border-radius:4px;background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 28%,var(--land)),var(--accent))}
+.maplegend .mlx{display:flex;align-items:center;gap:6px;margin-left:10px}.maplegend .mlx b{width:14px;height:9px;border-radius:2px;background:var(--landx);display:inline-block}
 .maplegend .mlap{margin-left:auto;display:flex;align-items:center;gap:6px}.maplegend .mlap b{width:9px;height:9px;border-radius:50%;background:#f5a524;border:1.5px solid #fff;display:inline-block}
 .crow .nm{font-weight:600}.crow{width:100%;text-align:left;background:none;border:0;color:inherit;font:inherit;cursor:pointer}
 h3.sec{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin:18px 2px 8px}
@@ -212,7 +213,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v51'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v52'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -1135,7 +1136,7 @@ async function renderMap(){
   main.innerHTML=`<div class="mapsum"><b>${cs.length}</b> ülke · <b>${aps.length}</b> meydan<span>Yurt dışı: ${abroad.length} ülke, ${abroad.reduce((s,c)=>s+c.n,0).toLocaleString('tr-TR')} iniş</span></div>
   <div class="mapbox" id="mapbox"><div class="mapmsg" id="mapmsg">Harita yükleniyor…</div><div class="maptip" id="maptip" hidden></div>
     <div class="mapzoom"><button type="button" id="mz_in" aria-label="Yaklaştır">+</button><button type="button" id="mz_out" aria-label="Uzaklaştır">−</button><button type="button" id="mz_home" aria-label="Tüm dünya">⟲</button></div></div>
-  <div class="maplegend"><span>Az</span><i></i><span>Çok iniş</span><span class="mlap"><b></b>Meydan (yaklaştırınca)</span></div>
+  <div class="maplegend"><span>Az</span><i></i><span>Çok iniş</span><span class="mlx"><b></b>Gidilmedi</span><span class="mlap"><b></b>Meydan (yaklaştırınca)</span></div>
   <h3 class="sec">Ülkeler</h3>
   <div class="list" id="clist">${cs.map(c=>`<button type="button" class="row crow" data-k="${esc(c.k)}"><div><div class="nm">${esc(cname(c.k))}</div><div class="sub">${c.n.toLocaleString('tr-TR')} iniş · ${c.aps.size} meydan</div></div><div class="sub num">${trDate(c.last)}</div></button>`).join('')}</div>
   ${S.nap.size?`<p class="meta">Haritada yeri bilinmeyen kod: ${[...S.nap].map(esc).join(', ')}</p>`:''}`;
