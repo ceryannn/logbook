@@ -212,7 +212,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v50'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v51'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -499,7 +499,7 @@ function matches(f,q){return fold([f.date,trDate(f.date),f.flt,f.dep,f.arr,city(
 function renderList(){
   setHeader('Logbook');
   if(!flights.length){main.innerHTML=`<div class="empty"><p><b>Henüz uçuş yok.</b></p><p>Excel'den aktardığın kayıtları yüklemek için <b>Ayarlar → Yedek dosyasını yükle</b>'ye git, ya da + ile ilk uçuşunu ekle.</p></div>`;return}
-  main.innerHTML=`<div class="qbar"><input class="search" id="q" type="search" placeholder="Ara" value="${esc(query)}"><label class="datebtn" title="Tarihe git"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><input type="date" id="jd" aria-label="Tarihe git"></label></div><div class="meta" id="cnt"></div><div class="list" id="lst"></div><button class="more" id="more" hidden>Daha fazla göster</button>`;
+  main.innerHTML=`<div class="qbar"><input class="search" id="q" type="search" placeholder="Ara veya tarih yaz (7.11.2026)" value="${esc(query)}"><label class="datebtn" title="Tarihe git"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><input type="date" id="jd" aria-label="Tarihe git"></label></div><div class="meta" id="cnt"></div><div class="list" id="lst"></div><button class="more" id="more" hidden>Daha fazla göster</button>`;
   const q=$('#q');q.oninput=()=>{query=q.value;shown=60;drawRows()};
   $('#more').onclick=()=>{shown+=100;drawRows()};
   const jd=$('#jd');jd.addEventListener('click',()=>{try{jd.showPicker()}catch{}});
@@ -515,8 +515,16 @@ function jumpTo(d){
   const top=row.getBoundingClientRect().top+window.scrollY-(document.querySelector('header').offsetHeight+8);window.scrollTo(0,top);
   row.classList.add('hit');setTimeout(()=>row.classList.remove('hit'),1800);
   if(flights[i].date!==d)toast(trDate(d)+' tarihinde uçuş yok; önceki uçuş gösteriliyor')}
+/* Arama kutusuna tarih yazılırsa: 7.11.2026, 07/11/26, 2026-11-07 → o gün; 11.2026 → o ay */
+function dateQuery(s){s=String(s||'').trim();let m,y,mo,d;
+  if(m=s.match(/^(\d{1,2})[.\/\- ](\d{1,2})[.\/\- ](\d{4}|\d{2})$/)){d=+m[1];mo=+m[2];y=+m[3];if(y<100)y+=2000}
+  else if(m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/)){y=+m[1];mo=+m[2];d=+m[3]}
+  else if(m=s.match(/^(\d{1,2})[.\/\- ](\d{4})$/)){mo=+m[1];y=+m[2]}
+  else return null;
+  if(mo<1||mo>12||(d!==undefined&&(d<1||d>31)))return null;
+  return y+'-'+String(mo).padStart(2,'0')+(d!==undefined?'-'+String(d).padStart(2,'0'):'')}
 function drawRows(){
-  const q=fold(query), rows=q?flights.filter(f=>matches(f,q)):flights;
+  const dq=dateQuery(query), q=fold(query), rows=dq?flights.filter(f=>f.date&&f.date.startsWith(dq)):q?flights.filter(f=>matches(f,q)):flights;
   const sum=rows.reduce((s,f)=>s+(f.blk||0),0), ns=rows.filter(f=>f.sim).length;
   $('#cnt').innerHTML=`${(rows.length-ns).toLocaleString('tr-TR')} uçuş · <span class="num">${hm(sum)}</span> saat${ns?` · ${ns} simülatör`:''}`;
   $('#lst').innerHTML=rows.slice(0,shown).map(f=>`<div class="row" data-id="${f.id}">
