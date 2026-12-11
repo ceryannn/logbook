@@ -49,6 +49,10 @@ nav button.on{color:var(--accent)}
 .maptip{position:absolute;z-index:3;background:var(--tbg);color:#eef4fb;border:1px solid var(--tline);border-radius:9px;padding:8px 11px;font-size:13px;line-height:1.45;pointer-events:none;max-width:230px;box-shadow:0 8px 24px rgba(6,18,34,.35);display:flex;flex-direction:column}
 .maptip .mt{opacity:.7}
 .mapzoom{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px;z-index:2}
+.mapzoom button svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;display:block;margin:auto}
+.mapbox.mapfull{position:fixed;inset:0;z-index:60;border-radius:0;border:0;min-height:0}
+.mapbox.mapfull .mapzoom{top:max(10px,env(safe-area-inset-top,0px));right:max(10px,env(safe-area-inset-right,0px))}
+body.mapfull-on{overflow:hidden}
 .mapzoom button{width:36px;height:36px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--fg);font:600 18px var(--sans);cursor:pointer;padding:0}
 .maplegend{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--mute);margin:8px 2px 4px}
 .maplegend i{width:90px;height:8px;border-radius:4px;background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 28%,var(--land)),var(--accent))}
@@ -213,7 +217,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v52'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v53'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -476,7 +480,7 @@ async function unlockNotes(){
   return false}
 async function toggleNotes(after){if(showNotes){showNotes=false;after();return}if(await unlockNotes()){showNotes=true;after()}}
 let listScroll=null;
-function go(v){view=v;pmEdit=false;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));$('#fab').hidden=!(v==='list'||v==='notes'||v==='pilots');render();
+function go(v){view=v;pmEdit=false;if(document.body.classList.contains('mapfull-on')){document.body.classList.remove('mapfull-on');if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));$('#fab').hidden=!(v==='list'||v==='notes'||v==='pilots');render();
   if(v==='list'&&listScroll!=null){const y=listScroll;listScroll=null;window.scrollTo(0,y)}else window.scrollTo(0,0)}
 /* Android geri tuşu: her ekran tarayıcı geçmişine yazılır, geri tuşu bir önceki ekrana döner */
 function show(st){st=st||{v:'list'};if(st.v==='editFlight')editFlight(st.id);else if(st.v==='editPilot')editPilot(st.id);else if(st.v==='editNote')editNote(st.id);else if(st.v==='editPlane')editPlane(st.id);else go(TABS.includes(st.v)?st.v:'list')}
@@ -1135,7 +1139,7 @@ async function renderMap(){
   const cname=k=>CN_TR[k]||k;
   main.innerHTML=`<div class="mapsum"><b>${cs.length}</b> ülke · <b>${aps.length}</b> meydan<span>Yurt dışı: ${abroad.length} ülke, ${abroad.reduce((s,c)=>s+c.n,0).toLocaleString('tr-TR')} iniş</span></div>
   <div class="mapbox" id="mapbox"><div class="mapmsg" id="mapmsg">Harita yükleniyor…</div><div class="maptip" id="maptip" hidden></div>
-    <div class="mapzoom"><button type="button" id="mz_in" aria-label="Yaklaştır">+</button><button type="button" id="mz_out" aria-label="Uzaklaştır">−</button><button type="button" id="mz_home" aria-label="Tüm dünya">⟲</button></div></div>
+    <div class="mapzoom"><button type="button" id="mz_in" aria-label="Yaklaştır">+</button><button type="button" id="mz_out" aria-label="Uzaklaştır">−</button><button type="button" id="mz_home" aria-label="Tüm dünya">⟲</button><button type="button" id="mz_full" aria-label="Tam ekran" title="Tam ekran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div></div>
   <div class="maplegend"><span>Az</span><i></i><span>Çok iniş</span><span class="mlx"><b></b>Gidilmedi</span><span class="mlap"><b></b>Meydan (yaklaştırınca)</span></div>
   <h3 class="sec">Ülkeler</h3>
   <div class="list" id="clist">${cs.map(c=>`<button type="button" class="row crow" data-k="${esc(c.k)}"><div><div class="nm">${esc(cname(c.k))}</div><div class="sub">${c.n.toLocaleString('tr-TR')} iniş · ${c.aps.size} meydan</div></div><div class="sub num">${trDate(c.last)}</div></button>`).join('')}</div>
@@ -1143,10 +1147,22 @@ async function renderMap(){
   document.querySelectorAll('#clist .crow').forEach(b=>b.onclick=()=>{mapCtl&&mapCtl.focus(b.dataset.k);const hd=document.querySelector('header');scrollTo({top:$('#mapbox').getBoundingClientRect().top+scrollY-(hd?hd.offsetHeight:0)-10,behavior:'smooth'})});
   let world;try{world=await loadWorld()}catch{const m=$('#mapmsg');if(m)m.textContent='Harita indirilemedi. İlk açılışta internet gerekiyor; sonra internetsiz de açılır.';return}
   if(view!=='map'||!$('#mapbox'))return;
-  drawMap(world,S,G,cname)}
+  mapArgs=[world,S,G,cname];drawMap(...mapArgs);
+  const fb=$('#mz_full');fb.onclick=()=>setMapFull(!$('#mapbox').classList.contains('mapfull'))}
+let mapArgs=null;
+const FS_IN='<svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',FS_OUT='<svg viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>';
+/* Tam ekran: harita bütün ekranı kaplar (destekleyen tarayıcıda gerçek tam ekran), ölçüye göre yeniden çizilir */
+function setMapFull(on){const box=$('#mapbox');if(!box)return;
+  box.classList.toggle('mapfull',on);document.body.classList.toggle('mapfull-on',on);
+  const fb=$('#mz_full');if(fb){fb.innerHTML=on?FS_OUT:FS_IN;fb.setAttribute('aria-label',on?'Tam ekrandan çık':'Tam ekran');fb.title=fb.getAttribute('aria-label')}
+  try{if(on&&box.requestFullscreen&&!document.fullscreenElement)box.requestFullscreen().catch(()=>{});else if(!on&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch{}
+  requestAnimationFrame(()=>setTimeout(redrawMap,60))}
+function redrawMap(){const box=$('#mapbox');if(!box||!mapArgs)return;box.querySelector('svg')?.remove();$('#maptip').hidden=true;drawMap(...mapArgs)}
+document.addEventListener('fullscreenchange',()=>{const box=$('#mapbox');if(!document.fullscreenElement&&box&&box.classList.contains('mapfull'))setMapFull(false);else if(box)setTimeout(redrawMap,60)});
 function drawMap(world,S,G,cname){
-  const box=$('#mapbox');$('#mapmsg').remove();
-  const W=box.clientWidth,H=Math.round(Math.max(280,Math.min(innerHeight*.58,W*.62)));
+  const box=$('#mapbox');$('#mapmsg')?.remove();
+  const full=box.classList.contains('mapfull');
+  const W=box.clientWidth,H=full?box.clientHeight:Math.round(Math.max(280,Math.min(innerHeight*.58,W*.62)));
   const feats=topojson.feature(world,world.objects.countries).features.filter(f=>f.id!=='010'); /* Antarktika hariç */
   const proj=d3.geoNaturalEarth1().fitExtent([[6,6],[W-6,H-6]],{type:'FeatureCollection',features:feats}),path=d3.geoPath(proj);
   const max=Math.max(1,...Object.values(S.co).map(c=>c.n)),op=n=>.28+.72*Math.log(n+1)/Math.log(max+1);
