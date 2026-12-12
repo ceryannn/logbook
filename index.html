@@ -260,7 +260,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v57'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v58'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -1292,7 +1292,7 @@ function drawMap(world,S,G,cname){
     if(x+tw>W-4)x=Math.max(4,ev.clientX-r.left-tw-12);if(y+th>H-4)y=Math.max(4,ev.clientY-r.top-th-12);tip.style.left=x+'px';tip.style.top=y+'px'};
   const cTip=f=>{const k=featKey(f),c=k&&S.co[k],nm=k&&CN_TR[k]||(f.properties&&f.properties.name)||'';
     return c?`<b>${esc(cname(k))}</b><span>${c.n.toLocaleString('tr-TR')} iniş · ${c.aps.size} meydan</span><span>İlk: ${trDate(c.first)} · Son: ${trDate(c.last)}</span>`:`<b>${esc(nm)}</b><span class="mt">Gidilmedi</span>`};
-  const aTip=a=>{const gg=G[a.c];return `<b>${esc(a.c)}${APT[a.c]?' · '+esc(APT[a.c]):''}</b><span>${esc(cname(gg.cc))}</span><span>${a.n?a.n.toLocaleString('tr-TR')+' iniş':'Sadece kalkış'} · Son: ${trDate(a.last)}</span><span class="tlink">Meydan kartı ›</span>`};
+  const aTip=a=>{const gg=G[a.c];return `<b>${esc(a.c)}${APT[a.c]?' · '+esc(APT[a.c]):''}</b><span>${esc(cname(gg.cc))}</span><span>${a.n?a.n.toLocaleString('tr-TR')+' iniş':'Sadece kalkış'} · Son: ${trDate(a.last)}</span><span class="tlink">${matchMedia('(hover:none)').matches?'Meydan kartı ›':'Tıkla: meydan kartı'}</span>`};
   g.selectAll('path.c').data(feats).join('path').attr('class',f=>'c'+(S.co[featKey(f)]?' v':'')).attr('d',path)
     .style('fill-opacity',f=>{const c=S.co[featKey(f)];return c?op(c.n):null})
     .on('click',(ev,f)=>{ev.stopPropagation();show(ev,cTip(f),'c'+featKey(f))})
@@ -1311,7 +1311,7 @@ function drawMap(world,S,G,cname){
   const pts=Object.values(S.ap).map(a=>{const gg=G[a.c];const p=proj([gg.lo,gg.la]);return p?{...a,x:p[0],y:p[1]}:null}).filter(Boolean).sort((a,b)=>a.n-b.n);
   const dg=g.append('g').attr('class','aps').style('display','none');
   const dots=dg.selectAll('circle').data(pts).join('circle').attr('cx',d=>d.x).attr('cy',d=>d.y)
-    .on('click',(ev,a)=>{ev.stopPropagation();show(ev,aTip(a),'a'+a.c)})
+    .on('click',(ev,a)=>{ev.stopPropagation();if(!matchMedia('(hover:none)').matches){if(document.body.classList.contains('mapfull-on'))setMapFull(false);nav({v:'apt',id:a.c});return}show(ev,aTip(a),'a'+a.c)})
     .on('mousemove',(ev,a)=>{if(matchMedia('(hover:none)').matches)return;ev.stopPropagation();show(ev,aTip(a),'a'+a.c)});
   const sizeDots=k=>{dots.attr('r',4/k).attr('stroke-width',1.2/k)};sizeDots(1);
   const zoom=d3.zoom().scaleExtent([1,80]).translateExtent([[0,0],[W,H]]).on('zoom',e=>{g.attr('transform',e.transform);const k=e.transform.k;sizeDots(k);dg.style('display',k>=2.2?null:'none');if(e.sourceEvent)hide()});
@@ -1423,7 +1423,7 @@ function aptCard(code){
   $('#apNote').onclick=()=>nav({v:'editNote',id:null,apt:code});
   document.querySelectorAll('.aprt').forEach(b=>b.onclick=()=>nav({v:'apt',id:b.dataset.c}));
   if(icao){const load=async()=>{const el=$('#metar');if(!el)return;el.textContent='Yükleniyor…';
-      try{const r=await fetch('https://aviationweather.gov/api/data/metar?ids='+encodeURIComponent(icao)+'&format=raw&hours=3',{cache:'no-store'});if(!r.ok)throw 0;const t=(await r.text()).trim();
+      try{const r=await fetch('https://aviationweather.gov/api/data/metar?ids='+encodeURIComponent(icao)+'&format=raw&hours=3',{cache:'no-store'});if(!r.ok)throw 0;const t=(await r.text()).trim();if(/^</.test(t))throw 0;
         if($('#metar'))$('#metar').textContent=t?t.split('\n').slice(0,3).join('\n'):'Bu meydan için son 3 saatte METAR yok.'}
       catch{if($('#metar'))$('#metar').textContent=navigator.onLine?'METAR alınamadı. Aşağıdaki siteden bakabilirsin.':'İnternet yok. METAR için internet gerekiyor.'}};
     $('#metarR').onclick=load;load()}}

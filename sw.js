@@ -1,4 +1,4 @@
-const CACHE = 'logbook-v57';
+const CACHE = 'logbook-v58';
 const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -27,12 +27,15 @@ self.addEventListener('fetch', e => {
     return;
   }
   if (e.request.method !== 'GET') return;
+  // Hava durumu (METAR) isteklerine karışma: her zaman canlı gelsin, eski kayıt gösterilmesin
+  if (new URL(e.request.url).hostname.endsWith('aviationweather.gov')) return;
   e.respondWith(
     // Kendi dosyalarımız için tarayıcı önbelleğini atla: GitHub yeni sürümü yayınlayınca hemen gelsin
     (new URL(e.request.url).origin === self.location.origin
       ? fetch(e.request.url, { cache: 'no-cache', credentials: 'same-origin' })
       : fetch(e.request))
       .then(r => { const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); return r; })
-      .catch(() => caches.match(e.request).then(r => r || caches.match('./index.html')))
+      // İnternet yoksa önbellekten; sayfa açılışında bulunamazsa uygulamanın kendisi, diğer isteklerde hata (uygulama sayfası başka isteğe cevap olarak gitmesin)
+      .catch(() => caches.match(e.request).then(r => r || (e.request.mode === 'navigate' ? caches.match('./index.html') : Response.error())))
   );
 });
