@@ -260,7 +260,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v58'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v59'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -1411,7 +1411,7 @@ function aptCard(code){
     <div class="tile"><div class="l">İniş</div><div class="v">${arr.length.toLocaleString('tr-TR')}</div><div class="s">${dep.length.toLocaleString('tr-TR')} kalkış</div></div>
     <div class="tile"><div class="l">Son gidiş</div><div class="v sm">${last?trDate(last):'—'}</div><div class="s">${first?'İlk: '+trDate(first):''}</div></div>
   </div>
-  ${icao?`<h3 class="sec">Hava durumu (METAR)</h3><div class="card metar"><pre id="metar">Yükleniyor…</pre><div class="metarb"><button type="button" class="btn ghost" id="metarR">Yenile</button><a class="btn ghost" href="https://aviationweather.gov/data/metar/?ids=${encodeURIComponent(icao)}&taf=1" target="_blank" rel="noopener">METAR ve TAF sitesi</a></div></div>`:''}
+  ${icao?`<h3 class="sec">Hava durumu (METAR / TAF)</h3><div class="card metar"><pre id="metar">Yükleniyor…</pre><div class="metarb"><button type="button" class="btn ghost" id="metarR">Yenile</button><a class="btn ghost" href="https://aviationweather.gov/data/metar/?ids=${encodeURIComponent(icao)}&taf=1" target="_blank" rel="noopener">METAR ve TAF sitesi</a></div></div>`:''}
   <h3 class="sec">Notlar</h3>
   ${ns.map(n=>`<div class="note" data-id="${esc(n.id)}"><b>${esc(n.apt)}</b><p>${esc(n.note)}</p></div>`).join('')}
   <button type="button" class="btn ghost" id="apNote" style="width:100%">+ Not ekle</button>
@@ -1423,9 +1423,16 @@ function aptCard(code){
   $('#apNote').onclick=()=>nav({v:'editNote',id:null,apt:code});
   document.querySelectorAll('.aprt').forEach(b=>b.onclick=()=>nav({v:'apt',id:b.dataset.c}));
   if(icao){const load=async()=>{const el=$('#metar');if(!el)return;el.textContent='Yükleniyor…';
-      try{const r=await fetch('https://aviationweather.gov/api/data/metar?ids='+encodeURIComponent(icao)+'&format=raw&hours=3',{cache:'no-store'});if(!r.ok)throw 0;const t=(await r.text()).trim();if(/^</.test(t))throw 0;
-        if($('#metar'))$('#metar').textContent=t?t.split('\n').slice(0,3).join('\n'):'Bu meydan için son 3 saatte METAR yok.'}
-      catch{if($('#metar'))$('#metar').textContent=navigator.onLine?'METAR alınamadı. Aşağıdaki siteden bakabilirsin.':'İnternet yok. METAR için internet gerekiyor.'}};
+      const put=t=>{if($('#metar'))$('#metar').textContent=t};
+      if(!sync){put('METAR için cihazlar arası senkronizasyon açık olmalı (Ayarlar). Aşağıdaki siteden de bakabilirsin.');return}
+      if(!navigator.onLine){put('İnternet yok. METAR için internet gerekiyor.');return}
+      /* Hava durumu sitesi uygulamanın doğrudan okumasına izin vermiyor; senkronizasyondaki Google betiği getiriyor.
+         since/changes: betik eski sürümse tablo verisi gönderilmesin diye */
+      try{const j=await callSync({action:'metar',ids:icao,since:9e15,changes:[]});
+        if(j.metar===undefined){put('Google betiğinin güncellenmesi gerekiyor (sürüm 3). Şimdilik aşağıdaki siteden bakabilirsin.');return}
+        const m=(j.metar||'').split('\n').filter(Boolean).slice(0,2).join('\n'),t=(j.taf||'').trim();
+        put((m||'Bu meydan için son 3 saatte METAR yok.')+(t?'\n\nTAF\n'+t.replace(/\s+(?=(TEMPO|BECMG|FM\d|PROB\d))/g,'\n  '):''))}
+      catch(e){put(e.net?'İnternet yok. METAR için internet gerekiyor.':'METAR alınamadı. Aşağıdaki siteden bakabilirsin.')}};
     $('#metarR').onclick=load;load()}}
 let aptShown=100;
 function renderNotes(){
