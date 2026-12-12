@@ -137,6 +137,14 @@ a.btn{display:inline-block;text-align:center;text-decoration:none}
 .tile .l.hl{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}.tile .lim{text-transform:none;letter-spacing:0;font-size:12px;color:var(--mute);margin-left:auto;white-space:nowrap}
 .tile.over .v{color:var(--red)}
 .tile.cur .v small{font-size:.55em;color:var(--mute);font-weight:600}.tile.cur.over .s{color:var(--red)}.tile.cur.warn .v,.tile.cur.warn .s{color:var(--amber)}
+.docs .drow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:9px 10px 9px 14px;border-bottom:1px solid var(--line)}.docs .drow:last-child{border-bottom:0}
+.docs .dn{display:flex;flex-direction:column;gap:2px;min-width:0}.docs .dn b{font-weight:600;overflow-wrap:anywhere}.docs .dn span{font-size:13px;color:var(--mute)}
+.docs .drow.warn .dn span{color:var(--amber);font-weight:600}.docs .drow.over .dn span{color:var(--red);font-weight:600}.docs .drow.over{box-shadow:inset 3px 0 0 var(--red)}.docs .drow.warn{box-shadow:inset 3px 0 0 var(--amber)}
+.docs input[type=date]{width:auto;min-width:0;padding:7px 8px;font-size:14px}
+.docs .ddel{border:0;background:transparent;color:var(--mute);font-size:18px;width:34px;height:34px;border-radius:8px;cursor:pointer}.docs .ddel.sure{width:auto;padding:0 8px;font-size:13px;color:var(--red);font-weight:700}
+.docadd{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;margin-top:10px}.docadd input{min-width:0}.docadd input[type=date]{width:auto}.docadd .btn{width:auto;margin:0;padding:10px 16px}
+.docpre{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.docpre button{border:1px solid var(--line);background:var(--card);color:var(--mute);border-radius:999px;padding:5px 10px;font:500 12.5px var(--sans);cursor:pointer}
+@media (max-width:420px){.docadd{grid-template-columns:1fr auto}.docadd input#docN{grid-column:1/-1}}
 .curwarn{display:flex;gap:10px;align-items:center;background:color-mix(in srgb,var(--amber) 14%,var(--card));border:1px solid color-mix(in srgb,var(--amber) 45%,var(--line));color:var(--fg);border-radius:10px;padding:10px 12px;margin:0 0 10px;font-size:14px;cursor:pointer;width:100%;text-align:left;font-family:inherit}.curwarn.bad{background:color-mix(in srgb,var(--red) 14%,var(--card));border-color:color-mix(in srgb,var(--red) 50%,var(--line))}.curwarn b{font-weight:700}
 .tile .v{font:700 22px var(--mono);margin-top:2px}
 .tile .s{font-size:12px;color:var(--mute)}
@@ -219,7 +227,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v54'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v55'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -506,8 +514,10 @@ function matches(f,q){return fold([f.date,trDate(f.date),f.flt,f.dep,f.arr,city(
 function renderList(){
   setHeader('Logbook');
   if(!flights.length){main.innerHTML=`<div class="empty"><p><b>Henüz uçuş yok.</b></p><p>Excel'den aktardığın kayıtları yüklemek için <b>Ayarlar → Yedek dosyasını yükle</b>'ye git, ya da + ile ilk uçuşunu ekle.</p></div>`;return}
-  const cw=currency().filter(c=>c.active&&(c.left===null||c.left<=CUR_WARN));
-  const cwHtml=cw.length?`<button type="button" class="curwarn${cw.some(c=>c.left===null||c.left<0)?' bad':''}" id="curwarn">⚠︎ <span>${cw.map(c=>c.left===null?`<b>${c.t}</b>: son 90 günde yeterli PF uçuşu yok`:c.left<0?`<b>${c.t}</b> güncelliği ${trDate(c.exp)}'de düştü`:`<b>${c.t}</b> güncelliği ${trDate(c.exp)}'de düşüyor (${c.left} gün)`).join('<br>')}</span></button>`:'';
+  const cw=currency().filter(c=>c.active&&(c.left===null||c.left<=CUR_WARN)),dw=docList().filter(d=>d.left!==null&&d.left<=DOC_WARN);
+  const wl=[...cw.map(c=>c.left===null?`<b>${c.t}</b>: son 90 günde yeterli PF uçuşu yok`:c.left<0?`<b>${c.t}</b> güncelliği ${trDate(c.exp)}'de düştü`:`<b>${c.t}</b> güncelliği ${trDate(c.exp)}'de düşüyor (${c.left} gün)`),
+    ...dw.map(d=>d.left<0?`<b>${esc(d.name)}</b> süresi ${trDate(d.exp)}'de doldu`:`<b>${esc(d.name)}</b> ${trDate(d.exp)}'de bitiyor (${d.left} gün)`)];
+  const cwHtml=wl.length?`<button type="button" class="curwarn${cw.some(c=>c.left===null||c.left<0)||dw.some(d=>d.left<0)?' bad':''}" id="curwarn">⚠︎ <span>${wl.join('<br>')}</span></button>`:'';
   main.innerHTML=cwHtml+`<div class="qbar"><input class="search" id="q" type="search" placeholder="Ara veya tarih yaz (7.11.2026)" value="${esc(query)}"><label class="datebtn" title="Tarihe git"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><input type="date" id="jd" aria-label="Tarihe git"></label></div><div class="meta" id="cnt"></div><div class="list" id="lst"></div><button class="more" id="more" hidden>Daha fazla göster</button>`;
   const q=$('#q');q.oninput=()=>{query=q.value;shown=60;drawRows()};
   {const w=$('#curwarn');if(w)w.onclick=()=>document.querySelector('nav button[data-v=stats]').click()}
@@ -672,6 +682,10 @@ function currency(){const out=[];
     out.push({t,n90,exp,left:exp?daysUntil(exp):null,last,active:last>=isoMinus(179)})}
   return out}
 const CUR_WARN=14; /* bu kadar gün kala sarı uyarı */
+/* Belge takibi: lisans, sağlık, kontroller, pasaport… bitiş tarihleri (eşitlenir) */
+const DOC_WARN=30, DOC_PRESETS=['Lisans (ATPL)','Sağlık raporu (Class 1)','OPC / LPC','Line check','CRM','Tehlikeli madde (DG)','Emniyet (SEP)','Pasaport','ABD vizesi','Kimlik kartı'];
+function docList(){return settings.filter(s=>s.kind==='doc').map(d=>({...d,left:d.exp?daysUntil(d.exp):null})).sort((a,b)=>(a.exp||'9999').localeCompare(b.exp||'9999'))}
+function docState(d){return d.left===null?'':d.left<0?'over':d.left<=DOC_WARN?'warn':''}
 function renderStats(){
   setHeader('Özet');
   const sum=(arr)=>arr.reduce((s,f)=>s+(f.blk||0),0);
@@ -716,6 +730,10 @@ function renderStats(){
       const st=c.left===null?'over':c.left<0?'over':c.left<=CUR_WARN?'warn':'';
       return `<div class="tile cur ${st}"><div class="l hl"><span>${t} güncellik</span><span class="lim">(3 iniş / 90 gün)</span></div><div class="v">${c.n90}<small> / 3</small></div><div class="s">${c.exp?(c.left<0?'Düştü: '+trDate(c.exp):'Geçerli: '+trDate(c.exp)+' · '+c.left+' gün'):'Yeterli PF uçuşu yok'}</div></div>`}).join('')}
   </div>
+  <h2>Belgeler</h2>
+  <div class="list docs">${docList().map(d=>`<div class="drow ${docState(d)}"><div class="dn"><b>${esc(d.name)}</b><span>${d.left===null?'Tarih girilmedi':d.left<0?'Süresi doldu ('+(-d.left)+' gün önce)':d.left===0?'Bugün bitiyor':d.left+' gün kaldı'}</span></div><input type="date" value="${esc(d.exp||'')}" data-id="${esc(d.id)}" aria-label="${esc(d.name)} bitiş tarihi"><button type="button" class="ddel" data-id="${esc(d.id)}" aria-label="Sil">×</button></div>`).join('')||'<div class="drow"><div class="dn"><span>Henüz belge yok. Aşağıdan ekle.</span></div></div>'}</div>
+  <div class="docadd"><input id="docN" placeholder="Belge adı" list="docP" autocomplete="off"><datalist id="docP">${DOC_PRESETS.map(p=>`<option value="${esc(p)}">`).join('')}</datalist><input type="date" id="docD" aria-label="Bitiş tarihi"><button type="button" class="btn" id="docAdd">Ekle</button></div>
+  <div class="docpre">${DOC_PRESETS.filter(p=>!settings.some(s=>s.kind==='doc'&&s.name===p)).map(p=>`<button type="button" data-p="${esc(p)}">+ ${esc(p)}</button>`).join('')}</div>
   <h2>Uçak tiplerine göre</h2>
   <div style="overflow-x:auto"><table><tr><th>Tip</th><th class="r">Uçuş</th><th class="r">Süre</th><th class="r">Kaptan</th></tr>${tRows}</table></div>
   <h2>Yıllara göre</h2>
@@ -729,6 +747,14 @@ function renderStats(){
     const add=async()=>{const m=parseDur(inp.value);if(!m){toast('Süreyi 5:30 gibi yaz');inp.focus();return}
       const t=mxTypes[k],r={id:'mx'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),kind:'month',ym:kym,m,t};settings.push(r);mark('s',r.id,r);await save();renderStats();toast(hm(m)+' '+t+' eklendi')};
     $('#mxAdd_'+k).onclick=add;inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();add()}})}
+  document.querySelectorAll('.docs input[type=date]').forEach(i=>i.onchange=async()=>{const d=settings.find(s=>s.id===i.dataset.id);if(!d)return;d.exp=i.value;mark('s',d.id,d);await save();renderStats()});
+  document.querySelectorAll('.docs .ddel').forEach(b=>b.onclick=async()=>{const d=settings.find(s=>s.id===b.dataset.id);if(!d)return;
+    if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Sil?';b.classList.add('sure');setTimeout(()=>{if(b.isConnected){b.dataset.sure='';b.textContent='×';b.classList.remove('sure')}},3000);return}
+    settings=settings.filter(s=>s.id!==d.id);mark('s',d.id);await save();renderStats()});
+  const docAdd=async()=>{const n=$('#docN').value.trim();if(!n){toast('Belge adını yaz');$('#docN').focus();return}
+    const r={id:'doc'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),kind:'doc',name:n,exp:$('#docD').value||''};settings.push(r);mark('s',r.id,r);await save();renderStats()};
+  $('#docAdd').onclick=docAdd;$('#docN').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();docAdd()}});
+  document.querySelectorAll('.docpre button').forEach(b=>b.onclick=()=>{$('#docN').value=b.dataset.p;const d=$('#docD');d.focus();try{d.showPicker()}catch{}});
   document.querySelectorAll('.mx button').forEach(b=>b.onclick=async()=>{const id=b.dataset.id;settings=settings.filter(s=>s.id!==id);mark('s',id);await save();renderStats()});
 }
 const mxTypes={c:'pas',p:'pas'};let pmEdit=false; /* geçen ay kutusu: Düzenle'ye basılınca ekleme/silme açılır */
