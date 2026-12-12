@@ -173,6 +173,10 @@ a.btn{display:inline-block;text-align:center;text-decoration:none}
   .lbf{display:flex;justify-content:space-between;font-size:8pt;margin-top:3mm}
   .lbf .sig b{font-family:'CeryanSig','Lora',Georgia,serif;font-style:italic;font-weight:700;color:#e3262f;font-size:1.25em;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
+.aphead{display:flex;gap:14px;align-items:center;margin:4px 0 12px}.apcode{font:700 30px var(--mono);letter-spacing:.02em;color:var(--accent)}.apname{font-weight:700;font-size:18px}
+.tile .v small{font-size:.5em;color:var(--mute);font-weight:600}.tile .v.sm{font-size:22px}
+.metar pre{margin:0;white-space:pre-wrap;word-break:break-word;font:500 14px/1.5 var(--mono);color:var(--fg)}.metarb{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.metarb .btn{width:auto;margin:0;padding:8px 12px;font-size:13px;text-decoration:none}
+.maptip .tlink{margin-top:4px;font-weight:700;color:#ffd27a}
 .curwarn{display:flex;gap:10px;align-items:center;background:color-mix(in srgb,var(--amber) 14%,var(--card));border:1px solid color-mix(in srgb,var(--amber) 45%,var(--line));color:var(--fg);border-radius:10px;padding:10px 12px;margin:0 0 10px;font-size:14px;cursor:pointer;width:100%;text-align:left;font-family:inherit}.curwarn.bad{background:color-mix(in srgb,var(--red) 14%,var(--card));border-color:color-mix(in srgb,var(--red) 50%,var(--line))}.curwarn b{font-weight:700}
 .tile .v{font:700 22px var(--mono);margin-top:2px}
 .tile .s{font-size:12px;color:var(--mute)}
@@ -256,7 +260,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v56'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v57'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -522,7 +526,7 @@ let listScroll=null;
 function go(v){view=v;pmEdit=false;if(document.body.classList.contains('mapfull-on')){document.body.classList.remove('mapfull-on');if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));$('#fab').hidden=!(v==='list'||v==='notes'||v==='pilots');render();
   if(v==='list'&&listScroll!=null){const y=listScroll;listScroll=null;window.scrollTo(0,y)}else window.scrollTo(0,0)}
 /* Android geri tuşu: her ekran tarayıcı geçmişine yazılır, geri tuşu bir önceki ekrana döner */
-function show(st){st=st||{v:'list'};if(st.v==='editFlight')editFlight(st.id);else if(st.v==='editPilot')editPilot(st.id);else if(st.v==='editNote')editNote(st.id);else if(st.v==='editPlane')editPlane(st.id);else go(TABS.includes(st.v)?st.v:'list')}
+function show(st){st=st||{v:'list'};if(st.v==='editFlight')editFlight(st.id);else if(st.v==='editPilot')editPilot(st.id);else if(st.v==='editNote')editNote(st.id,st.apt);else if(st.v==='apt')aptCard(st.id);else if(st.v==='editPlane')editPlane(st.id);else go(TABS.includes(st.v)?st.v:'list')}
 /* Geçmiş derinliği state.d: 0 = Uçuşlar listesi. Alttaki sekmeye basınca, detay sayfasında olsan bile tek basışta o sekmeye gidilir. */
 const depth=()=>(history.state&&history.state.d)||0;
 function nav(st){history.pushState({...st,d:depth()+1},'');show(st)}
@@ -738,6 +742,7 @@ function yearSummaryHtml(y){
   return `<div class="grid">
     ${card('Uçuş süresi',hm(tot),real.length+' uçuş'+(sims.length?' · '+sims.length+' simülatör':''))}
     ${card('Gece uçuşu',hm(night),tot?Math.round(night/tot*100)+'%':'')}
+    ${(()=>{const km=real.reduce((s,f)=>s+distKm(f.dep,f.arr),0);return card('Mesafe',fmtInt(km)+'<small> km</small>',(km/EARTH_KM).toLocaleString('tr-TR',{maximumFractionDigits:1})+' dünya turu')})()}
     ${card('Meydan / ülke',aps.size+' / '+cos.size,newCo.length?'İlk kez: '+esc(newCo.join(', ')):'Yeni ülke yok')}
     ${card('PF uçuş',pf,real.length?Math.round(pf/real.length*100)+'% · '+Object.entries(tys).sort((a,b)=>b[1]-a[1]).map(([t,m])=>t+' '+hm(m)).join(' · '):'')}
     ${longest?card('En uzun uçuş',hm(longest.blk),esc((longest.dep||'')+'–'+(longest.arr||''))+' · '+trDate(longest.date)+(longest.flt?' · '+esc(longest.flt):'')):''}
@@ -776,7 +781,10 @@ function renderStats(){
     <div class="tile"><div class="l">A330/350 uçuş saati</div><div class="v">${hm(wide)}</div></div>
     <div class="tile"><div class="l">B737 uçuş saati</div><div class="v">${hm(b737)}</div></div>
     ${(()=>{let nt=0,nk=0,lt=0,ln=0;for(const f of real){const r=nightOf(f);if(!r)continue;nk++;nt+=r.n;if(f.pf==='SELF'){lt++;if(r.ln)ln++}}
-      return `<div class="tile"><div class="l">Gece uçuşu</div><div class="v">${hm(nt)}</div><div class="s">${tot?Math.round(nt/tot*100):0}% · ${(real.length-nk).toLocaleString('tr-TR')} uçuşta hesaplanamadı</div></div>
+      let km=0,lg=null;for(const f of real){const d=distKm(f.dep,f.arr);km+=d;if(!lg||d>lg.d)lg={d,f}}
+      return `<div class="tile"><div class="l">Toplam mesafe</div><div class="v">${fmtInt(km)}<small> km</small></div><div class="s">${fmtInt(km/1.852)} nm${lg&&lg.d?' · en uzun: '+esc(lg.f.dep)+'–'+esc(lg.f.arr)+' '+fmtInt(lg.d)+' km':''}</div></div>
+      <div class="tile"><div class="l">Dünya turu / Ay</div><div class="v">${(km/EARTH_KM).toLocaleString('tr-TR',{maximumFractionDigits:1})}<small> tur</small></div><div class="s">Ay'a ${(km/MOON_KM).toLocaleString('tr-TR',{maximumFractionDigits:1})} kez · gidiş-dönüş ${(km/MOON_KM/2).toLocaleString('tr-TR',{maximumFractionDigits:1})} kez</div></div>
+      <div class="tile"><div class="l">Gece uçuşu</div><div class="v">${hm(nt)}</div><div class="s">${tot?Math.round(nt/tot*100):0}%${real.length-nk?' · '+(real.length-nk).toLocaleString('tr-TR')+' uçuşta hesaplanamadı':''}</div></div>
       <div class="tile"><div class="l">Gece inişi (PF)</div><div class="v">${ln.toLocaleString('tr-TR')}</div><div class="s">${lt.toLocaleString('tr-TR')} PF inişinin içinde</div></div>`})()}
   </div>
   <h2>Limitler ve güncellik</h2>
@@ -1279,12 +1287,12 @@ function drawMap(world,S,G,cname){
   const g=svg.append('g');
   const tip=$('#maptip');let tipFor=null;
   const hide=()=>{tip.hidden=true;tipFor=null};
-  const show=(ev,html,key)=>{tip.innerHTML=html;tip.hidden=false;tipFor=key;const r=box.getBoundingClientRect();
+  const show=(ev,html,key)=>{tip.innerHTML=html;tip.hidden=false;tipFor=key;const isA=key&&key[0]==='a';tip.style.pointerEvents=isA?'auto':'none';tip.onclick=isA?(e=>{e.stopPropagation();if(document.body.classList.contains('mapfull-on'))setMapFull(false);nav({v:'apt',id:key.slice(1)})}):null;const r=box.getBoundingClientRect();
     let x=ev.clientX-r.left+12,y=ev.clientY-r.top+12;const tw=tip.offsetWidth,th=tip.offsetHeight;
     if(x+tw>W-4)x=Math.max(4,ev.clientX-r.left-tw-12);if(y+th>H-4)y=Math.max(4,ev.clientY-r.top-th-12);tip.style.left=x+'px';tip.style.top=y+'px'};
   const cTip=f=>{const k=featKey(f),c=k&&S.co[k],nm=k&&CN_TR[k]||(f.properties&&f.properties.name)||'';
     return c?`<b>${esc(cname(k))}</b><span>${c.n.toLocaleString('tr-TR')} iniş · ${c.aps.size} meydan</span><span>İlk: ${trDate(c.first)} · Son: ${trDate(c.last)}</span>`:`<b>${esc(nm)}</b><span class="mt">Gidilmedi</span>`};
-  const aTip=a=>{const gg=G[a.c];return `<b>${esc(a.c)}${APT[a.c]?' · '+esc(APT[a.c]):''}</b><span>${esc(cname(gg.cc))}</span><span>${a.n?a.n.toLocaleString('tr-TR')+' iniş':'Sadece kalkış'} · Son: ${trDate(a.last)}</span>`};
+  const aTip=a=>{const gg=G[a.c];return `<b>${esc(a.c)}${APT[a.c]?' · '+esc(APT[a.c]):''}</b><span>${esc(cname(gg.cc))}</span><span>${a.n?a.n.toLocaleString('tr-TR')+' iniş':'Sadece kalkış'} · Son: ${trDate(a.last)}</span><span class="tlink">Meydan kartı ›</span>`};
   g.selectAll('path.c').data(feats).join('path').attr('class',f=>'c'+(S.co[featKey(f)]?' v':'')).attr('d',path)
     .style('fill-opacity',f=>{const c=S.co[featKey(f)];return c?op(c.n):null})
     .on('click',(ev,f)=>{ev.stopPropagation();show(ev,cTip(f),'c'+featKey(f))})
@@ -1376,18 +1384,70 @@ function printLogbook(from,to){
   pa.innerHTML=html;document.body.classList.add('printing');
   const done=()=>{document.body.classList.remove('printing');pa.innerHTML='';removeEventListener('afterprint',done)};
   addEventListener('afterprint',done);setTimeout(()=>window.print(),50)}
-function renderNotes(){
-  setHeader('Meydan notları');
-  const q=low(noteQuery.trim());
-  const list=notes.filter(n=>!q||low(n.apt+' '+n.note).includes(q)).sort((a,b)=>a.apt.localeCompare(b.apt,'tr'));
-  main.innerHTML=`<input class="search" id="nq" type="search" placeholder="Ara" value="${esc(noteQuery)}"><div class="meta">${notes.length} not</div>
-  ${list.map(n=>`<div class="note" data-id="${n.id}"><b>${esc(n.apt)}</b><p>${esc(n.note)}</p></div>`).join('')||'<div class="empty">Not yok. + ile ekle.</div>'}`;
-  const nq=$('#nq');nq.oninput=()=>{noteQuery=nq.value;renderNotes();const e=$('#nq');e.focus();e.setSelectionRange(e.value.length,e.value.length)};
+const AP_ICAO={ABJ:'DIAP',ABV:'DNAA',ACC:'DGAA',ADA:'LTAF',ADB:'LTBJ',ADD:'HAAB',ADE:'OYAA',ADF:'LTCP',AGP:'LEMG',AJI:'LTCO',ALA:'UAAA',ALG:'DAAG',ALP:'OSAP',AMM:'OJAI',AMS:'EHAM',AQJ:'OJAQ',ARN:'ESSA',ASB:'UTAA',ASM:'HHAS',ASR:'LTAU',ATH:'LGAV',ATL:'KATL',AWZ:'OIAW',AYT:'LTAI',BAH:'OBBI',BAL:'LTCJ',BCN:'LEBL',BEG:'LYBE',BEN:'HLLB',BER:'EDDB',BEY:'OLBA',BFI:'KBFI',BGG:'LTCU',BGW:'ORBI',BHX:'EGBB',BIO:'LEBB',BJL:'GBYD',BJV:'LTFE',BKK:'VTBS',BKO:'GABS',BLL:'EKBI',BLQ:'LIPE',BLR:'VOBL',BOD:'LFBD',BOM:'VABB',BOS:'KBOS',BRI:'LIBD',BRU:'EBBR',BSL:'LFSB',BSR:'ORMM',BUD:'LHBP',BUS:'UGSB',CAI:'HECA',CDG:'LFPG',CGK:'WIII',CGN:'EDDK',CGO:'ZHCC',CKY:'GUCY',CMB:'VCBI',CND:'LRCK',COO:'DBBB',COV:'LTDB',CPH:'EKCH',CPT:'FACT',CTA:'LICC',CZL:'DABC',DAC:'VGHS',DAM:'OSDI',DAR:'HTDA',DEL:'VIDP',DEN:'KDEN',DIY:'LTCC',DKR:'GOOY',DLA:'FKKD',DLM:'LTBS',DME:'UUDD',DMM:'OEDF',DNZ:'LTAY',DOH:'OTHH',DOK:'UKCC',DSS:'GOBD',DUB:'EIDW',DUR:'FALE',DUS:'EDDL',DWC:'OMDW',DXB:'OMDB',DYU:'UTDD',EBB:'HUEN',EBL:'ORER',ECN:'LCEN',EDI:'EGPH',EDO:'LTFD',ELQ:'OEGS',ERC:'LTCD',ERZ:'LTCE',ESB:'LTAC',EWR:'KEWR',EZS:'LTCA',FCO:'LIRF',FDH:'EDNY',FIH:'FZAA',FNA:'GFLL',FRA:'EDDF',FRU:'UCFM',GNY:'LTCS',GOT:'ESGG',GQNN:'GQNN',GRU:'SBGR',GVA:'LSGG',GYD:'UBBB',GZT:'LTAJ',HAJ:'EDDV',HAM:'EDDH',HAN:'VVNB',HAS:'OEHL',HEL:'EFHK',HKG:'VHHH',HKT:'VTSP',HRG:'HEGN',HRK:'UKHH',HSA:'UAIT',HTY:'LTDA',HYD:'VOHS',IFN:'OIFM',IGD:'LTCT',IKA:'OIIE',ISB:'OPIS',ISE:'LTFC',ISL:'LTBA',IST:'LTFM',JED:'OEJN',JFK:'KJFK',JIB:'HDAM',JNB:'FAOR',JRO:'HTKJ',KAN:'DNKN',KBL:'OAKB',KBP:'UKBB',KCM:'LTCN',KFS:'LTAL',KGL:'HRYR',KHI:'OPKC',KIV:'LUKK',KRR:'URKK',KRT:'HSSK',KSY:'LTCF',KTM:'VNKT',KUL:'WMKK',KUN:'EYKA',KVD:'UBBG',KWI:'OKKK',KYA:'LTAN',KZN:'UWKD',KZR:'LTBZ',LAD:'FNLU',LBV:'FOOL',LED:'ULLI',LEJ:'EDDP',LGW:'EGKK',LHE:'OPLA',LHR:'EGLL',LIS:'LPPT',LJU:'LJLJ',LOS:'DNMM',LUX:'ELLX',LWO:'UKLL',LYS:'LFLL',MAA:'VOMM',MAD:'LEMD',MAN:'EGCC',MBA:'HKMO',MCT:'OOMS',MED:'OEMA',MFM:'VMMC',MGQ:'HCMM',MHD:'OIMM',MLA:'LMML',MLE:'VRMM',MLX:'LTAT',MQM:'LTCR',MRA:'HLMS',MRS:'LFML',MRU:'FIMP',MSQ:'UMMS',MSR:'LTCK',MUC:'EDDM',MXP:'LIMC',MZH:'LTAP',NAJ:'UBBN',NAV:'LTAZ',NBO:'HKJK',NCE:'LFMN',NDJ:'FTTJ',NIM:'DRRN',NJF:'ORNI',NKC:'GQNO',NKT:'LTCV',NOP:'LTCM',NQZ:'UACC',NSI:'FKYS',NUE:'EDDN',ODS:'UKOO',OGU:'LTCB',OPO:'LPPR',ORD:'KORD',ORN:'DAOO',OSB:'ORBM',OSL:'ENGM',OTP:'LROP',OUA:'DFFD',OVB:'UNNT',OZH:'UKDE',PRG:'LKPR',PRN:'BKPR',PVG:'ZSPD',RAK:'GMMX',RIX:'EVRA',RTM:'EHRD',RUH:'OERK',SAH:'OYSN',SAW:'LTFJ',SCL:'SCEL',SEA:'KSEA',SEZ:'FSIA',SFO:'KSFO',SGN:'VVTS',SIN:'WSSS',SIP:'UKFF',SJJ:'LQSA',SKG:'LGTS',SKP:'LWSK',SOF:'LBSF',SSH:'HESH',STN:'EGSS',STR:'EDDS',SVO:'UUEE',SVX:'USSS',SYD:'YSSY',SYZ:'OISS',SZF:'LTFH',SZX:'ZGSZ',TAS:'UTTT',TBS:'UGTB',TBZ:'OITT',TGD:'LYPG',TIA:'LATI',TIF:'OETF',TIP:'HLLT',TLL:'EETN',TLV:'LLBG',TNR:'FMMI',TPE:'RCTP',TSE:'UACC',TUN:'DTTA',TXL:'EDDT',TZX:'LTCG',UAB:'LTAG',UBN:'ZMCK',UFA:'UWUU',ULN:'ZMUB',VAN:'LTCI',VAR:'LBWN',VAS:'LTAR',VCE:'LIPZ',VIE:'LOWW',VKO:'UUWW',VLC:'LEVC',VNO:'EYVI',VRN:'LIPX',WAW:'EPWA',YEI:'LTBR',YYR:'CYYR',ZAG:'LDZA',ZNZ:'HTZA',ZRH:'LSZH'};
+/* ---------- Mesafe ---------- */
+function distKm(a,b){const G=apGeoMap(),p=G[String(a||'').toUpperCase()],q=G[String(b||'').toUpperCase()];if(!p||!q)return 0;
+  const dl=(q.la-p.la)*RAD,dn=(q.lo-p.lo)*RAD,h=Math.sin(dl/2)**2+Math.cos(p.la*RAD)*Math.cos(q.la*RAD)*Math.sin(dn/2)**2;return 2*6371*Math.asin(Math.min(1,Math.sqrt(h)))}
+const EARTH_KM=40075,MOON_KM=384400;
+function fmtInt(n){return Math.round(n).toLocaleString('tr-TR')}
+/* ---------- Meydan kartı ---------- */
+function aptNotes(code){const c=fold(code),nm=fold(APT[code]||'#');return notes.filter(n=>{const a=fold(n.apt);return a===c||a===nm||a.split(/[\s,/·-]+/).includes(c)})}
+function aptCard(code){
+  code=String(code||'').toUpperCase();view='apt';$('#fab').hidden=true;window.scrollTo(0,0);
+  const G=apGeoMap(),g=G[code],icao=AP_ICAO[code];
+  setHeader(code+(APT[code]?' · '+APT[code]:''),true);
+  const fl=flights.filter(f=>!f.sim&&(String(f.dep||'').toUpperCase()===code||String(f.arr||'').toUpperCase()===code)).sort((a,b)=>b.date.localeCompare(a.date)||String(b.off||'').localeCompare(String(a.off||'')));
+  const arr=fl.filter(f=>String(f.arr||'').toUpperCase()===code),dep=fl.filter(f=>String(f.dep||'').toUpperCase()===code);
+  const first=fl.length?fl[fl.length-1].date:'',last=fl.length?fl[0].date:'';
+  const rt={};fl.forEach(f=>{const o=String(f.dep||'').toUpperCase()===code?String(f.arr||'').toUpperCase():String(f.dep||'').toUpperCase();if(o)rt[o]=(rt[o]||0)+1});
+  const topR=Object.entries(rt).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  const ns=aptNotes(code);let shownA=30;
+  const rowsHtml=()=>fl.slice(0,shownA).map(f=>`<div class="row" data-id="${f.id}">
+    <div class="route rt"><span class="st">${esc(f.dep||'---')}<small>${esc(f.off||'')}</small></span><span class="ar">→</span><span class="st">${esc(f.arr||'---')}<small>${esc(f.on||'')}</small></span></div><div class="blk">${hm(f.blk)}</div>
+    <div class="sub">${[trDate(f.date),esc(f.flt),[esc(f.ac),esc(f.reg)].filter(Boolean).join(' ')].filter(Boolean).join(' · ')}</div>
+    <div class="badges">${f.pf==='SELF'?'<span class="chip cpt">PF</span>':''}</div></div>`).join('');
+  main.innerHTML=`<div class="aphead"><div class="apcode">${esc(code)}</div><div><div class="apname">${esc(APT[code]||'')}</div><div class="meta" style="margin:0">${g?esc(CN_TR[g.cc]||''):'Konumu bilinmiyor'}${icao?' · '+esc(icao):''}${g?` · ${Math.abs(g.la).toFixed(2)}°${g.la>=0?'K':'G'} ${Math.abs(g.lo).toFixed(2)}°${g.lo>=0?'D':'B'}`:''}</div></div></div>
+  <div class="grid">
+    <div class="tile"><div class="l">İniş</div><div class="v">${arr.length.toLocaleString('tr-TR')}</div><div class="s">${dep.length.toLocaleString('tr-TR')} kalkış</div></div>
+    <div class="tile"><div class="l">Son gidiş</div><div class="v sm">${last?trDate(last):'—'}</div><div class="s">${first?'İlk: '+trDate(first):''}</div></div>
+  </div>
+  ${icao?`<h3 class="sec">Hava durumu (METAR)</h3><div class="card metar"><pre id="metar">Yükleniyor…</pre><div class="metarb"><button type="button" class="btn ghost" id="metarR">Yenile</button><a class="btn ghost" href="https://aviationweather.gov/data/metar/?ids=${encodeURIComponent(icao)}&taf=1" target="_blank" rel="noopener">METAR ve TAF sitesi</a></div></div>`:''}
+  <h3 class="sec">Notlar</h3>
+  ${ns.map(n=>`<div class="note" data-id="${esc(n.id)}"><b>${esc(n.apt)}</b><p>${esc(n.note)}</p></div>`).join('')}
+  <button type="button" class="btn ghost" id="apNote" style="width:100%">+ Not ekle</button>
+  ${topR.length?`<h3 class="sec">En sık rotalar</h3><div class="list">${topR.map(([o,n])=>`<button type="button" class="row crow aprt" data-c="${esc(o)}"><div><div class="nm">${esc(code)} ⇄ ${esc(o)}</div><div class="sub">${esc(APT[o]||'')}${distKm(code,o)?' · '+fmtInt(distKm(code,o))+' km':''}</div></div><div class="sub num">${n} uçuş</div></button>`).join('')}</div>`:''}
+  <h3 class="sec">Uçuşlar (${fl.length})</h3><div class="list" id="apl">${rowsHtml()}</div>${fl.length>shownA?'<button class="btn ghost" id="apmore" style="width:100%;margin-top:10px">Daha fazla göster</button>':''}`;
+  const bindRows=()=>document.querySelectorAll('#apl .row').forEach(r=>r.onclick=()=>nav({v:'editFlight',id:r.dataset.id}));bindRows();
+  const mb=$('#apmore');if(mb)mb.onclick=()=>{shownA+=60;$('#apl').innerHTML=rowsHtml();bindRows();if(fl.length<=shownA)mb.remove()};
   document.querySelectorAll('.note').forEach(e=>e.onclick=()=>nav({v:'editNote',id:e.dataset.id}));
+  $('#apNote').onclick=()=>nav({v:'editNote',id:null,apt:code});
+  document.querySelectorAll('.aprt').forEach(b=>b.onclick=()=>nav({v:'apt',id:b.dataset.c}));
+  if(icao){const load=async()=>{const el=$('#metar');if(!el)return;el.textContent='Yükleniyor…';
+      try{const r=await fetch('https://aviationweather.gov/api/data/metar?ids='+encodeURIComponent(icao)+'&format=raw&hours=3',{cache:'no-store'});if(!r.ok)throw 0;const t=(await r.text()).trim();
+        if($('#metar'))$('#metar').textContent=t?t.split('\n').slice(0,3).join('\n'):'Bu meydan için son 3 saatte METAR yok.'}
+      catch{if($('#metar'))$('#metar').textContent=navigator.onLine?'METAR alınamadı. Aşağıdaki siteden bakabilirsin.':'İnternet yok. METAR için internet gerekiyor.'}};
+    $('#metarR').onclick=load;load()}}
+let aptShown=100;
+function renderNotes(){
+  setHeader('Meydanlar');
+  const S=mapStats(),q=fold(noteQuery.trim()),G=apGeoMap();
+  const codes=new Set(Object.keys(S.ap));const noteCodes=new Map();
+  notes.forEach(n=>{const c=String(n.apt||'').trim().toUpperCase();if(G[c]||APT[c]){codes.add(c);noteCodes.set(c,(noteCodes.get(c)||0)+1)}});
+  const hay=c=>fold([c,APT[c]||'',G[c]?CN_TR[G[c].cc]||'':'',AP_ICAO[c]||'',...aptNotes(c).map(n=>n.note)].join(' '));
+  const list=[...codes].filter(c=>!q||hay(c).includes(q)).map(c=>({c,n:(S.ap[c]||{}).n||0,last:(S.ap[c]||{}).last||'',nt:aptNotes(c).length})).sort((a,b)=>b.n-a.n||a.c.localeCompare(b.c));
+  const other=notes.filter(n=>{const c=String(n.apt||'').trim().toUpperCase();return !(G[c]||APT[c])&&(!q||fold(n.apt+' '+n.note).includes(q))});
+  main.innerHTML=`<input class="search" id="nq" type="search" placeholder="Meydan, şehir, ülke veya not ara" value="${esc(noteQuery)}"><div class="meta">${list.length} meydan · ${notes.length} not</div>
+  <div class="list" id="apl2">${list.slice(0,aptShown).map(a=>`<button type="button" class="row crow aprow" data-c="${esc(a.c)}"><div><div class="nm">${esc(a.c)}${APT[a.c]?' · '+esc(APT[a.c]):''}${a.nt?' <span class="ndot" title="Not var"></span>':''}</div><div class="sub">${G[a.c]?esc(CN_TR[G[a.c].cc]||''):''}${a.n?' · '+a.n.toLocaleString('tr-TR')+' iniş':''}</div></div><div class="sub num">${a.last?trDate(a.last):''}</div></button>`).join('')||'<div class="empty">Sonuç yok</div>'}</div>
+  ${list.length>aptShown?'<button class="btn ghost" id="aptmore" style="width:100%;margin-top:10px">Daha fazla göster</button>':''}
+  ${other.length?`<h3 class="sec">Diğer notlar</h3>${other.map(n=>`<div class="note" data-id="${n.id}"><b>${esc(n.apt)}</b><p>${esc(n.note)}</p></div>`).join('')}`:''}`;
+  const nq=$('#nq');nq.oninput=()=>{noteQuery=nq.value;aptShown=100;renderNotes();const e=$('#nq');e.focus();e.setSelectionRange(e.value.length,e.value.length)};
+  document.querySelectorAll('.aprow').forEach(b=>b.onclick=()=>nav({v:'apt',id:b.dataset.c}));
+  document.querySelectorAll('.note').forEach(e=>e.onclick=()=>nav({v:'editNote',id:e.dataset.id}));
+  const am=$('#aptmore');if(am)am.onclick=()=>{aptShown+=200;renderNotes()};
 }
-function editNote(id){
+function editNote(id,apt){
   view='editNote';$('#fab').hidden=true;window.scrollTo(0,0);
-  const ex=notes.find(n=>n.id===id), n=ex?{...ex}:{id:newId('n'),apt:'',note:''};
+  const ex=notes.find(n=>n.id===id), n=ex?{...ex}:{id:newId('n'),apt:apt||'',note:''};
   setHeader(ex?'Notu düzenle':'Yeni not',true);
   main.innerHTML=`<form id="nf"><label>Meydan<input id="n_apt" value="${esc(n.apt)}" required></label>
   <label>Not<textarea id="n_note" style="min-height:200px">${esc(n.note)}</textarea></label>
