@@ -136,6 +136,8 @@ a.btn{display:inline-block;text-align:center;text-decoration:none}
 .tile .l{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
 .tile .l.hl{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}.tile .lim{text-transform:none;letter-spacing:0;font-size:12px;color:var(--mute);margin-left:auto;white-space:nowrap}
 .tile.over .v{color:var(--red)}
+.tile.cur .v small{font-size:.55em;color:var(--mute);font-weight:600}.tile.cur.over .s{color:var(--red)}.tile.cur.warn .v,.tile.cur.warn .s{color:var(--amber)}
+.curwarn{display:flex;gap:10px;align-items:center;background:color-mix(in srgb,var(--amber) 14%,var(--card));border:1px solid color-mix(in srgb,var(--amber) 45%,var(--line));color:var(--fg);border-radius:10px;padding:10px 12px;margin:0 0 10px;font-size:14px;cursor:pointer;width:100%;text-align:left;font-family:inherit}.curwarn.bad{background:color-mix(in srgb,var(--red) 14%,var(--card));border-color:color-mix(in srgb,var(--red) 50%,var(--line))}.curwarn b{font-weight:700}
 .tile .v{font:700 22px var(--mono);margin-top:2px}
 .tile .s{font-size:12px;color:var(--mute)}
 h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);margin:18px 2px 8px}
@@ -217,7 +219,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v53'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v54'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -504,8 +506,11 @@ function matches(f,q){return fold([f.date,trDate(f.date),f.flt,f.dep,f.arr,city(
 function renderList(){
   setHeader('Logbook');
   if(!flights.length){main.innerHTML=`<div class="empty"><p><b>Henüz uçuş yok.</b></p><p>Excel'den aktardığın kayıtları yüklemek için <b>Ayarlar → Yedek dosyasını yükle</b>'ye git, ya da + ile ilk uçuşunu ekle.</p></div>`;return}
-  main.innerHTML=`<div class="qbar"><input class="search" id="q" type="search" placeholder="Ara veya tarih yaz (7.11.2026)" value="${esc(query)}"><label class="datebtn" title="Tarihe git"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><input type="date" id="jd" aria-label="Tarihe git"></label></div><div class="meta" id="cnt"></div><div class="list" id="lst"></div><button class="more" id="more" hidden>Daha fazla göster</button>`;
+  const cw=currency().filter(c=>c.active&&(c.left===null||c.left<=CUR_WARN));
+  const cwHtml=cw.length?`<button type="button" class="curwarn${cw.some(c=>c.left===null||c.left<0)?' bad':''}" id="curwarn">⚠︎ <span>${cw.map(c=>c.left===null?`<b>${c.t}</b>: son 90 günde yeterli PF uçuşu yok`:c.left<0?`<b>${c.t}</b> güncelliği ${trDate(c.exp)}'de düştü`:`<b>${c.t}</b> güncelliği ${trDate(c.exp)}'de düşüyor (${c.left} gün)`).join('<br>')}</span></button>`:'';
+  main.innerHTML=cwHtml+`<div class="qbar"><input class="search" id="q" type="search" placeholder="Ara veya tarih yaz (7.11.2026)" value="${esc(query)}"><label class="datebtn" title="Tarihe git"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><input type="date" id="jd" aria-label="Tarihe git"></label></div><div class="meta" id="cnt"></div><div class="list" id="lst"></div><button class="more" id="more" hidden>Daha fazla göster</button>`;
   const q=$('#q');q.oninput=()=>{query=q.value;shown=60;drawRows()};
+  {const w=$('#curwarn');if(w)w.onclick=()=>document.querySelector('nav button[data-v=stats]').click()}
   $('#more').onclick=()=>{shown+=100;drawRows()};
   const jd=$('#jd');jd.addEventListener('click',()=>{try{jd.showPicker()}catch{}});
   jd.onchange=()=>{if(jd.value)jumpTo(jd.value)};
@@ -655,6 +660,18 @@ function editFlight(id){
 }
 
 /* ---------- Özet ---------- */
+/* Güncellik (90 gün kuralı): tipte son 90 günde 3 kalkış + 3 iniş. PF olduğun her uçuş 1 kalkış + 1 iniş sayılır (simülatör hariç).
+   Geçerlilik: en yeni 3. PF uçuşunun tarihinden 90 gün sonrasına kadar. */
+function addDaysIso(d,n){const t=new Date(d+'T12:00:00Z');t.setUTCDate(t.getUTCDate()+n);return t.toISOString().slice(0,10)}
+function daysUntil(d){return Math.round((new Date(d+'T12:00:00Z')-new Date(isoToday()+'T12:00:00Z'))/864e5)}
+function currency(){const out=[];
+  for(const t of ['A330','A350']){const re=new RegExp('^'+t);
+    const all=flights.filter(f=>!f.sim&&re.test(f.ac||'')&&f.date),pf=all.filter(f=>f.pf==='SELF').sort((a,b)=>b.date.localeCompare(a.date));
+    if(!all.length)continue;
+    const from=isoMinus(89),n90=pf.filter(f=>f.date>=from).length,exp=pf.length>=3?addDaysIso(pf[2].date,90):null,last=all.reduce((m,f)=>f.date>m?f.date:m,'');
+    out.push({t,n90,exp,left:exp?daysUntil(exp):null,last,active:last>=isoMinus(179)})}
+  return out}
+const CUR_WARN=14; /* bu kadar gün kala sarı uyarı */
 function renderStats(){
   setHeader('Özet');
   const sum=(arr)=>arr.reduce((s,f)=>s+(f.blk||0),0);
@@ -695,8 +712,9 @@ function renderStats(){
     <div class="tile"><div class="l">Son 12 ay</div><div class="v">${hm(sum(y12))}</div><div class="s">${y12.length} uçuş</div></div>
     <div class="tile${sum(yr)>900*60?' over':''}"><div class="l hl"><span>${y} yılı</span><span class="lim">(limit: 900 saat)</span></div><div class="v">${hm(sum(yr))}</div><div class="s">${yr.length} uçuş</div></div>
     <div class="tile"><div class="l">Simülatör</div><div class="v">${hm(simT)}</div><div class="s">${sims.length} seans${sims[0]?' · son '+trDate(sims[0].date):''}</div></div>
-    <div class="tile"><div class="l">Son 90 gün A330 PF</div><div class="v">${pfOf(a330)}</div><div class="s">${a330.length} A330 uçuşunun içinde</div></div>
-    <div class="tile"><div class="l">Son 90 gün A350 PF</div><div class="v">${pfOf(a350)}</div><div class="s">${a350.length} A350 uçuşunun içinde</div></div>
+    ${['A330','A350'].map(t=>{const c=currency().find(x=>x.t===t);if(!c)return `<div class="tile"><div class="l">${t} güncellik</div><div class="v">—</div><div class="s">Bu tipte uçuş yok</div></div>`;
+      const st=c.left===null?'over':c.left<0?'over':c.left<=CUR_WARN?'warn':'';
+      return `<div class="tile cur ${st}"><div class="l hl"><span>${t} güncellik</span><span class="lim">(3 iniş / 90 gün)</span></div><div class="v">${c.n90}<small> / 3</small></div><div class="s">${c.exp?(c.left<0?'Düştü: '+trDate(c.exp):'Geçerli: '+trDate(c.exp)+' · '+c.left+' gün'):'Yeterli PF uçuşu yok'}</div></div>`}).join('')}
   </div>
   <h2>Uçak tiplerine göre</h2>
   <div style="overflow-x:auto"><table><tr><th>Tip</th><th class="r">Uçuş</th><th class="r">Süre</th><th class="r">Kaptan</th></tr>${tRows}</table></div>
