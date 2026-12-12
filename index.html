@@ -41,9 +41,11 @@ nav button.on{color:var(--accent)}
 @media (max-width:420px){nav button{font-size:10px;letter-spacing:-.01em}}
 .mapsum{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;margin:4px 0 10px;font-size:15px}.mapsum span{color:var(--mute);font-size:13px;margin-left:auto}
 .mapbox{position:relative;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--sea);min-height:280px}
-.mapbox svg{display:block;width:100%;height:auto;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.mapbox svg.mapsvg{display:block;width:100%;height:auto;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
 .mapbox path.c{fill:var(--landx);stroke:var(--sea);stroke-width:.6px;vector-effect:non-scaling-stroke}
 .mapbox path.c.v{fill:var(--accent);cursor:pointer}
+.mapbox .rts path{fill:none;stroke:#f5a524;vector-effect:non-scaling-stroke;stroke-linecap:round;cursor:pointer}
+.mapzoom button.on{color:#f5a524;border-color:color-mix(in srgb,#f5a524 55%,var(--line))}
 .mapbox .aps circle{fill:#f5a524;stroke:#fff;cursor:pointer}
 .mapmsg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;color:var(--mute);font-size:14px}
 .maptip{position:absolute;z-index:3;background:var(--tbg);color:#eef4fb;border:1px solid var(--tline);border-radius:9px;padding:8px 11px;font-size:13px;line-height:1.45;pointer-events:none;max-width:230px;box-shadow:0 8px 24px rgba(6,18,34,.35);display:flex;flex-direction:column}
@@ -57,6 +59,7 @@ body.mapfull-on{overflow:hidden}
 .maplegend{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--mute);margin:8px 2px 4px}
 .maplegend i{width:90px;height:8px;border-radius:4px;background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 28%,var(--land)),var(--accent))}
 .maplegend .mlx{display:flex;align-items:center;gap:6px;margin-left:10px}.maplegend .mlx b{width:14px;height:9px;border-radius:2px;background:var(--landx);display:inline-block}
+.maplegend .mlrt{display:flex;align-items:center;gap:6px;margin-left:10px}.maplegend .mlrt b{width:16px;height:2px;background:#f5a524;display:inline-block;border-radius:1px}
 .maplegend .mlap{margin-left:auto;display:flex;align-items:center;gap:6px}.maplegend .mlap b{width:9px;height:9px;border-radius:50%;background:#f5a524;border:1.5px solid #fff;display:inline-block}
 .crow .nm{font-weight:600}.crow{width:100%;text-align:left;background:none;border:0;color:inherit;font:inherit;cursor:pointer}
 h3.sec{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin:18px 2px 8px}
@@ -145,6 +148,31 @@ a.btn{display:inline-block;text-align:center;text-decoration:none}
 .docadd{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;margin-top:10px}.docadd input{min-width:0}.docadd input[type=date]{width:auto}.docadd .btn{width:auto;margin:0;padding:10px 16px}
 .docpre{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.docpre button{border:1px solid var(--line);background:var(--card);color:var(--mute);border-radius:999px;padding:5px 10px;font:500 12.5px var(--sans);cursor:pointer}
 @media (max-width:420px){.docadd{grid-template-columns:1fr auto}.docadd input#docN{grid-column:1/-1}}
+.yhead{display:flex;align-items:center;gap:10px}.yhead select{width:auto;padding:5px 10px;font-size:14px;text-transform:none;letter-spacing:0}
+.tile .yl{display:flex;justify-content:space-between;gap:8px;font-size:14px;padding:3px 0;border-top:1px dashed var(--line)}.tile .yl:first-of-type{border-top:0;margin-top:6px}.tile .yl span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tile.wide2{grid-column:1/-1}
+.pdfr{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pdfr label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mute)}
+#printArea{display:none}
+@media print{
+  @page{size:A4 landscape;margin:7mm}
+  body.printing>*:not(#printArea){display:none!important}
+  body.printing{background:#fff!important;color:#000!important;margin:0;padding:0!important}
+  body.printing #printArea{display:block}
+  .lbp{page-break-after:always;break-after:page;font-family:Arial,Helvetica,sans-serif;color:#000}
+  .lbp:last-child{page-break-after:auto;break-after:auto}
+  .lbh{display:flex;justify-content:space-between;align-items:baseline;font-size:10pt;margin:0 0 2mm}
+  .lbp table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:7pt}
+  #printArea .lbp table{border-radius:0;border:0;box-shadow:none;background:#fff;margin:0}
+  #printArea .lbp td{font-size:7pt}#printArea .lbp th{font-size:6.3pt}#printArea .lbp td.n{font-size:6.8pt}#printArea .lbp tr.t td{font-size:7.2pt}#printArea .lbp tr.t td.n{font-size:6.5pt;letter-spacing:-.3pt}#printArea .lbp th{letter-spacing:0}
+  .lbp th,.lbp td{border:.6pt solid #555;padding:.9mm .8mm;line-height:1.15;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:#000;background:#fff}
+  .lbp th{font-weight:700;text-align:center;background:#eef1f5!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;font-size:6.5pt;white-space:normal}
+  .lbp td.n{text-align:right;font-family:'Courier New',monospace;font-size:6.8pt;letter-spacing:-.2pt;padding-right:.6mm}
+  .lbp td{height:5.1mm}
+  .lbp tr.t td{font-weight:700;background:#f6f7f9!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .lbp td.pn,.lbp td.rm{white-space:nowrap}
+  .lbf{display:flex;justify-content:space-between;font-size:8pt;margin-top:3mm}
+  .lbf .sig b{font-family:'CeryanSig','Lora',Georgia,serif;font-style:italic;font-weight:700;color:#e3262f;font-size:1.25em;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
 .curwarn{display:flex;gap:10px;align-items:center;background:color-mix(in srgb,var(--amber) 14%,var(--card));border:1px solid color-mix(in srgb,var(--amber) 45%,var(--line));color:var(--fg);border-radius:10px;padding:10px 12px;margin:0 0 10px;font-size:14px;cursor:pointer;width:100%;text-align:left;font-family:inherit}.curwarn.bad{background:color-mix(in srgb,var(--red) 14%,var(--card));border-color:color-mix(in srgb,var(--red) 50%,var(--line))}.curwarn b{font-weight:700}
 .tile .v{font:700 22px var(--mono);margin-top:2px}
 .tile .s{font-size:12px;color:var(--mute)}
@@ -188,6 +216,7 @@ textarea{min-height:90px;resize:vertical}
 .seg button.on{background:var(--accent);color:var(--accent-fg)}
 .check{flex-direction:row;align-items:center;gap:10px;font-size:15px;color:var(--fg);text-transform:none;letter-spacing:0}
 .check input{width:22px;height:22px}
+.nightl{color:var(--mute);font-size:14px}
 .blkout{font:700 22px var(--mono);padding:8px 0}
 .btn{padding:13px;border-radius:10px;border:0;background:var(--accent);color:var(--accent-fg);font:700 16px var(--sans)}
 .btn.ghost{background:var(--card);color:var(--fg);border:1px solid var(--line)}
@@ -227,7 +256,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v55'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v56'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -575,7 +604,7 @@ function editFlight(id){
     <div class="f2">${inp('date','Tarih','type="date" required')}<span class="nosim">${inp('flt','Sefer no','class="code" inputmode="numeric"')}</span></div>
     <div class="f2">${inp('dep','Kalkış','class="code" maxlength="4" autocapitalize="characters" spellcheck="false"',`<span class="city" id="c_dep">${esc(city(f.dep))}</span>`)}${inp('arr','Varış','class="code" maxlength="4" autocapitalize="characters" spellcheck="false"',`<span class="city" id="c_arr">${esc(city(f.arr))}</span>`)}</div>
     <div class="f2">${inp('off','Off-block (UTC)','type="time"')}${inp('on','On-block (UTC)','type="time"')}</div>
-    <div><span id="blkl">${f.sim?'Simülatör süresi':'Blok süre'}</span>: <span class="blkout" id="blk">${hm(blockOf(f.off,f.on)||(f.sim?(f.simt||240):f.blk))}</span></div>
+    <div><span id="blkl">${f.sim?'Simülatör süresi':'Blok süre'}</span>: <span class="blkout" id="blk">${hm(blockOf(f.off,f.on)||(f.sim?(f.simt||240):f.blk))}</span><span class="nightl" id="nightl"></span></div>
     <div class="f2"><label>Uçak tipi<select id="f_type">${typeOpts.map(t=>`<option${t===curType?' selected':''}>${esc(t)}</option>`).join('')}<option value="SIM"${curType==='SIM'?' selected':''}>SIM (simülatör)</option>${curType===''?'<option value="" selected>—</option>':''}</select></label>
       <span class="onlysim"><label>Simülatör tipi<select id="f_simt">${simOpts.map(t=>`<option${t===curSim?' selected':''}>${esc(t)}</option>`).join('')}</select></label></span>
       <span class="nosim">${inp('reg','Tescil','class="code" autocapitalize="characters" spellcheck="false"')}</span></div>
@@ -589,7 +618,9 @@ function editFlight(id){
     ${ex?'<button class="btn danger" type="button" id="del">Uçuşu sil</button>':''}
   </form>`;
   const tSel=$('#f_type'), isSim=()=>tSel.value==='SIM';
-  const upd=()=>{const b=blockOf($('#f_off').value,$('#f_on').value);$('#blk').textContent=hm(b||(isSim()?(f.sim&&f.simt?f.simt:240):0));$('#blkl').textContent=isSim()?'Simülatör süresi':'Blok süre'};
+  const updNight=()=>{const el=$('#nightl');if(!el)return;const r=isSim()?null:nightOf({date:$('#f_date').value,off:$('#f_off').value,on:$('#f_on').value,dep:$('#f_dep').value,arr:$('#f_arr').value});
+    el.textContent=r?` · Gece: ${hm(r.n)}${r.ln?' · gece inişi':''}`:''};
+  const upd=()=>{updNight();const b=blockOf($('#f_off').value,$('#f_on').value);$('#blk').textContent=hm(b||(isSim()?(f.sim&&f.simt?f.simt:240):0));$('#blkl').textContent=isSim()?'Simülatör süresi':'Blok süre'};
   const regLab=$('#f_reg').closest('label'), regHome=regLab.parentElement;
   /* PF: uçağı uçuran koltuk (CM1–CM4). Eski kayıtta "PF: ben" işaretliyse SELF'in koltuğu seçili gelir */
   let pfcm=f.pfcm||(f.pf==='SELF'?(['p1','p2','p3','p4'].find(s=>fold(f[s]||'')==='self')||''):'');
@@ -622,7 +653,7 @@ function editFlight(id){
     finally{const b=$('#scan');if(b){b.disabled=false;b.textContent='Resimden tarat'}}};
   shot.onchange=()=>{const file=shot.files[0];shot.value='';if(file)runScan(file)};
   if(sharedFile){const sf=sharedFile;sharedFile=null;setTimeout(()=>runScan(sf),0)} /* Paylaş menüsünden gelen resim */
-  $('#f_off').oninput=upd;$('#f_on').oninput=upd;
+  $('#f_off').oninput=upd;$('#f_on').oninput=upd;['#f_date','#f_dep','#f_arr'].forEach(s=>$(s)?.addEventListener('change',updNight));setTimeout(updNight,0);
   ['dep','arr'].forEach(k=>{const i=$('#f_'+k);autoc(i,aptSource);i.addEventListener('input',()=>{$('#c_'+k).textContent=city(i.value)})});
   const slotPilot=k=>{const i=$('#f_'+k),v=i.value.trim(),pid=i.dataset.pid||'';if(!v)return null;if(pid&&!pid.startsWith('new:'))return pilotById(pid);if(pid)return null;return pilotByName(v)};
   const crewAv=k=>{const v=$('#f_'+k).value.trim(),el=$('#av_'+k);if(!el)return;const p=slotPilot(k),ph=scannedPhotos[k]||(p&&p.photo);
@@ -686,6 +717,33 @@ const CUR_WARN=14; /* bu kadar gün kala sarı uyarı */
 const DOC_WARN=30, DOC_PRESETS=['Lisans (ATPL)','Sağlık raporu (Class 1)','OPC / LPC','Line check','CRM','Tehlikeli madde (DG)','Emniyet (SEP)','Pasaport','ABD vizesi','Kimlik kartı'];
 function docList(){return settings.filter(s=>s.kind==='doc').map(d=>({...d,left:d.exp?daysUntil(d.exp):null})).sort((a,b)=>(a.exp||'9999').localeCompare(b.exp||'9999'))}
 function docState(d){return d.left===null?'':d.left<0?'over':d.left<=DOC_WARN?'warn':''}
+/* Yıllık özet */
+const HOME_APS=new Set(['IST','ISL','SAW']);
+let ysumYear=null;
+function yearSummaryHtml(y){
+  const fl=flights.filter(f=>f.date&&f.date.startsWith(y)),real=fl.filter(f=>!f.sim),sims=fl.filter(f=>f.sim);
+  if(!fl.length)return '<p class="meta">Bu yılda kayıt yok.</p>';
+  const G=apGeoMap(),tot=real.reduce((s,f)=>s+(f.blk||0),0);
+  let night=0;real.forEach(f=>{const r=nightOf(f);if(r)night+=r.n});
+  const aps=new Set(),cos=new Set(),arrN={};real.forEach(f=>{for(const k of ['dep','arr']){const c=String(f[k]||'').toUpperCase();if(G[c]){aps.add(c);cos.add(G[c].cc)}}const a=String(f.arr||'').toUpperCase();if(a&&!HOME_APS.has(a))arrN[a]=(arrN[a]||0)+1});
+  const before=new Set();flights.forEach(f=>{if(f.sim||!f.date||f.date>=y)return;for(const k of ['dep','arr']){const g=G[String(f[k]||'').toUpperCase()];if(g)before.add(g.cc)}});
+  const newCo=[...cos].filter(c=>!before.has(c)).map(c=>CN_TR[c]||c);
+  const topA=Object.entries(arrN).sort((a,b)=>b[1]-a[1]).slice(0,3);
+  const longest=real.reduce((m,f)=>(f.blk||0)>(m?m.blk||0:0)?f:m,null);
+  const pc={};real.forEach(f=>{const seen=new Set();for(const s of SLOTS){const v=String(f[s]||'').trim(),k=fold(v);if(!k||k==='self'||seen.has(k))continue;seen.add(k);(pc[k]||(pc[k]={n:0,name:v})).n++}});
+  const topP=Object.values(pc).sort((a,b)=>b.n-a.n).slice(0,3);
+  const pf=real.filter(f=>f.pf==='SELF').length,tys={};real.forEach(f=>{const t=/^A35/.test(f.ac)?'A350':/^A33/.test(f.ac)?'A330':/737/.test(f.ac)?'B737':(f.ac||'Diğer');tys[t]=(tys[t]||0)+(f.blk||0)});
+  const card=(l,v,s='')=>`<div class="tile"><div class="l">${l}</div><div class="v">${v}</div>${s?`<div class="s">${s}</div>`:''}</div>`;
+  const lst=(arr)=>arr.map(([a,b])=>`<div class="yl"><span>${a}</span><b class="num">${b}</b></div>`).join('');
+  return `<div class="grid">
+    ${card('Uçuş süresi',hm(tot),real.length+' uçuş'+(sims.length?' · '+sims.length+' simülatör':''))}
+    ${card('Gece uçuşu',hm(night),tot?Math.round(night/tot*100)+'%':'')}
+    ${card('Meydan / ülke',aps.size+' / '+cos.size,newCo.length?'İlk kez: '+esc(newCo.join(', ')):'Yeni ülke yok')}
+    ${card('PF uçuş',pf,real.length?Math.round(pf/real.length*100)+'% · '+Object.entries(tys).sort((a,b)=>b[1]-a[1]).map(([t,m])=>t+' '+hm(m)).join(' · '):'')}
+    ${longest?card('En uzun uçuş',hm(longest.blk),esc((longest.dep||'')+'–'+(longest.arr||''))+' · '+trDate(longest.date)+(longest.flt?' · '+esc(longest.flt):'')):''}
+    <div class="tile"><div class="l">En çok gidilen</div>${lst(topA.map(([c,n])=>[esc(c)+(APT[c]?' · '+esc(APT[c]):''),n]))||'<div class="s">—</div>'}</div>
+    <div class="tile wide2"><div class="l">En çok uçtuğun pilotlar</div>${lst(topP.map(p=>[esc(titleTR(p.name)||p.name),p.n+' uçuş']))||'<div class="s">—</div>'}</div>
+  </div>`}
 function renderStats(){
   setHeader('Özet');
   const sum=(arr)=>arr.reduce((s,f)=>s+(f.blk||0),0);
@@ -717,6 +775,9 @@ function renderStats(){
     <div class="tile"><div class="l">F/O</div><div class="v">${hm(fo)}</div></div>
     <div class="tile"><div class="l">A330/350 uçuş saati</div><div class="v">${hm(wide)}</div></div>
     <div class="tile"><div class="l">B737 uçuş saati</div><div class="v">${hm(b737)}</div></div>
+    ${(()=>{let nt=0,nk=0,lt=0,ln=0;for(const f of real){const r=nightOf(f);if(!r)continue;nk++;nt+=r.n;if(f.pf==='SELF'){lt++;if(r.ln)ln++}}
+      return `<div class="tile"><div class="l">Gece uçuşu</div><div class="v">${hm(nt)}</div><div class="s">${tot?Math.round(nt/tot*100):0}% · ${(real.length-nk).toLocaleString('tr-TR')} uçuşta hesaplanamadı</div></div>
+      <div class="tile"><div class="l">Gece inişi (PF)</div><div class="v">${ln.toLocaleString('tr-TR')}</div><div class="s">${lt.toLocaleString('tr-TR')} PF inişinin içinde</div></div>`})()}
   </div>
   <h2>Limitler ve güncellik</h2>
   <div class="grid">
@@ -736,6 +797,8 @@ function renderStats(){
   <div class="docpre">${DOC_PRESETS.filter(p=>!settings.some(s=>s.kind==='doc'&&s.name===p)).map(p=>`<button type="button" data-p="${esc(p)}">+ ${esc(p)}</button>`).join('')}</div>
   <h2>Uçak tiplerine göre</h2>
   <div style="overflow-x:auto"><table><tr><th>Tip</th><th class="r">Uçuş</th><th class="r">Süre</th><th class="r">Kaptan</th></tr>${tRows}</table></div>
+  <h2 class="yhead">Yıllık özet <select id="ysel" aria-label="Yıl">${[...new Set(flights.map(f=>(f.date||'').slice(0,4)).filter(Boolean))].sort().reverse().map(x=>`<option${x===(ysumYear||y)?' selected':''}>${x}</option>`).join('')}</select></h2>
+  <div id="ysum">${yearSummaryHtml(ysumYear||y)}</div>
   <h2>Yıllara göre</h2>
   <div style="overflow-x:auto"><table><tr><th>Yıl</th><th class="r">Uçuş</th><th class="r">Süre</th></tr>${yRows}</table></div>`;
   /* Ay kutularına elle süre ekleme (pas uçuşu / simülatör); eşitlenir. Ay değişince bu ayın kayıtları "geçen ay" kutusuna geçer */
@@ -747,6 +810,7 @@ function renderStats(){
     const add=async()=>{const m=parseDur(inp.value);if(!m){toast('Süreyi 5:30 gibi yaz');inp.focus();return}
       const t=mxTypes[k],r={id:'mx'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),kind:'month',ym:kym,m,t};settings.push(r);mark('s',r.id,r);await save();renderStats();toast(hm(m)+' '+t+' eklendi')};
     $('#mxAdd_'+k).onclick=add;inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();add()}})}
+  {const ys=$('#ysel');if(ys)ys.onchange=()=>{ysumYear=ys.value;$('#ysum').innerHTML=yearSummaryHtml(ysumYear)}}
   document.querySelectorAll('.docs input[type=date]').forEach(i=>i.onchange=async()=>{const d=settings.find(s=>s.id===i.dataset.id);if(!d)return;d.exp=i.value;mark('s',d.id,d);await save();renderStats()});
   document.querySelectorAll('.docs .ddel').forEach(b=>b.onclick=async()=>{const d=settings.find(s=>s.id===b.dataset.id);if(!d)return;
     if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Sil?';b.classList.add('sure');setTimeout(()=>{if(b.isConnected){b.dataset.sure='';b.textContent='×';b.classList.remove('sure')}},3000);return}
@@ -1167,14 +1231,15 @@ let apGeo=null;
 function apGeoMap(){if(apGeo)return apGeo;apGeo={};AP_GEO.split(';').forEach(s=>{const[c,la,lo,cc]=s.split(',');apGeo[c]={la:+la,lo:+lo,cc}});return apGeo}
 /* Harita şeklindeki ülke anahtarı: ISO sayısal kod; kodu olmayanlar adla */
 function featKey(f){const n=f.properties&&f.properties.name;return n==='N. Cyprus'?'K':n==='Kosovo'?'X':f.id||({France:'250',Norway:'578'})[n]||null}
-function mapStats(){const G=apGeoMap(),ap={},co={};const nap=new Set();
+function mapStats(){const G=apGeoMap(),ap={},co={},rt={};const nap=new Set();
   for(const f of flights){if(f.sim)continue;
+    {const a=String(f.dep||'').trim().toUpperCase(),b=String(f.arr||'').trim().toUpperCase();if(a&&b&&a!==b&&G[a]&&G[b]){const k=a<b?a+'-'+b:b+'-'+a,r=rt[k]||(rt[k]={a:a<b?a:b,b:a<b?b:a,n:0,last:''});r.n++;if(f.date>r.last)r.last=f.date}}
     for(const k of ['dep','arr']){const c=String(f[k]||'').trim().toUpperCase();if(!c)continue;const g=G[c];if(!g){nap.add(c);continue}
       const a=ap[c]||(ap[c]={c,n:0,first:'',last:''});const o=co[g.cc]||(co[g.cc]={k:g.cc,n:0,first:'',last:'',aps:new Set()});o.aps.add(c);
       if(k==='arr'){a.n++;o.n++}
       if(f.date){if(!a.first||f.date<a.first)a.first=f.date;if(f.date>a.last)a.last=f.date;if(!o.first||f.date<o.first)o.first=f.date;if(f.date>o.last)o.last=f.date}}}
-  return {ap,co,nap}}
-let mapCtl=null;
+  return {ap,co,nap,rt}}
+let mapCtl=null;let mapRoutesOn=(()=>{try{return localStorage.getItem('mapRoutes')!=='0'}catch{return true}})();
 async function renderMap(){
   setHeader('Harita');
   const S=mapStats(),G=apGeoMap();
@@ -1183,8 +1248,8 @@ async function renderMap(){
   const cname=k=>CN_TR[k]||k;
   main.innerHTML=`<div class="mapsum"><b>${cs.length}</b> ülke · <b>${aps.length}</b> meydan<span>Yurt dışı: ${abroad.length} ülke, ${abroad.reduce((s,c)=>s+c.n,0).toLocaleString('tr-TR')} iniş</span></div>
   <div class="mapbox" id="mapbox"><div class="mapmsg" id="mapmsg">Harita yükleniyor…</div><div class="maptip" id="maptip" hidden></div>
-    <div class="mapzoom"><button type="button" id="mz_in" aria-label="Yaklaştır">+</button><button type="button" id="mz_out" aria-label="Uzaklaştır">−</button><button type="button" id="mz_home" aria-label="Tüm dünya">⟲</button><button type="button" id="mz_full" aria-label="Tam ekran" title="Tam ekran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div></div>
-  <div class="maplegend"><span>Az</span><i></i><span>Çok iniş</span><span class="mlx"><b></b>Gidilmedi</span><span class="mlap"><b></b>Meydan (yaklaştırınca)</span></div>
+    <div class="mapzoom"><button type="button" id="mz_in" aria-label="Yaklaştır">+</button><button type="button" id="mz_out" aria-label="Uzaklaştır">−</button><button type="button" id="mz_home" aria-label="Tüm dünya">⟲</button><button type="button" id="mz_rt" aria-label="Uçuş hatları" title="Uçuş hatları" aria-pressed="true"><svg viewBox="0 0 24 24"><circle cx="5" cy="18" r="2"/><circle cx="19" cy="6" r="2"/><path d="M6.5 16.5C9 9 13 7 17.3 6.6"/></svg></button><button type="button" id="mz_full" aria-label="Tam ekran" title="Tam ekran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div></div>
+  <div class="maplegend"><span>Az</span><i></i><span>Çok iniş</span><span class="mlx"><b></b>Gidilmedi</span><span class="mlrt"><b></b>Uçuş hattı</span><span class="mlap"><b></b>Meydan (yaklaştırınca)</span></div>
   <h3 class="sec">Ülkeler</h3>
   <div class="list" id="clist">${cs.map(c=>`<button type="button" class="row crow" data-k="${esc(c.k)}"><div><div class="nm">${esc(cname(c.k))}</div><div class="sub">${c.n.toLocaleString('tr-TR')} iniş · ${c.aps.size} meydan</div></div><div class="sub num">${trDate(c.last)}</div></button>`).join('')}</div>
   ${S.nap.size?`<p class="meta">Haritada yeri bilinmeyen kod: ${[...S.nap].map(esc).join(', ')}</p>`:''}`;
@@ -1201,7 +1266,7 @@ function setMapFull(on){const box=$('#mapbox');if(!box)return;
   const fb=$('#mz_full');if(fb){fb.innerHTML=on?FS_OUT:FS_IN;fb.setAttribute('aria-label',on?'Tam ekrandan çık':'Tam ekran');fb.title=fb.getAttribute('aria-label')}
   try{if(on&&box.requestFullscreen&&!document.fullscreenElement)box.requestFullscreen().catch(()=>{});else if(!on&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch{}
   requestAnimationFrame(()=>setTimeout(redrawMap,60))}
-function redrawMap(){const box=$('#mapbox');if(!box||!mapArgs)return;box.querySelector('svg')?.remove();$('#maptip').hidden=true;drawMap(...mapArgs)}
+function redrawMap(){const box=$('#mapbox');if(!box||!mapArgs)return;box.querySelector('svg.mapsvg')?.remove();$('#maptip').hidden=true;drawMap(...mapArgs)}
 document.addEventListener('fullscreenchange',()=>{const box=$('#mapbox');if(!document.fullscreenElement&&box&&box.classList.contains('mapfull'))setMapFull(false);else if(box)setTimeout(redrawMap,60)});
 function drawMap(world,S,G,cname){
   const box=$('#mapbox');$('#mapmsg')?.remove();
@@ -1210,7 +1275,7 @@ function drawMap(world,S,G,cname){
   const feats=topojson.feature(world,world.objects.countries).features.filter(f=>f.id!=='010'); /* Antarktika hariç */
   const proj=d3.geoNaturalEarth1().fitExtent([[6,6],[W-6,H-6]],{type:'FeatureCollection',features:feats}),path=d3.geoPath(proj);
   const max=Math.max(1,...Object.values(S.co).map(c=>c.n)),op=n=>.28+.72*Math.log(n+1)/Math.log(max+1);
-  const svg=d3.select(box).insert('svg',':first-child').attr('viewBox',`0 0 ${W} ${H}`).attr('role','img').attr('aria-label','Gidilen ülkeler haritası');
+  const svg=d3.select(box).insert('svg',':first-child').attr('class','mapsvg').attr('viewBox',`0 0 ${W} ${H}`).attr('role','img').attr('aria-label','Gidilen ülkeler haritası');
   const g=svg.append('g');
   const tip=$('#maptip');let tipFor=null;
   const hide=()=>{tip.hidden=true;tipFor=null};
@@ -1225,6 +1290,16 @@ function drawMap(world,S,G,cname){
     .on('click',(ev,f)=>{ev.stopPropagation();show(ev,cTip(f),'c'+featKey(f))})
     .on('mousemove',(ev,f)=>{if(ev.pointerType==='touch'||matchMedia('(hover:none)').matches)return;show(ev,cTip(f),'c'+featKey(f))})
     .on('mouseleave',()=>{if(!matchMedia('(hover:none)').matches)hide()});
+  /* Uçuş hatları: büyük daire çizgileri, çok uçulan hat daha kalın */
+  const rts=Object.values(S.rt).sort((a,b)=>a.n-b.n),rmax=Math.max(1,...rts.map(r=>r.n));
+  const rw=n=>.6+2.4*Math.log(n+1)/Math.log(rmax+1);
+  const rg=g.append('g').attr('class','rts').style('display',mapRoutesOn?null:'none');
+  const rTip=r=>`<b>${esc(r.a)} – ${esc(r.b)}</b><span>${esc(APT[r.a]||r.a)} – ${esc(APT[r.b]||r.b)}</span><span>${r.n.toLocaleString('tr-TR')} uçuş · Son: ${trDate(r.last)}</span>`;
+  const rpaths=rg.selectAll('path').data(rts).join('path').attr('d',r=>path({type:'LineString',coordinates:[[G[r.a].lo,G[r.a].la],[G[r.b].lo,G[r.b].la]]}))
+    .style('stroke-width',r=>rw(r.n)+'px').style('stroke-opacity',r=>.35+.5*Math.log(r.n+1)/Math.log(rmax+1))
+    .on('click',(ev,r)=>{ev.stopPropagation();show(ev,rTip(r),'r'+r.a+r.b)})
+    .on('mousemove',(ev,r)=>{if(matchMedia('(hover:none)').matches)return;ev.stopPropagation();show(ev,rTip(r),'r'+r.a+r.b)});
+  const rb=$('#mz_rt');if(rb){rb.classList.toggle('on',mapRoutesOn);rb.setAttribute('aria-pressed',mapRoutesOn);rb.onclick=()=>{mapRoutesOn=!mapRoutesOn;try{localStorage.setItem('mapRoutes',mapRoutesOn?'1':'0')}catch{};rg.style('display',mapRoutesOn?null:'none');rb.classList.toggle('on',mapRoutesOn);rb.setAttribute('aria-pressed',mapRoutesOn);hide()}}
   const pts=Object.values(S.ap).map(a=>{const gg=G[a.c];const p=proj([gg.lo,gg.la]);return p?{...a,x:p[0],y:p[1]}:null}).filter(Boolean).sort((a,b)=>a.n-b.n);
   const dg=g.append('g').attr('class','aps').style('display','none');
   const dots=dg.selectAll('circle').data(pts).join('circle').attr('cx',d=>d.x).attr('cy',d=>d.y)
@@ -1245,6 +1320,62 @@ function drawMap(world,S,G,cname){
     if(ps.length>1){const xs=ps.map(p=>p.x),ys=ps.map(p=>p.y);const pad=12;zoomTo(Math.min(...xs)-pad,Math.min(...ys)-pad,Math.max(...xs)+pad,Math.max(...ys)+pad,40)}
     else if(f){const[[x0,y0],[x1,y1]]=path.bounds(f);zoomTo(x0,y0,x1,y1,40)}
     else if(ps.length){zoomTo(ps[0].x-8,ps[0].y-8,ps[0].x+8,ps[0].y+8,30)}}}}
+/* ---------- Gece uçuş süresi ----------
+   Gece: akşam sivil alacakaranlığın bitişi ile sabah sivil alacakaranlığın başlangıcı arası (güneş ufkun 6° altında).
+   Uçak kalkış–varış arasında büyük daire üzerinde düzgün ilerliyor kabul edilir; her 2 dakikada güneşin yüksekliğine bakılır. */
+const RAD=Math.PI/180;
+function sunElev(ms,lat,lon){const d=ms/864e5-10957.5; /* J2000'den beri gün */
+  const g=(357.529+.98560028*d)*RAD,q=280.459+.98564736*d,L=(q+1.915*Math.sin(g)+.02*Math.sin(2*g))*RAD,e=(23.439-3.6e-7*d)*RAD;
+  const ra=Math.atan2(Math.cos(e)*Math.sin(L),Math.cos(L)),dec=Math.asin(Math.sin(e)*Math.sin(L));
+  const gmst=((18.697374558+24.06570982441908*d)%24+24)%24,ha=(gmst*15+lon)*RAD-ra,la=lat*RAD;
+  return Math.asin(Math.sin(la)*Math.sin(dec)+Math.cos(la)*Math.cos(dec)*Math.cos(ha))/RAD}
+function gcPoint(a,b,t){const v=p=>{const la=p.la*RAD,lo=p.lo*RAD;return[Math.cos(la)*Math.cos(lo),Math.cos(la)*Math.sin(lo),Math.sin(la)]};
+  const A=v(a),B=v(b),dot=Math.min(1,Math.max(-1,A[0]*B[0]+A[1]*B[1]+A[2]*B[2])),w=Math.acos(dot);
+  if(w<1e-6)return{la:a.la,lo:a.lo};const s=Math.sin(w),k1=Math.sin((1-t)*w)/s,k2=Math.sin(t*w)/s;
+  const x=k1*A[0]+k2*B[0],y=k1*A[1]+k2*B[1],z=k1*A[2]+k2*B[2];return{la:Math.atan2(z,Math.hypot(x,y))/RAD,lo:Math.atan2(y,x)/RAD}}
+const NIGHT_EL=-6,nightCache=new Map();
+/* {n: gece dakikası, ln: iniş gece mi} ya da hesaplanamazsa null */
+function nightOf(f){if(!f||f.sim||!f.date)return null;const a=toMin(f.off),b=toMin(f.on);if(a==null||b==null)return null;
+  const G=apGeoMap(),p=G[String(f.dep||'').toUpperCase()],q=G[String(f.arr||'').toUpperCase()];if(!p||!q)return null;
+  const key=f.date+f.off+f.on+f.dep+f.arr;if(nightCache.has(key))return nightCache.get(key);
+  const dur=blockOf(f.off,f.on),t0=Date.parse(f.date+'T00:00:00Z')+a*6e4;if(!dur||isNaN(t0))return null;
+  const STEP=2;let n=0;
+  for(let m=STEP/2;m<dur;m+=STEP){const pos=gcPoint(p,q,m/dur);if(sunElev(t0+m*6e4,pos.la,pos.lo)<NIGHT_EL)n+=Math.min(STEP,dur-m+STEP/2)}
+  const r={n:Math.round(Math.min(n,dur)),ln:sunElev(t0+dur*6e4,q.la,q.lo)<NIGHT_EL};nightCache.set(key,r);return r}
+/* ---------- Logbook çıktısı (EASA düzeni, yazdır → PDF olarak kaydet) ---------- */
+const PDF_ROWS=24;const PDF_COLS=[6.2,3.6,3.6,3.6,3.6,6.2,5.6,5.6,5.6,7.6,3.4,3.4,5.2,5.6,5.4,5.4,2.8,3,4.2,4.2,6];
+function logRow(f){const r=nightOf(f),cpt=f.role==='CPT',ldg=f.pf==='SELF';
+  if(f.sim)return{f,sim:true,fstd:f.simt||f.blk||0};
+  const pic=cpt?'SELF':(String(f.p1||'').trim()&&fold(f.p1)!=='self'?f.p1:'');
+  return{f,mp:f.blk||0,tot:f.blk||0,ld:ldg&&!(r&&r.ln)?1:0,ln:ldg&&r&&r.ln?1:0,night:r?r.n:0,ifr:f.blk||0,pic:cpt?f.blk||0:0,cop:cpt?0:f.blk||0,picName:pic}}
+const PDF_SUM=['mp','tot','ld','ln','night','ifr','pic','cop','fstd'];
+function addSum(a,r){for(const k of PDF_SUM)a[k]=(a[k]||0)+(r[k]||0);return a}
+function buildLogbookPdf(from,to){
+  const asc=[...flights].filter(f=>f.date).sort((a,b)=>a.date.localeCompare(b.date)||String(a.off||'').localeCompare(String(b.off||'')));
+  const carry={};asc.filter(f=>f.date<from).forEach(f=>addSum(carry,logRow(f)));
+  const rows=asc.filter(f=>f.date>=from&&f.date<=to).map(logRow);
+  if(!rows.length)return null;
+  const T=v=>v?hm(v):'',N=v=>v?String(v):'';
+  const sumCells=s=>`<td class="n">${T(s.mp)}</td><td class="n">${T(s.tot)}</td><td></td><td class="n">${N(s.ld)}</td><td class="n">${N(s.ln)}</td><td class="n">${T(s.night)}</td><td class="n">${T(s.ifr)}</td><td class="n">${T(s.pic)}</td><td class="n">${T(s.cop)}</td><td></td><td></td><td></td><td class="n">${T(s.fstd)}</td><td></td>`;
+  const head=`<thead><tr><th rowspan="2">Tarih</th><th colspan="2">Kalkış</th><th colspan="2">Varış</th><th colspan="2">Uçak</th><th rowspan="2">Çok pilotlu</th><th rowspan="2">Toplam süre</th><th rowspan="2">PIC adı</th><th colspan="2">İniş</th><th colspan="2">Koşul</th><th colspan="4">Görev süresi</th><th colspan="2">FSTD</th><th rowspan="2">Açıklama</th></tr>
+    <tr><th>Yer</th><th>Saat</th><th>Yer</th><th>Saat</th><th>Tip</th><th>Tescil</th><th>Gün</th><th>Gece</th><th>Gece</th><th>IFR</th><th>PIC</th><th>Co-pilot</th><th>Dual</th><th>Eğt.</th><th>Tip</th><th>Süre</th></tr></thead>`;
+  const pages=[];let run={...carry};
+  for(let i=0;i<rows.length;i+=PDF_ROWS){const chunk=rows.slice(i,i+PDF_ROWS),page={};chunk.forEach(r=>addSum(page,r));const prev={...run};run=addSum({...run},page);
+    const body=chunk.map(r=>{const f=r.f;
+      if(r.sim)return `<tr><td>${trDate(f.date)}</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>${esc(f.ac||'SIM')}</td><td class="n">${T(r.fstd)}</td><td>${esc(f.rem||'')}</td></tr>`;
+      return `<tr><td>${trDate(f.date)}</td><td>${esc(f.dep||'')}</td><td>${esc(f.off||'')}</td><td>${esc(f.arr||'')}</td><td>${esc(f.on||'')}</td><td>${esc(f.ac||'')}</td><td>${esc(f.reg||'')}</td><td class="n">${T(r.mp)}</td><td class="n">${T(r.tot)}</td><td class="pn">${r.picName==='SELF'?'SELF':esc(titleTR(r.picName)||r.picName||'')}</td><td class="n">${N(r.ld)}</td><td class="n">${N(r.ln)}</td><td class="n">${T(r.night)}</td><td class="n">${T(r.ifr)}</td><td class="n">${T(r.pic)}</td><td class="n">${T(r.cop)}</td><td></td><td></td><td></td><td></td><td class="rm">${esc(f.flt||'')}${f.rem?' '+esc(f.rem):''}</td></tr>`}).join('');
+    const pad=Array.from({length:PDF_ROWS-chunk.length},()=>`<tr class="e">${'<td></td>'.repeat(21)}</tr>`).join('');
+    const tot=(l,s)=>`<tr class="t"><td colspan="7">${l}</td>${sumCells(s)}</tr>`;
+    pages.push(`<section class="lbp"><div class="lbh"><b>PILOT LOGBOOK</b><span>${trDate(from)} – ${trDate(to)}</span><span>Sayfa ${pages.length+1} / ${Math.ceil(rows.length/PDF_ROWS)}</span></div>
+      <table><colgroup>${PDF_COLS.map(w=>`<col style="width:${w}%">`).join('')}</colgroup>${head}<tbody>${body}${pad}</tbody><tfoot>${tot('Bu sayfa toplamı',page)}${tot('Önceki sayfalardan',prev)}${tot('Genel toplam',run)}</tfoot></table>
+      <div class="lbf"><span>Pilot imzası: ______________________</span><span class="sig">Powered by <b>ceryan</b></span></div></section>`)}
+  return pages.join('')}
+function printLogbook(from,to){
+  const html=buildLogbookPdf(from,to);if(html===null){toast('Bu tarih aralığında kayıt yok');return}
+  let pa=$('#printArea');if(!pa){pa=document.createElement('div');pa.id='printArea';document.body.appendChild(pa)}
+  pa.innerHTML=html;document.body.classList.add('printing');
+  const done=()=>{document.body.classList.remove('printing');pa.innerHTML='';removeEventListener('afterprint',done)};
+  addEventListener('afterprint',done);setTimeout(()=>window.print(),50)}
 function renderNotes(){
   setHeader('Meydan notları');
   const q=low(noteQuery.trim());
@@ -1283,6 +1414,9 @@ function renderSettings(){
   <div class="card"><p><b>Pilot rehberinden fotoğraf ve telefon</b></p><p class="meta" style="margin:0 0 10px">Şirketin Cockpit rehber dosyasını (.html) seç. Pilotlar listende olan isimlere fotoğraf, telefon ve eksikse sicil eklenir; yeni kişi eklenmez. Dosya büyük olduğu için bilgisayarda yapman daha hızlı olur.</p>
   <input type="file" id="ckf" accept=".html,.htm,text/html" hidden><button class="btn ghost" id="ckBtn" style="width:100%">Rehber dosyasını seç</button><p class="meta" id="ckRes" style="margin:10px 0 0" hidden></p></div>
   <div class="card"><p><b>Excel'e aktar</b></p><button class="btn ghost" id="csv" style="width:100%">Tablo indir (.csv)</button></div>
+  <div class="card"><p><b>Logbook çıktısı (PDF)</b></p><p class="meta" style="margin-top:-4px">Resmi logbook düzeninde, sayfa toplamlarıyla. Yazdır ekranında "PDF olarak kaydet"i seç.</p>
+    <div class="pdfr"><label>Başlangıç<input type="date" id="pdfFrom" value="${new Date().getFullYear()}-01-01"></label><label>Bitiş<input type="date" id="pdfTo" value="${isoToday()}"></label></div>
+    <button class="btn ghost" id="pdfGo" style="width:100%;margin-top:10px">PDF oluştur</button></div>
   <p class="meta">${flights.length.toLocaleString('tr-TR')} uçuş · ${notes.length} meydan notu · ${pilots.length.toLocaleString('tr-TR')} pilot kayıtlı.</p>
   <div class="appver"><div>Sürüm ${APP_VERSION}</div><div>Powered by <b class="brand">ceryan</b></div></div>`;
   if(sync){$('#snow').onclick=async()=>{const r=await runSync();if(r.ok)toast(r.got||r.sent?`${r.got} kayıt alındı, ${r.sent} gönderildi`:'Her şey güncel');else if(r.error)toast(r.error)};
@@ -1313,10 +1447,11 @@ function renderSettings(){
       sortF();await save();fillLists();toast(flights.length.toLocaleString('tr-TR')+' uçuş yüklendi');back()}
     catch{toast('Bu dosya bir logbook yedeği değil')}};
   $('#exp').onclick=()=>download(`logbook-yedek-${isoToday()}.json`,JSON.stringify({v:2,flights,notes,pilots}),'application/json');
+  $('#pdfGo').onclick=()=>{const a=$('#pdfFrom').value,b=$('#pdfTo').value;if(!a||!b||a>b){toast('Tarih aralığını kontrol et');return}printLogbook(a,b)};
   $('#csv').onclick=()=>{
-    const cols=[['date','Tarih'],['flt','Sefer'],['dep','Kalkış'],['off','Off'],['arr','Varış'],['on','On'],['blk','Blok'],['simt','SIM'],['ac','Tip'],['reg','Tescil'],['role','Görev'],['pf','PF'],['p1','Pilot 1'],['p2','Pilot 2'],['p3','Pilot 3'],['p4','Pilot 4'],['js','J/S'],['ins','Instructor'],['rem','Açıklama']];
+    const cols=[['date','Tarih'],['flt','Sefer'],['dep','Kalkış'],['off','Off'],['arr','Varış'],['on','On'],['blk','Blok'],['night','Gece'],['simt','SIM'],['ac','Tip'],['reg','Tescil'],['role','Görev'],['pf','PF'],['p1','Pilot 1'],['p2','Pilot 2'],['p3','Pilot 3'],['p4','Pilot 4'],['js','J/S'],['ins','Instructor'],['rem','Açıklama']];
     const cell=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
-    const rows=[...flights].reverse().map(f=>cols.map(([k])=>cell(k==='date'?trDate(f.date):k==='simt'?(f.sim?hm(f.simt):''):k==='blk'?hm(f.blk):k==='pf'?(f.pf||''):k==='role'?(f.role==='CPT'?'Kaptan':'F/O'):f[k])).join(';'));
+    const rows=[...flights].reverse().map(f=>cols.map(([k])=>cell(k==='date'?trDate(f.date):k==='simt'?(f.sim?hm(f.simt):''):k==='blk'?hm(f.blk):k==='night'?(()=>{const r=nightOf(f);return r?hm(r.n):''})():k==='pf'?(f.pf||''):k==='role'?(f.role==='CPT'?'Kaptan':'F/O'):f[k])).join(';'));
     download(`logbook-${isoToday()}.csv`,'﻿'+[cols.map(c=>cell(c[1])).join(';'),...rows].join('\r\n'),'text/csv')};
 }
 
