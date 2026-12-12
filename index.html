@@ -260,7 +260,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v59'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v60'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -802,7 +802,6 @@ function renderStats(){
   <h2>Belgeler</h2>
   <div class="list docs">${docList().map(d=>`<div class="drow ${docState(d)}"><div class="dn"><b>${esc(d.name)}</b><span>${d.left===null?'Tarih girilmedi':d.left<0?'Süresi doldu ('+(-d.left)+' gün önce)':d.left===0?'Bugün bitiyor':d.left+' gün kaldı'}</span></div><input type="date" value="${esc(d.exp||'')}" data-id="${esc(d.id)}" aria-label="${esc(d.name)} bitiş tarihi"><button type="button" class="ddel" data-id="${esc(d.id)}" aria-label="Sil">×</button></div>`).join('')||'<div class="drow"><div class="dn"><span>Henüz belge yok. Aşağıdan ekle.</span></div></div>'}</div>
   <div class="docadd"><input id="docN" placeholder="Belge adı" list="docP" autocomplete="off"><datalist id="docP">${DOC_PRESETS.map(p=>`<option value="${esc(p)}">`).join('')}</datalist><input type="date" id="docD" aria-label="Bitiş tarihi"><button type="button" class="btn" id="docAdd">Ekle</button></div>
-  <div class="docpre">${DOC_PRESETS.filter(p=>!settings.some(s=>s.kind==='doc'&&s.name===p)).map(p=>`<button type="button" data-p="${esc(p)}">+ ${esc(p)}</button>`).join('')}</div>
   <h2>Uçak tiplerine göre</h2>
   <div style="overflow-x:auto"><table><tr><th>Tip</th><th class="r">Uçuş</th><th class="r">Süre</th><th class="r">Kaptan</th></tr>${tRows}</table></div>
   <h2 class="yhead">Yıllık özet <select id="ysel" aria-label="Yıl">${[...new Set(flights.map(f=>(f.date||'').slice(0,4)).filter(Boolean))].sort().reverse().map(x=>`<option${x===(ysumYear||y)?' selected':''}>${x}</option>`).join('')}</select></h2>
@@ -826,7 +825,6 @@ function renderStats(){
   const docAdd=async()=>{const n=$('#docN').value.trim();if(!n){toast('Belge adını yaz');$('#docN').focus();return}
     const r={id:'doc'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),kind:'doc',name:n,exp:$('#docD').value||''};settings.push(r);mark('s',r.id,r);await save();renderStats()};
   $('#docAdd').onclick=docAdd;$('#docN').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();docAdd()}});
-  document.querySelectorAll('.docpre button').forEach(b=>b.onclick=()=>{$('#docN').value=b.dataset.p;const d=$('#docD');d.focus();try{d.showPicker()}catch{}});
   document.querySelectorAll('.mx button').forEach(b=>b.onclick=async()=>{const id=b.dataset.id;settings=settings.filter(s=>s.id!==id);mark('s',id);await save();renderStats()});
 }
 const mxTypes={c:'pas',p:'pas'};let pmEdit=false; /* geçen ay kutusu: Düzenle'ye basılınca ekleme/silme açılır */
