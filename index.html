@@ -183,6 +183,9 @@ a.btn{display:inline-block;text-align:center;text-decoration:none}
 .tile .v small{font-size:.5em;color:var(--mute);font-weight:600}.tile .v.sm{font-size:22px}
 .metar pre{margin:0;white-space:pre-wrap;word-break:break-word;font:500 14px/1.5 var(--mono);color:var(--fg)}.metarb{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.metarb .btn{width:auto;margin:0;padding:8px 12px;font-size:13px;text-decoration:none}
 .maptip .tlink{margin-top:4px;font-weight:700;color:#ffd27a}
+.regw{display:block;position:relative}.reglink{position:absolute;right:0;top:0;z-index:2;border:0;background:none;color:var(--accent);font:600 13px var(--sans);cursor:pointer;padding:2px 0}
+.apchips{display:flex;flex-wrap:wrap;gap:6px}.apchips button{display:flex;gap:6px;align-items:baseline;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:999px;padding:6px 11px;font:600 13px var(--mono);cursor:pointer}.apchips button span{color:var(--mute);font:500 12px var(--sans)}
+.row.nolink{cursor:default}
 .curwarn{display:flex;gap:10px;align-items:center;background:color-mix(in srgb,var(--amber) 14%,var(--card));border:1px solid color-mix(in srgb,var(--amber) 45%,var(--line));color:var(--fg);border-radius:10px;padding:10px 12px;margin:0 0 10px;font-size:14px;cursor:pointer;width:100%;text-align:left;font-family:inherit}.curwarn.bad{background:color-mix(in srgb,var(--red) 14%,var(--card));border-color:color-mix(in srgb,var(--red) 50%,var(--line))}.curwarn b{font-weight:700}
 .tile .v{font:700 22px var(--mono);margin-top:2px}
 .tile .s{font-size:12px;color:var(--mute)}
@@ -266,7 +269,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v64'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v65'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -617,7 +620,7 @@ function editFlight(id){
     <div><span id="blkl">${f.sim?'Simülatör süresi':'Blok süre'}</span>: <span class="blkout" id="blk">${hm(blockOf(f.off,f.on)||(f.sim?(f.simt||240):f.blk))}</span><span class="nightl" id="nightl"></span></div>
     <div class="f2"><label>Uçak tipi<select id="f_type">${typeOpts.map(t=>`<option${t===curType?' selected':''}>${esc(t)}</option>`).join('')}<option value="SIM"${curType==='SIM'?' selected':''}>SIM (simülatör)</option>${curType===''?'<option value="" selected>—</option>':''}</select></label>
       <span class="onlysim"><label>Simülatör tipi<select id="f_simt">${simOpts.map(t=>`<option${t===curSim?' selected':''}>${esc(t)}</option>`).join('')}</select></label></span>
-      <span class="nosim">${inp('reg','Tescil','class="code" autocapitalize="characters" spellcheck="false"')}</span></div>
+      <span class="nosim regw">${inp('reg','Tescil','class="code" autocapitalize="characters" spellcheck="false"')}<button type="button" class="reglink" id="reglink" hidden>Uçak kartı ›</button></span></div>
     <div class="f2 onlysim"><span id="simreg"></span><span></span></div>
     <div class="f2">${cinp('p1','CM1')}${cinp('p2','CM2')}</div>
     <div class="f2">${cinp('p3','CM3')}${cinp('p4','CM4')}</div>
@@ -646,6 +649,8 @@ function editFlight(id){
   const simUI=()=>{const s=isSim();document.querySelectorAll('#frm .nosim').forEach(e=>e.hidden=s);document.querySelectorAll('#frm .onlysim').forEach(e=>e.hidden=!s);
     (s?$('#simreg'):regHome).appendChild(regLab);regHome.hidden=s;upd()};
   tSel.onchange=()=>{simUI();pfUI()};simUI();
+  {const rl=$('#reglink'),ri=$('#f_reg'),ru=()=>{const v=ri.value.trim().toUpperCase();rl.hidden=!v||!flights.some(x=>x.reg===v&&x.id!==f.id)};ri.addEventListener('input',ru);ru();
+    rl.onclick=()=>nav({v:'editPlane',id:ri.value.trim().toUpperCase()})}
   const shot=$('#shot'),sb=$('#scan');sb.onclick=()=>shot.click();
   const runScan=async file=>{sb.disabled=true;sb.textContent='Resim okunuyor…';
     try{const o=await ocrImage(file,pct=>{const b=$('#scan');if(b)b.textContent='Resim okunuyor… %'+pct});const duty=parseDutyShot(o.text);
@@ -1204,28 +1209,46 @@ function renderPlanes(){
   <div class="meta">${list.length.toLocaleString('tr-TR')} uçak · ${all.filter(e=>e.note).length} notlu</div><div class="list" id="al"></div><button class="more" id="amore" hidden>Daha fazla göster</button>`;
   const draw=()=>{$('#al').innerHTML=list.slice(0,planeShown).map(e=>`<div class="row" data-id="${esc(e.reg)}">
       <div class="route">${esc(e.reg)}</div><div class="badges">${e.note?'<span class="ndot" title="Bu uçakta not var"></span>':''}</div>
-      <div class="sub">${[esc(e.ac),e.n?e.n+' uçuş':'',e.last?'son '+trDate(e.last):''].filter(Boolean).join(' · ')}</div><div></div></div>`).join('')||'<div class="empty">Sonuç yok</div>';
+      <div class="sub">${[esc(e.ac),e.n?e.n+' uçuş':'',e.m?hm(e.m)+' saat':'',e.last?'son '+trDate(e.last):''].filter(Boolean).join(' · ')}</div><div></div></div>`).join('')||'<div class="empty">Sonuç yok</div>';
     $('#amore').hidden=list.length<=planeShown;
     document.querySelectorAll('#al .row').forEach(r=>r.onclick=()=>nav({v:'editPlane',id:r.dataset.id}))};
   $('#amore').onclick=()=>{planeShown+=100;draw()};
   const aq=$('#aq');aq.oninput=()=>{planeQuery=aq.value;planeShown=80;renderPlanes();const e=$('#aq');e.focus();e.setSelectionRange(e.value.length,e.value.length)};
   draw()}
+/* Uçak (tescil) kartı: o uçakla uçuşların özeti, gidilen meydanlar, birlikte uçulan pilotlar, notlar */
 function editPlane(id){
   view='editPlane';$('#fab').hidden=true;window.scrollTo(0,0);document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v==='planes'));
   const e=planeList().find(x=>x.reg===id)||{reg:id,ac:'',n:0,last:'',m:0,note:''};
-  const fl=flights.filter(f=>!f.sim&&f.reg===id);
+  const fl=flights.filter(f=>!f.sim&&f.reg===id).sort((a,b)=>b.date.localeCompare(a.date)||String(b.off||'').localeCompare(String(a.off||'')));
   setHeader(id,true);
-  main.innerHTML=`<div class="card"><div class="route" style="font:700 22px var(--mono)">${esc(id)}</div>
-    <p class="meta" style="margin:4px 0 0">${[esc(e.ac),e.n+' uçuş',e.m?hm(e.m)+' saat':'',e.last?'son uçuş '+trDate(e.last):''].filter(Boolean).join(' · ')}</p></div>
-  <form id="af"><label>Notlar<textarea id="a_note" style="min-height:140px" placeholder="Bu uçakla ilgili notların">${esc(e.note)}</textarea></label>
-  <button class="btn" type="submit">Kaydet</button></form>
-  <h2>Bu uçakla uçuşlar · ${fl.length}</h2>
-  <div class="list" id="afl">${fl.slice(0,200).map(f=>`<div class="row" data-id="${f.id}"><div class="route">${esc(f.dep||'---')} → ${esc(f.arr||'---')}</div><div class="blk">${hm(f.blk)}</div>
-    <div class="sub">${[trDate(f.date),esc(f.flt)].filter(Boolean).join(' · ')}</div><div></div></div>`).join('')||'<div class="empty">Kayıtlı uçuş yok</div>'}</div>`;
-  document.querySelectorAll('#afl .row').forEach(r=>r.onclick=()=>nav({v:'editFlight',id:r.dataset.id}));
+  const first=fl.length?fl[fl.length-1].date:'',pf=fl.filter(f=>f.pf==='SELF').length;
+  let night=0,km=0;fl.forEach(f=>{const r=nightOf(f);if(r)night+=r.n;km+=distKm(f.dep,f.arr)});
+  const ap={};fl.forEach(f=>{for(const k of ['dep','arr']){const c=String(f[k]||'').toUpperCase();if(c)ap[c]=(ap[c]||0)+1}});
+  const aps=Object.entries(ap).sort((a,b)=>b[1]-a[1]);
+  const pc={};fl.forEach(f=>{const seen=new Set();for(const s of SLOTS){const v=String(f[s]||'').trim(),k=fold(v);if(!k||k==='self'||seen.has(k))continue;seen.add(k);(pc[k]||(pc[k]={n:0,name:v})).n++}});
+  const topP=Object.values(pc).sort((a,b)=>b.n-a.n).slice(0,5);
+  let shown=60;
+  const rows=()=>fl.slice(0,shown).map(f=>`<div class="row" data-id="${f.id}"><div class="route rt"><span class="st">${esc(f.dep||'---')}<small>${esc(f.off||'')}</small></span><span class="ar">→</span><span class="st">${esc(f.arr||'---')}<small>${esc(f.on||'')}</small></span></div><div class="blk">${hm(f.blk)}</div>
+    <div class="sub">${[trDate(f.date),esc(f.flt)].filter(Boolean).join(' · ')}</div><div class="badges">${f.pf==='SELF'?'<span class="chip cpt">PF</span>':''}</div></div>`).join('');
+  main.innerHTML=`<div class="aphead"><div class="apcode" style="font-size:26px">${esc(id)}</div><div><div class="apname">${esc(e.ac||'')}</div><div class="meta" style="margin:0">${first?'İlk uçuş: '+trDate(first):'Kayıtlı uçuş yok'}</div></div></div>
+  ${fl.length?`<div class="grid">
+    <div class="tile"><div class="l">Uçuş</div><div class="v">${fl.length.toLocaleString('tr-TR')}</div><div class="s">${pf} PF</div></div>
+    <div class="tile"><div class="l">Toplam süre</div><div class="v">${hm(e.m)}</div><div class="s">Gece ${hm(night)}</div></div>
+    <div class="tile"><div class="l">Son uçuş</div><div class="v sm">${trDate(fl[0].date)}</div><div class="s">${esc(fl[0].dep||'')}→${esc(fl[0].arr||'')}${fl[0].flt?' · '+esc(fl[0].flt):''}</div></div>
+    <div class="tile"><div class="l">Mesafe</div><div class="v sm">${fmtInt(km)}<small> km</small></div><div class="s">${aps.length} farklı meydan</div></div>
+  </div>
+  <h3 class="sec">Bu uçakla gittiğin meydanlar</h3><div class="apchips">${aps.map(([c,n])=>`<button type="button" data-c="${esc(c)}"><b>${esc(c)}</b><span>${n}</span></button>`).join('')}</div>
+  ${topP.length?`<h3 class="sec">Bu uçakta en çok uçtuğun pilotlar</h3><div class="list">${topP.map(p=>`<div class="row nolink"><div class="route" style="font:600 15px var(--sans)">${esc(titleTR(p.name)||p.name)}</div><div class="blk" style="font-size:13px">${p.n} uçuş</div></div>`).join('')}</div>`:''}`:''}
+  <h3 class="sec">Notlar</h3>
+  <form id="af"><textarea id="a_note" style="min-height:110px" placeholder="Bu uçakla ilgili notların">${esc(e.note)}</textarea>
+  <button class="btn" type="submit">Notu kaydet</button></form>
+  ${fl.length?`<h3 class="sec">Uçuşlar (${fl.length})</h3><div class="list" id="afl">${rows()}</div>${fl.length>shown?'<button class="btn ghost" id="afmore" style="width:100%;margin-top:10px">Daha fazla göster</button>':''}`:''}`;
+  const bind=()=>document.querySelectorAll('#afl .row').forEach(r=>r.onclick=()=>nav({v:'editFlight',id:r.dataset.id}));bind();
+  const mb=$('#afmore');if(mb)mb.onclick=()=>{shown+=100;$('#afl').innerHTML=rows();bind();if(fl.length<=shown)mb.remove()};
+  document.querySelectorAll('.apchips button').forEach(b=>b.onclick=()=>nav({v:'apt',id:b.dataset.c}));
   $('#af').onsubmit=async ev=>{ev.preventDefault();const note=$('#a_note').value.trim();
     const p=planes.find(x=>x.id===id)||{id,ac:e.ac,note:''};p.note=note;p.ac=e.ac||p.ac;
-    planes=planes.filter(x=>x.id!==id);planes.push(p);mark('a',id,p);await save();toast('Kaydedildi');back()}}
+    planes=planes.filter(x=>x.id!==id);planes.push(p);mark('a',id,p);await save();toast('Kaydedildi')}}
 
 /* ---------- Meydan notları ---------- */
 const AP_GEO='ADA,36.98,35.28,792;ADB,38.29,27.16,792;ADF,37.73,38.47,792;AJI,39.65,43.03,792;ASR,38.77,35.50,792;AYT,36.90,30.80,792;BAL,37.93,41.12,792;BGG,38.86,40.59,792;BJV,37.25,27.66,792;COV,36.90,35.06,792;DIY,37.89,40.20,792;DLM,36.71,28.79,792;DNZ,37.79,29.70,792;EDO,39.55,27.01,792;ERC,39.71,39.53,792;ERZ,39.96,41.17,792;ESB,40.13,32.99,792;EZS,38.61,39.29,792;GNY,37.45,38.90,792;GZT,36.95,37.48,792;HTY,36.36,36.28,792;IGD,39.98,43.88,792;ISE,37.86,30.37,792;ISL,40.98,28.82,792;IST,41.26,28.74,792;KCM,37.54,36.95,792;KFS,41.31,33.80,792;KSY,40.56,43.12,792;KYA,37.98,32.56,792;KZR,39.11,30.13,792;MLX,38.44,38.09,792;MQM,37.22,40.63,792;MSR,38.75,41.66,792;MZH,40.83,35.52,792;NAV,38.77,34.53,792;NKT,37.36,42.06,792;NOP,42.02,35.07,792;OGU,40.97,38.08,792;SAW,40.90,29.31,792;SZF,41.25,36.57,792;TZX,40.99,39.79,792;UAB,37.00,35.43,792;VAN,38.47,43.33,792;VAS,39.81,36.90,792;YEI,40.26,29.56,792;ECN,35.15,33.50,K;ABJ,5.26,-3.93,384;ABV,9.01,7.26,566;ACC,5.61,-0.17,288;ADD,8.98,38.80,231;ADE,12.83,45.03,887;AGP,36.67,-4.50,724;ALA,43.35,77.04,398;ALG,36.69,3.22,012;ALP,36.18,37.22,760;AMM,31.72,35.99,400;AMS,52.31,4.76,528;AQJ,29.61,35.02,400;ARN,59.65,17.92,752;ASB,37.99,58.36,795;ASM,15.29,38.91,232;ATH,37.94,23.94,300;ATL,33.64,-84.43,840;AWZ,31.34,48.76,364;BAH,26.27,50.63,048;BCN,41.30,2.08,724;BEG,44.82,20.31,688;BEN,32.10,20.27,434;BER,52.37,13.50,276;BEY,33.82,35.49,422;BFI,47.53,-122.30,840;BGW,33.26,44.23,368;BHX,52.45,-1.75,826;BIO,43.30,-2.91,724;BJL,13.34,-16.65,270;BKK,13.69,100.75,764;BKO,12.53,-7.95,466;BLL,55.74,9.15,208;BLQ,44.53,11.29,380;BLR,13.20,77.71,356;BOD,44.83,-0.72,250;BOM,19.09,72.87,356;BOS,42.36,-71.01,840;BRI,41.14,16.76,380;BRU,50.90,4.48,056;BSL,47.59,7.53,756;BSR,30.55,47.66,368;BUD,47.44,19.26,348;BUS,41.60,41.60,268;CAI,30.12,31.41,818;CDG,49.01,2.55,250;CGK,-6.13,106.66,360;CGN,50.87,7.14,276;CGO,34.52,113.84,156;CKY,9.58,-13.61,324;CMB,7.18,79.88,144;CND,44.36,28.49,642;COO,6.36,2.38,204;CPH,55.62,12.66,208;CPT,-33.97,18.60,710;CTA,37.47,15.07,380;CZL,36.28,6.62,012;DAC,23.84,90.40,050;DAM,33.41,36.52,760;DAR,-6.88,39.20,834;DEL,28.56,77.10,356;DEN,39.86,-104.67,840;DKR,14.74,-17.49,686;DLA,4.01,9.72,120;DME,55.41,37.91,643;DMM,26.47,49.80,682;DOH,25.27,51.61,634;DOK,48.07,37.74,804;DSS,14.67,-17.07,686;DUB,53.43,-6.27,372;DUR,-29.61,31.12,710;DUS,51.29,6.77,276;DWC,24.90,55.16,784;DXB,25.25,55.36,784;DYU,38.54,68.83,762;EBB,0.04,32.44,800;EBL,36.24,43.96,368;EDI,55.95,-3.37,826;ELQ,26.30,43.77,682;EWR,40.69,-74.17,840;FCO,41.80,12.25,380;FDH,47.67,9.51,276;FIH,-4.39,15.44,180;FNA,8.62,-13.20,694;FRA,50.03,8.56,276;FRU,43.06,74.48,417;GOT,57.66,12.28,752;GQNN,18.10,-15.95,478;GRU,-23.43,-46.47,076;GVA,46.24,6.11,756;GYD,40.47,50.05,031;HAJ,52.46,9.69,276;HAM,53.63,9.99,276;HAN,21.22,105.81,704;HAS,27.44,41.69,682;HEL,60.32,24.96,246;HKG,22.31,113.92,344;HKT,8.11,98.32,764;HRG,27.18,33.80,818;HRK,49.92,36.29,804;HSA,43.31,68.55,398;HYD,17.24,78.43,356;IFN,32.75,51.86,364;IKA,35.42,51.15,364;ISB,33.55,72.83,586;JED,21.68,39.16,682;JFK,40.64,-73.78,840;JIB,11.55,43.16,262;JNB,-26.14,28.25,710;JRO,-3.43,37.07,834;KAN,12.05,8.52,566;KBL,34.57,69.21,004;KBP,50.35,30.89,804;KGL,-1.97,30.14,646;KHI,24.91,67.16,586;KIV,46.93,28.93,498;KRR,45.03,39.17,643;KRT,15.59,32.55,729;KTM,27.70,85.36,524;KUL,2.75,101.71,458;KUN,54.96,24.08,440;KVD,40.74,46.32,031;KWI,29.24,47.97,414;KZN,55.61,49.28,643;LAD,-8.86,13.23,024;LBV,0.46,9.41,266;LED,59.80,30.26,643;LEJ,51.42,12.24,276;LGW,51.15,-0.19,826;LHE,31.52,74.40,586;LHR,51.47,-0.45,826;LIS,38.77,-9.13,620;LJU,46.22,14.46,705;LOS,6.58,3.32,566;LUX,49.63,6.21,442;LWO,49.81,23.96,804;LYS,45.73,5.08,250;MAA,12.99,80.17,356;MAD,40.47,-3.56,724;MAN,53.35,-2.27,826;MBA,-4.03,39.59,404;MCT,23.59,58.28,512;MED,24.55,39.70,682;MFM,22.15,113.59,446;MGQ,2.01,45.30,706;MHD,36.24,59.64,364;MLA,35.86,14.48,470;MLE,4.19,73.53,462;MRA,32.33,15.06,434;MRS,43.44,5.22,250;MRU,-20.43,57.68,480;MSQ,53.88,28.03,112;MUC,48.35,11.79,276;MXP,45.63,8.72,380;NAJ,39.19,45.46,031;NBO,-1.32,36.93,404;NCE,43.66,7.22,250;NDJ,12.13,15.03,148;NIM,13.48,2.18,562;NJF,31.99,44.40,368;NKC,18.31,-15.97,478;NQZ,51.02,71.47,398;NSI,3.72,11.55,120;NUE,49.50,11.08,276;ODS,46.43,30.68,804;OPO,41.24,-8.68,620;ORD,41.98,-87.90,840;ORN,35.62,-0.62,012;OSB,36.31,43.15,368;OSL,60.19,11.10,578;OTP,44.57,26.09,642;OUA,12.35,-1.51,854;OVB,55.01,82.65,643;OZH,47.87,35.32,804;PRG,50.10,14.26,203;PRN,42.57,21.04,X;PVG,31.14,121.81,156;RAK,31.61,-8.04,504;RIX,56.92,23.97,428;RTM,51.96,4.44,528;RUH,24.96,46.70,682;SAH,15.48,44.22,887;SCL,-33.39,-70.79,152;SEA,47.45,-122.31,840;SEZ,-4.67,55.52,690;SFO,37.62,-122.38,840;SGN,10.82,106.66,704;SIN,1.36,103.99,702;SIP,44.69,33.98,804;SJJ,43.82,18.33,070;SKG,40.52,22.97,300;SKP,41.96,21.62,807;SOF,42.70,23.41,100;SSH,27.98,34.39,818;STN,51.89,0.24,826;STR,48.69,9.22,276;SVO,55.97,37.41,643;SVX,56.74,60.80,643;SYD,-33.95,151.18,036;SYZ,29.54,52.59,364;SZX,22.64,113.81,156;TAS,41.26,69.28,860;TBS,41.67,44.95,268;TBZ,38.13,46.24,364;TGD,42.36,19.25,499;TIA,41.41,19.72,008;TIF,21.48,40.54,682;TIP,32.66,13.16,434;TLL,59.41,24.83,233;TLV,32.01,34.89,376;TNR,-18.80,47.48,450;TPE,25.08,121.23,158;TSE,51.02,71.47,398;TUN,36.85,10.23,788;TXL,52.56,13.29,276;UBN,47.65,106.82,496;UFA,54.56,55.87,643;ULN,47.84,106.77,496;VAR,43.23,27.83,100;VCE,45.51,12.35,380;VIE,48.11,16.57,040;VKO,55.60,37.27,643;VLC,39.49,-0.48,724;VNO,54.64,25.29,440;VRN,45.40,10.89,380;WAW,52.17,20.97,616;YYR,53.32,-60.43,124;ZAG,45.74,16.07,191;ZNZ,-6.22,39.22,834;ZRH,47.46,8.55,756';
