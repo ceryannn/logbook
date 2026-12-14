@@ -120,6 +120,8 @@ a.btn{display:inline-block;text-align:center;text-decoration:none}
 .crewin{position:relative;display:block}
 .crewin input{padding-left:48px}
 .cav{position:absolute;left:6px;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;background:var(--chip);overflow:hidden;display:flex;align-items:center;justify-content:center;font:700 12px var(--sans);color:var(--mute);text-transform:none;letter-spacing:0;z-index:1;cursor:pointer;border:0;padding:0}
+.crole{position:absolute;right:8px;top:50%;transform:translateY(-50%);font:800 11px var(--sans);letter-spacing:.04em;padding:3px 7px;border-radius:6px;pointer-events:none}.crole.pf{background:var(--accent);color:var(--accent-fg)}.crole.pm{background:transparent;color:var(--accent);box-shadow:inset 0 0 0 1.5px var(--accent)}
+.crewin input.hasrole{padding-right:48px}
 .cav:focus-visible{outline:2px solid var(--accent)}
 .cav img{width:100%;height:100%;object-fit:cover;object-position:center 20%}
 .cav.empty{display:none}
@@ -260,7 +262,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v61'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v62'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -595,7 +597,7 @@ function editFlight(id){
   const f=ex?{...ex}:{id:newId('f'),date:isoToday(),flt:'',dep:last.arr||'',arr:'',off:'',on:'',ac:last.ac||'',reg:'',role:'CPT',pf:'FO',p1:'SELF',p2:'',p3:'',p4:'',js:'',ins:'',rem:''};
   setHeader(ex?'Uçuşu düzenle':'Yeni uçuş',true);
   const inp=(k,lab,extra='',after='')=>`<label>${lab}<input id="f_${k}" value="${esc(f[k])}" ${extra}>${after}</label>`;
-  const cinp=(k,lab)=>`<label>${lab}<span class="crewin"><button type="button" class="cav" id="av_${k}" aria-label="Pilotun sayfasını aç"></button><input id="f_${k}" value="${esc(f[k])}" autocomplete="off"></span></label>`;
+  const cinp=(k,lab)=>`<label>${lab}<span class="crewin"><button type="button" class="cav" id="av_${k}" aria-label="Pilotun sayfasını aç"></button><input id="f_${k}" value="${esc(f[k])}" autocomplete="off"><span class="crole" id="cr_${k}" hidden></span></span></label>`;
   const typeOpts=[...TYPE_ORDER];if(f.ac&&!f.sim&&!typeOpts.includes(f.ac))typeOpts.push(f.ac);
   const curType=f.sim?'SIM':(f.ac||'');
   const fam=a=>/^A35/.test(a||'')?'A350':/^A33/.test(a||'')?'A330':'';
@@ -633,14 +635,16 @@ function editFlight(id){
   let pmcm=f.pmcm||'';
   const cmName=s=>{const v=s?($('#f_'+s)?.value||'').trim():'';return s?(v?(fold(v)==='self'?'Sen':v):'boş koltuk'):'seçilmedi'};
   const pfUI=()=>{document.querySelectorAll('#f_pfcm button').forEach(b=>b.classList.toggle('on',b.dataset.s===pfcm));document.querySelectorAll('#f_pmcm button').forEach(b=>b.classList.toggle('on',b.dataset.s===pmcm));
-    $('#pfn').textContent=cmName(pfcm);$('#pmn').textContent=cmName(pmcm)};
+    $('#pfn').textContent=cmName(pfcm);$('#pmn').textContent=cmName(pmcm);
+    /* seçilen koltuğun kutusunda PF / PM etiketi */
+    ['p1','p2','p3','p4'].forEach(s=>{const e=$('#cr_'+s);if(!e)return;const r=s===pfcm?'PF':s===pmcm?'PM':'';e.textContent=r;e.hidden=!r||isSim();e.className='crole'+(r?' '+r.toLowerCase():'');$('#f_'+s)?.classList.toggle('hasrole',!!r)})};
   document.querySelectorAll('#f_pfcm button').forEach(b=>b.onclick=()=>{pfcm=pfcm===b.dataset.s?'':b.dataset.s;if(pfcm&&pfcm===pmcm)pmcm='';pfUI()});
   document.querySelectorAll('#f_pmcm button').forEach(b=>b.onclick=()=>{pmcm=pmcm===b.dataset.s?'':b.dataset.s;if(pmcm&&pmcm===pfcm)pfcm='';pfUI()});
   ['p1','p2','p3','p4'].forEach(s=>$('#f_'+s)?.addEventListener('input',pfUI));
   setTimeout(pfUI,0);
   const simUI=()=>{const s=isSim();document.querySelectorAll('#frm .nosim').forEach(e=>e.hidden=s);document.querySelectorAll('#frm .onlysim').forEach(e=>e.hidden=!s);
     (s?$('#simreg'):regHome).appendChild(regLab);regHome.hidden=s;upd()};
-  tSel.onchange=simUI;simUI();
+  tSel.onchange=()=>{simUI();pfUI()};simUI();
   const shot=$('#shot'),sb=$('#scan');sb.onclick=()=>shot.click();
   const runScan=async file=>{sb.disabled=true;sb.textContent='Resim okunuyor…';
     try{const o=await ocrImage(file,pct=>{const b=$('#scan');if(b)b.textContent='Resim okunuyor… %'+pct});const duty=parseDutyShot(o.text);
