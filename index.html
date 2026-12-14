@@ -120,6 +120,10 @@ a.btn{display:inline-block;text-align:center;text-decoration:none}
 .crewin{position:relative;display:block}
 .crewin input{padding-left:48px}
 .cav{position:absolute;left:6px;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;background:var(--chip);overflow:hidden;display:flex;align-items:center;justify-content:center;font:700 12px var(--sans);color:var(--mute);text-transform:none;letter-spacing:0;z-index:1;cursor:pointer;border:0;padding:0}
+.crt{position:absolute;right:6px;top:50%;transform:translateY(-50%);display:flex;gap:4px}.crt[hidden]{display:none}
+.crt button{font:800 11px var(--sans);letter-spacing:.03em;height:26px;padding:0 7px;border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--mute);opacity:.38;cursor:pointer}
+.crt button.on{opacity:1}.crt button.on.pf{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}.crt button.on.pm{border-color:var(--accent);color:var(--accent);box-shadow:inset 0 0 0 .5px var(--accent)}
+.crewin input.hasrole2{padding-right:82px}
 .crole{position:absolute;right:6px;top:50%;transform:translateY(-50%);font:800 12px var(--sans);letter-spacing:.04em;padding:0 9px;height:28px;min-width:34px;border-radius:7px;border:0;cursor:pointer;background:transparent;color:var(--mute)}.crole.none{border:1px dashed var(--line);font-size:15px;font-weight:600}.crole.pf{background:var(--accent);color:var(--accent-fg)}.crole.pm{background:transparent;color:var(--accent);box-shadow:inset 0 0 0 1.5px var(--accent)}
 .crewin input.hasrole{padding-right:48px}
 .cav:focus-visible{outline:2px solid var(--accent)}
@@ -262,7 +266,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v63'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v64'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -597,7 +601,7 @@ function editFlight(id){
   const f=ex?{...ex}:{id:newId('f'),date:isoToday(),flt:'',dep:last.arr||'',arr:'',off:'',on:'',ac:last.ac||'',reg:'',role:'CPT',pf:'FO',p1:'SELF',p2:'',p3:'',p4:'',js:'',ins:'',rem:''};
   setHeader(ex?'Uçuşu düzenle':'Yeni uçuş',true);
   const inp=(k,lab,extra='',after='')=>`<label>${lab}<input id="f_${k}" value="${esc(f[k])}" ${extra}>${after}</label>`;
-  const cinp=(k,lab)=>`<label>${lab}<span class="crewin"><button type="button" class="cav" id="av_${k}" aria-label="Pilotun sayfasını aç"></button><input id="f_${k}" value="${esc(f[k])}" autocomplete="off">${['p1','p2','p3','p4'].includes(k)?`<button type="button" class="crole" id="cr_${k}" hidden aria-label="PF / PM seç"></button>`:''}</span></label>`;
+  const cinp=(k,lab)=>`<label>${lab}<span class="crewin"><button type="button" class="cav" id="av_${k}" aria-label="Pilotun sayfasını aç"></button><input id="f_${k}" value="${esc(f[k])}" autocomplete="off">${['p1','p2','p3','p4'].includes(k)?`<span class="crt" id="cr_${k}" hidden><button type="button" data-r="PF" aria-label="PF (uçuran)">PF</button><button type="button" data-r="PM" aria-label="PM (izleyen)">PM</button></span>`:''}</span></label>`;
   const typeOpts=[...TYPE_ORDER];if(f.ac&&!f.sim&&!typeOpts.includes(f.ac))typeOpts.push(f.ac);
   const curType=f.sim?'SIM':(f.ac||'');
   const fam=a=>/^A35/.test(a||'')?'A350':/^A33/.test(a||'')?'A330':'';
@@ -631,13 +635,12 @@ function editFlight(id){
   let pfcm=f.pfcm||(f.pf==='SELF'?(['p1','p2','p3','p4'].find(s=>fold(f[s]||'')==='self')||''):'');
   /* PM: izleyen pilotun koltuğu. Aynı koltuk hem PF hem PM olamaz: birini seçince diğerindeki aynı seçim kalkar */
   let pmcm=f.pmcm||'';
-  /* İsmin yanındaki etiket: her dokunuşta boş → PF → PM → boş. Aynı anda tek PF ve tek PM olur */
+  /* İsmin yanında iki küçük düğme: PF ve PM. Seçili olan yanar, diğerleri silik. Aynı anda tek PF ve tek PM olur */
   const pfUI=()=>{['p1','p2','p3','p4'].forEach(s=>{const e=$('#cr_'+s),inp=$('#f_'+s);if(!e||!inp)return;
-      const r=s===pfcm?'PF':s===pmcm?'PM':'',show=!isSim()&&(!!inp.value.trim()||!!r);
-      e.textContent=r||'+';e.className='crole'+(r?' '+r.toLowerCase():' none');e.hidden=!show;inp.classList.toggle('hasrole',show);
-      e.setAttribute('aria-label',r?r+' seçili, değiştirmek için dokun':'PF / PM seç')})};
-  ['p1','p2','p3','p4'].forEach(s=>{const e=$('#cr_'+s);if(e)e.onclick=ev=>{ev.preventDefault();ev.stopPropagation();
-    if(pfcm===s){pfcm='';pmcm=s}else if(pmcm===s){pmcm=''}else{pfcm=s}pfUI()}});
+      const show=!isSim()&&(!!inp.value.trim()||s===pfcm||s===pmcm);e.hidden=!show;inp.classList.toggle('hasrole2',show);
+      e.querySelectorAll('button').forEach(b=>{const on=(b.dataset.r==='PF'?pfcm:pmcm)===s;b.className=on?'on '+b.dataset.r.toLowerCase():'';b.setAttribute('aria-pressed',on)})})};
+  ['p1','p2','p3','p4'].forEach(s=>{const e=$('#cr_'+s);if(e)e.querySelectorAll('button').forEach(b=>b.onclick=ev=>{ev.preventDefault();ev.stopPropagation();
+    if(b.dataset.r==='PF'){pfcm=pfcm===s?'':s;if(pfcm===s&&pmcm===s)pmcm=''}else{pmcm=pmcm===s?'':s;if(pmcm===s&&pfcm===s)pfcm=''}pfUI()})});
   ['p1','p2','p3','p4'].forEach(s=>$('#f_'+s)?.addEventListener('input',pfUI));
   setTimeout(pfUI,0);
   const simUI=()=>{const s=isSim();document.querySelectorAll('#frm .nosim').forEach(e=>e.hidden=s);document.querySelectorAll('#frm .onlysim').forEach(e=>e.hidden=!s);
