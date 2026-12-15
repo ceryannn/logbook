@@ -1,4 +1,4 @@
-const CACHE = 'logbook-v65';
+const CACHE = 'logbook-v66';
 const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {

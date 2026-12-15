@@ -269,7 +269,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v65'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v66'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -277,7 +277,7 @@ async function dbGet(k){const db=await idb();return new Promise(res=>{const q=db
 async function dbPut(k,v){const db=await idb();return new Promise((res,rej)=>{const t=db.transaction(ST,'readwrite');t.objectStore(ST).put(v,k);t.oncomplete=()=>res();t.onerror=()=>rej(t.error)})}
 
 let flights=[], notes=[], pilots=[], settings=[], planes=[];
-async function load(){flights=(await dbGet('flights'))||[];notes=(await dbGet('notes'))||[];pilots=(await dbGet('pilots'))||[];settings=(await dbGet('settings'))||[];planes=(await dbGet('planes'))||[];
+async function load(){flights=(await dbGet('flights'))||[];notes=(await dbGet('notes'))||[];pilots=(await dbGet('pilots'))||[];settings=(await dbGet('settings'))||[];planes=(await dbGet('planes'))||[];flights.forEach(f=>{if(f.off)f.off=padT(f.off);if(f.on)f.on=padT(f.on)});
   sync=(await dbGet('sync'))||null;pending=(await dbGet('pending'))||{};
   flights.forEach(normF);sortF();if(flights.length&&(await dbGet('fmt'))!==2){await saveData();await dbPut('fmt',2)}
   if(cleanupDupes())await saveData()}
@@ -424,6 +424,7 @@ const $=s=>document.querySelector(s), main=$('#main');
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
 function hm(m){m=Math.round(m||0);const h=Math.floor(m/60);return h.toLocaleString('tr-TR')+':'+pad(m%60)}
+function padT(t){t=String(t||'').trim();return /^\d:\d\d$/.test(t)?'0'+t:t}
 function toMin(t){if(!t||!/^\d{1,2}:\d{2}/.test(t))return null;const[a,b]=t.split(':');return +a*60+ +b}
 function blockOf(off,on){const a=toMin(off),b=toMin(on);if(a==null||b==null)return 0;return b>=a?b-a:b+1440-a}
 function trDate(iso){if(!iso)return '';const[y,m,d]=iso.split('-');return `${d}.${m}.${y}`}
@@ -603,7 +604,7 @@ function editFlight(id){
   const ex=flights.find(f=>f.id===id), last=flights.find(x=>!x.sim)||{};
   const f=ex?{...ex}:{id:newId('f'),date:isoToday(),flt:'',dep:last.arr||'',arr:'',off:'',on:'',ac:last.ac||'',reg:'',role:'CPT',pf:'FO',p1:'SELF',p2:'',p3:'',p4:'',js:'',ins:'',rem:''};
   setHeader(ex?'Uçuşu düzenle':'Yeni uçuş',true);
-  const inp=(k,lab,extra='',after='')=>`<label>${lab}<input id="f_${k}" value="${esc(f[k])}" ${extra}>${after}</label>`;
+  const inp=(k,lab,extra='',after='')=>`<label>${lab}<input id="f_${k}" value="${esc(k==='off'||k==='on'?padT(f[k]):f[k])}" ${extra}>${after}</label>`;
   const cinp=(k,lab)=>`<label>${lab}<span class="crewin"><button type="button" class="cav" id="av_${k}" aria-label="Pilotun sayfasını aç"></button><input id="f_${k}" value="${esc(f[k])}" autocomplete="off">${['p1','p2','p3','p4'].includes(k)?`<span class="crt" id="cr_${k}" hidden><button type="button" data-r="PF" aria-label="PF (uçuran)">PF</button><button type="button" data-r="PM" aria-label="PM (izleyen)">PM</button></span>`:''}</span></label>`;
   const typeOpts=[...TYPE_ORDER];if(f.ac&&!f.sim&&!typeOpts.includes(f.ac))typeOpts.push(f.ac);
   const curType=f.sim?'SIM':(f.ac||'');
