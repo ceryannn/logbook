@@ -184,6 +184,8 @@ a.btn{display:inline-block;text-align:center;text-decoration:none}
 .metar pre{margin:0;white-space:pre-wrap;word-break:break-word;font:500 14px/1.5 var(--mono);color:var(--fg)}.metarb{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.metarb .btn{width:auto;margin:0;padding:8px 12px;font-size:13px;text-decoration:none}
 .maptip .tlink{margin-top:4px;font-weight:700;color:#ffd27a}
 .regw{display:block;position:relative}.reglink{position:absolute;right:0;top:0;z-index:2;border:0;background:none;color:var(--accent);font:600 13px var(--sans);cursor:pointer;padding:2px 0}
+.row.planned>*:not(.badges){opacity:.45}.row.planned{background:repeating-linear-gradient(135deg,transparent 0 10px,color-mix(in srgb,var(--line) 35%,transparent) 10px 11px)}.chip.plan{border:1px dashed var(--mute);color:var(--mute);background:transparent}
+.capbox{margin:12px 0 4px}.capbox .caphd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px}.capbox .caphd h3{margin:0}.capbox .capx{border:0;background:none;color:var(--mute);font:600 22px var(--sans);cursor:pointer;padding:0 6px;line-height:1}
 .apchips{display:flex;flex-wrap:wrap;gap:6px}.apchips button{display:flex;gap:6px;align-items:baseline;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:999px;padding:6px 11px;font:600 13px var(--mono);cursor:pointer}.apchips button span{color:var(--mute);font:500 12px var(--sans)}
 .row.nolink{cursor:default}
 .curwarn{display:flex;gap:10px;align-items:center;background:color-mix(in srgb,var(--amber) 14%,var(--card));border:1px solid color-mix(in srgb,var(--amber) 45%,var(--line));color:var(--fg);border-radius:10px;padding:10px 12px;margin:0 0 10px;font-size:14px;cursor:pointer;width:100%;text-align:left;font-family:inherit}.curwarn.bad{background:color-mix(in srgb,var(--red) 14%,var(--card));border-color:color-mix(in srgb,var(--red) 50%,var(--line))}.curwarn b{font-weight:700}
@@ -269,7 +271,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v69'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v70'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -424,6 +426,8 @@ const $=s=>document.querySelector(s), main=$('#main');
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
 function hm(m){m=Math.round(m||0);const h=Math.floor(m/60);return h.toLocaleString('tr-TR')+':'+pad(m%60)}
+/* Planlı uçuş: kalkış zamanı (UTC) henüz gelmemiş uçuş */
+function isPlanned(f){if(!f||f.sim||!f.date)return false;const t=Date.parse(f.date+'T'+(padT(f.off)||'00:00')+':00Z');return t>Date.now()}
 function padT(t){t=String(t||'').trim();return /^\d:\d\d$/.test(t)?'0'+t:t}
 function toMin(t){if(!t||!/^\d{1,2}:\d{2}/.test(t))return null;const[a,b]=t.split(':');return +a*60+ +b}
 function blockOf(off,on){const a=toMin(off),b=toMin(on);if(a==null||b==null)return 0;return b>=a?b-a:b+1440-a}
@@ -590,10 +594,10 @@ function drawRows(){
   const dq=dateQuery(query), q=fold(query), rows=dq?flights.filter(f=>f.date&&f.date.startsWith(dq)):q?flights.filter(f=>matches(f,q)):flights;
   const sum=rows.reduce((s,f)=>s+(f.blk||0),0), ns=rows.filter(f=>f.sim).length;
   $('#cnt').innerHTML=`${(rows.length-ns).toLocaleString('tr-TR')} uçuş · <span class="num">${hm(sum)}</span> saat${ns?` · ${ns} simülatör`:''}`;
-  $('#lst').innerHTML=rows.slice(0,shown).map(f=>`<div class="row" data-id="${f.id}">
+  $('#lst').innerHTML=rows.slice(0,shown).map(f=>`<div class="row${isPlanned(f)?' planned':''}" data-id="${f.id}">
     <div class="route rt"><span class="st">${esc(f.dep||'---')}<small>${esc(f.off||'')}</small></span><span class="ar">→</span><span class="st">${esc(f.arr||'---')}<small>${esc(f.on||'')}</small></span></div><div class="blk">${hm(f.sim?f.simt:f.blk)}</div>
     <div class="sub">${[trDate(f.date),esc(f.flt),[esc(f.ac),esc(f.reg)].filter(Boolean).join(' ')].filter(Boolean).join(' · ')}</div>
-    <div class="badges">${f.sim?'<span class="chip sim">SIM</span>':f.pf==='SELF'?'<span class="chip cpt">PF</span>':''}${f.rem&&f.rem.trim()?'<span class="ndot" title="Bu uçuşta not var"></span>':''}</div></div>`).join('')||'<div class="empty">Sonuç yok</div>';
+    <div class="badges">${isPlanned(f)?'<span class="chip plan">Planlı</span>':''}${f.sim?'<span class="chip sim">SIM</span>':f.pf==='SELF'?'<span class="chip cpt">PF</span>':''}${f.rem&&f.rem.trim()?'<span class="ndot" title="Bu uçuşta not var"></span>':''}</div></div>`).join('')||'<div class="empty">Sonuç yok</div>';
   $('#more').hidden=rows.length<=shown;
   document.querySelectorAll('#lst .row').forEach(r=>r.onclick=()=>{listScroll=window.scrollY;nav({v:'editFlight',id:r.dataset.id})});
 }
@@ -1288,7 +1292,7 @@ function mapStats(){const G=apGeoMap(),ap={},co={},rt={};const nap=new Set();
       if(k==='arr'){a.n++;o.n++}
       if(f.date){if(!a.first||f.date<a.first)a.first=f.date;if(f.date>a.last)a.last=f.date;if(!o.first||f.date<o.first)o.first=f.date;if(f.date>o.last)o.last=f.date}}}
   return {ap,co,nap,rt}}
-let ctrySort=getSort('ctrySort','most');
+let ctrySort=getSort('ctrySort','most');let ctryQuery='';
 let mapCtl=null;let mapRoutesOn=(()=>{try{return localStorage.getItem('mapRoutes')!=='0'}catch{return true}})();
 async function renderMap(){
   setHeader('Harita');
@@ -1297,21 +1301,31 @@ async function renderMap(){
   const abroad=cs.filter(c=>c.k!=='792');
   const cname=k=>CN_TR[k]||k;
   const sortC=a=>[...a].sort(ctrySort==='recent'?(x,y)=>String(y.last).localeCompare(String(x.last))||y.n-x.n:ctrySort==='az'?(x,y)=>cname(x.k).localeCompare(cname(y.k),'tr'):(x,y)=>y.n-x.n||x.k.localeCompare(y.k));
+  const filtC=a=>{const q=fold(ctryQuery.trim());return q?a.filter(c=>fold(cname(c.k)+' '+[...c.aps].join(' ')).includes(q)):a};
   main.innerHTML=`<div class="mapsum"><b>${cs.length}</b> ülke · <b>${aps.length}</b> meydan<span>Yurt dışı: ${abroad.length} ülke, ${abroad.reduce((s,c)=>s+c.n,0).toLocaleString('tr-TR')} iniş</span></div>
   <div class="mapbox" id="mapbox"><div class="mapmsg" id="mapmsg">Harita yükleniyor…</div><div class="maptip" id="maptip" hidden></div>
     <div class="mapzoom"><button type="button" id="mz_in" aria-label="Yaklaştır">+</button><button type="button" id="mz_out" aria-label="Uzaklaştır">−</button><button type="button" id="mz_home" aria-label="Tüm dünya">⟲</button><button type="button" id="mz_rt" aria-label="Uçuş hatları" title="Uçuş hatları" aria-pressed="true"><svg viewBox="0 0 24 24"><circle cx="5" cy="18" r="2"/><circle cx="19" cy="6" r="2"/><path d="M6.5 16.5C9 9 13 7 17.3 6.6"/></svg></button><button type="button" id="mz_full" aria-label="Tam ekran" title="Tam ekran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div></div>
   <div class="maplegend"><span>Az</span><i></i><span>Çok iniş</span><span class="mlx"><b></b>Gidilmedi</span><span class="mlrt"><b></b>Uçuş hattı</span><span class="mlap"><b></b>Meydan (yaklaştırınca)</span></div>
+  <div class="capbox" id="capbox" hidden></div>
   <div class="pmeta"><h3 class="sec" style="margin:0">Ülkeler</h3>${sortSeg('ctso',ctrySort)}</div>
-  <div class="list" id="clist">${sortC(cs).map(c=>`<button type="button" class="row crow" data-k="${esc(c.k)}"><div><div class="nm">${esc(cname(c.k))}</div><div class="sub">${c.n.toLocaleString('tr-TR')} iniş · ${c.aps.size} meydan</div></div><div class="sub num">${trDate(c.last)}</div></button>`).join('')}</div>
+  <input class="search" id="cq" type="search" placeholder="Ülke ara" value="${esc(ctryQuery)}" style="margin:0 0 10px">
+  <div class="list" id="clist">${filtC(sortC(cs)).map(c=>`<button type="button" class="row crow" data-k="${esc(c.k)}"><div><div class="nm">${esc(cname(c.k))}</div><div class="sub">${c.n.toLocaleString('tr-TR')} iniş · ${c.aps.size} meydan</div></div><div class="sub num">${trDate(c.last)}</div></button>`).join('')}</div>
   ${S.nap.size?`<p class="meta">Haritada yeri bilinmeyen kod: ${[...S.nap].map(esc).join(', ')}</p>`:''}`;
+  const capShow=k=>{const box=$('#capbox');if(!box)return;const c=S.co[k];if(!c){box.hidden=true;return}
+    const L=Object.values(S.ap).filter(a=>G[a.c]&&G[a.c].cc===k).sort((a,b)=>b.n-a.n||a.c.localeCompare(b.c));
+    box.innerHTML=`<div class="caphd"><h3 class="sec">${esc(cname(k))} · ${L.length} meydan</h3><button type="button" class="capx" aria-label="Kapat">×</button></div><div class="list">${L.map(a=>`<button type="button" class="row crow capr" data-c="${esc(a.c)}"><div><div class="nm">${esc(a.c)}${APT[a.c]?' · '+esc(APT[a.c]):''}</div><div class="sub">${a.n?a.n.toLocaleString('tr-TR')+' iniş':'Sadece kalkış'}</div></div><div class="sub num">${trDate(a.last)}</div></button>`).join('')}</div>`;
+    box.hidden=false;box.querySelector('.capx').onclick=()=>{box.hidden=true};
+    box.querySelectorAll('.capr').forEach(b=>b.onclick=()=>nav({v:'apt',id:b.dataset.c}))};
+  mapCountry=capShow;
   const crowHtml=c=>`<button type="button" class="row crow" data-k="${esc(c.k)}"><div><div class="nm">${esc(cname(c.k))}</div><div class="sub">${c.n.toLocaleString('tr-TR')} iniş · ${c.aps.size} meydan</div></div><div class="sub num">${trDate(c.last)}</div></button>`;
-  const bindC=()=>document.querySelectorAll('#clist .crow').forEach(b=>b.onclick=()=>{mapCtl&&mapCtl.focus(b.dataset.k);const hd=document.querySelector('header');scrollTo({top:$('#mapbox').getBoundingClientRect().top+scrollY-(hd?hd.offsetHeight:0)-10,behavior:'smooth'})});bindC();
-  bindSort('ctso','ctrySort',s=>{ctrySort=s;document.querySelectorAll('.ctso button').forEach(b=>b.classList.toggle('on',b.dataset.s===s));$('#clist').innerHTML=sortC(cs).map(crowHtml).join('');bindC()});
+  const bindC=()=>document.querySelectorAll('#clist .crow').forEach(b=>b.onclick=()=>{mapCtl&&mapCtl.focus(b.dataset.k);capShow(b.dataset.k);const hd=document.querySelector('header');scrollTo({top:$('#mapbox').getBoundingClientRect().top+scrollY-(hd?hd.offsetHeight:0)-10,behavior:'smooth'})});bindC();
+  bindSort('ctso','ctrySort',s=>{ctrySort=s;document.querySelectorAll('.ctso button').forEach(b=>b.classList.toggle('on',b.dataset.s===s));$('#clist').innerHTML=filtC(sortC(cs)).map(crowHtml).join('')||'<div class="empty">Sonuç yok</div>';bindC()});
+  const cq=$('#cq');cq.oninput=()=>{ctryQuery=cq.value;$('#clist').innerHTML=filtC(sortC(cs)).map(crowHtml).join('')||'<div class="empty">Sonuç yok</div>';bindC()};
   let world;try{world=await loadWorld()}catch{const m=$('#mapmsg');if(m)m.textContent='Harita indirilemedi. İlk açılışta internet gerekiyor; sonra internetsiz de açılır.';return}
   if(view!=='map'||!$('#mapbox'))return;
   mapArgs=[world,S,G,cname];drawMap(...mapArgs);
   const fb=$('#mz_full');fb.onclick=()=>setMapFull(!$('#mapbox').classList.contains('mapfull'))}
-let mapArgs=null;
+let mapArgs=null;let mapCountry=null;
 const FS_IN='<svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',FS_OUT='<svg viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>';
 /* Tam ekran: harita bütün ekranı kaplar (destekleyen tarayıcıda gerçek tam ekran), ölçüye göre yeniden çizilir */
 function setMapFull(on){const box=$('#mapbox');if(!box)return;
@@ -1329,7 +1343,7 @@ function drawMap(world,S,G,cname){
   const proj=d3.geoNaturalEarth1().fitExtent([[6,6],[W-6,H-6]],{type:'FeatureCollection',features:feats}),path=d3.geoPath(proj);
   const max=Math.max(1,...Object.values(S.co).map(c=>c.n)),op=n=>.28+.72*Math.log(n+1)/Math.log(max+1);
   const svg=d3.select(box).insert('svg',':first-child').attr('class','mapsvg').attr('viewBox',`0 0 ${W} ${H}`).attr('role','img').attr('aria-label','Gidilen ülkeler haritası');
-  const g=svg.append('g');
+  const g=svg.append('g');let hitAp=()=>false;
   const tip=$('#maptip');let tipFor=null;
   const hide=()=>{tip.hidden=true;tipFor=null};
   const show=(ev,html,key)=>{tip.innerHTML=html;tip.hidden=false;tipFor=key;const isA=key&&key[0]==='a';tip.style.pointerEvents=isA?'auto':'none';tip.onclick=isA?(e=>{e.stopPropagation();if(document.body.classList.contains('mapfull-on'))setMapFull(false);nav({v:'apt',id:key.slice(1)})}):null;const r=box.getBoundingClientRect();
@@ -1340,7 +1354,7 @@ function drawMap(world,S,G,cname){
   const aTip=a=>{const gg=G[a.c];return `<b>${esc(a.c)}${APT[a.c]?' · '+esc(APT[a.c]):''}</b><span>${esc(cname(gg.cc))}</span><span>${a.n?a.n.toLocaleString('tr-TR')+' iniş':'Sadece kalkış'} · Son: ${trDate(a.last)}</span><span class="tlink">${matchMedia('(hover:none)').matches?'Meydan kartı ›':'Tıkla: meydan kartı'}</span>`};
   g.selectAll('path.c').data(feats).join('path').attr('class',f=>'c'+(S.co[featKey(f)]?' v':'')).attr('d',path)
     .style('fill-opacity',f=>{const c=S.co[featKey(f)];return c?op(c.n):null})
-    .on('click',(ev,f)=>{ev.stopPropagation();show(ev,cTip(f),'c'+featKey(f))})
+    .on('click',(ev,f)=>{ev.stopPropagation();if(hitAp(ev))return;show(ev,cTip(f),'c'+featKey(f));if(S.co[featKey(f)]&&mapCountry)mapCountry(featKey(f))})
     .on('mousemove',(ev,f)=>{if(ev.pointerType==='touch'||matchMedia('(hover:none)').matches)return;show(ev,cTip(f),'c'+featKey(f))})
     .on('mouseleave',()=>{if(!matchMedia('(hover:none)').matches)hide()});
   /* Uçuş hatları: büyük daire çizgileri, çok uçulan hat daha kalın */
@@ -1350,18 +1364,23 @@ function drawMap(world,S,G,cname){
   const rTip=r=>`<b>${esc(r.a)} – ${esc(r.b)}</b><span>${esc(APT[r.a]||r.a)} – ${esc(APT[r.b]||r.b)}</span><span>${r.n.toLocaleString('tr-TR')} uçuş · Son: ${trDate(r.last)}</span>`;
   const rpaths=rg.selectAll('path').data(rts).join('path').attr('d',r=>path({type:'LineString',coordinates:[[G[r.a].lo,G[r.a].la],[G[r.b].lo,G[r.b].la]]}))
     .style('stroke-width',r=>rw(r.n)+'px').style('stroke-opacity',r=>.35+.5*Math.log(r.n+1)/Math.log(rmax+1))
-    .on('click',(ev,r)=>{ev.stopPropagation();show(ev,rTip(r),'r'+r.a+r.b)})
+    .on('click',(ev,r)=>{ev.stopPropagation();if(hitAp(ev))return;show(ev,rTip(r),'r'+r.a+r.b)})
     .on('mousemove',(ev,r)=>{if(matchMedia('(hover:none)').matches)return;ev.stopPropagation();show(ev,rTip(r),'r'+r.a+r.b)});
   const rb=$('#mz_rt');if(rb){rb.classList.toggle('on',mapRoutesOn);rb.setAttribute('aria-pressed',mapRoutesOn);rb.onclick=()=>{mapRoutesOn=!mapRoutesOn;try{localStorage.setItem('mapRoutes',mapRoutesOn?'1':'0')}catch{};rg.style('display',mapRoutesOn?null:'none');rb.classList.toggle('on',mapRoutesOn);rb.setAttribute('aria-pressed',mapRoutesOn);hide()}}
   const pts=Object.values(S.ap).map(a=>{const gg=G[a.c];const p=proj([gg.lo,gg.la]);return p?{...a,x:p[0],y:p[1]}:null}).filter(Boolean).sort((a,b)=>a.n-b.n);
   const dg=g.append('g').attr('class','aps').style('display','none');
+  /* Meydan noktası seçimi: dokunulan yere ekranda 22 piksele kadar yakın en yakın meydan seçilir (küçük noktaya tam basmak gerekmez) */
+  const apClick=(ev,a)=>{if(!matchMedia('(hover:none)').matches){if(document.body.classList.contains('mapfull-on'))setMapFull(false);nav({v:'apt',id:a.c});return}show(ev,aTip(a),'a'+a.c)};
+  const nearAp=ev=>{if(dg.style('display')==='none')return null;const k=d3.zoomTransform(svg.node()).k,[mx,my]=d3.pointer(ev,g.node());let best=null,bd=22/k;
+    for(const p of pts){const d=Math.hypot(p.x-mx,p.y-my);if(d<bd){bd=d;best=p}}return best};
+  hitAp=ev=>{const a=nearAp(ev);if(!a)return false;apClick(ev,a);return true};
   const dots=dg.selectAll('circle').data(pts).join('circle').attr('cx',d=>d.x).attr('cy',d=>d.y)
-    .on('click',(ev,a)=>{ev.stopPropagation();if(!matchMedia('(hover:none)').matches){if(document.body.classList.contains('mapfull-on'))setMapFull(false);nav({v:'apt',id:a.c});return}show(ev,aTip(a),'a'+a.c)})
+    .on('click',(ev,a)=>{ev.stopPropagation();apClick(ev,nearAp(ev)||a)})
     .on('mousemove',(ev,a)=>{if(matchMedia('(hover:none)').matches)return;ev.stopPropagation();show(ev,aTip(a),'a'+a.c)});
   const sizeDots=k=>{dots.attr('r',4/k).attr('stroke-width',1.2/k)};sizeDots(1);
   const zoom=d3.zoom().scaleExtent([1,80]).translateExtent([[0,0],[W,H]]).on('zoom',e=>{g.attr('transform',e.transform);const k=e.transform.k;sizeDots(k);dg.style('display',k>=2.2?null:'none');if(e.sourceEvent)hide()});
   svg.call(zoom).on('dblclick.zoom',null);
-  svg.on('click',hide);
+  svg.on('click',ev=>{if(!hitAp(ev))hide()});
   $('#mz_in').onclick=()=>svg.transition().duration(250).call(zoom.scaleBy,1.8);
   $('#mz_out').onclick=()=>svg.transition().duration(250).call(zoom.scaleBy,1/1.8);
   $('#mz_home').onclick=()=>{hide();svg.transition().duration(350).call(zoom.transform,d3.zoomIdentity)};
