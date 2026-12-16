@@ -246,7 +246,7 @@ textarea{min-height:90px;resize:vertical}
 .toast button{flex:none;background:rgba(255,255,255,.12);color:#fff;border:0;border-radius:8px;padding:8px 14px;font:700 14px var(--sans);cursor:pointer}
 .toast button:active{background:rgba(255,255,255,.22)}
 .pqbar{display:flex;gap:8px;align-items:center}
-.pmeta{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:8px 0}.pmeta .meta{margin:0}.seg.psort button{padding:6px 12px;font-size:13px;min-height:32px}.pqbar .search{flex:1;min-width:0;margin:0}.pqbar .btn{flex:none;width:auto;margin:0;padding:10px 14px;white-space:nowrap}
+.pmeta{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:8px 0}.pmeta .meta{margin:0}.seg.asort{grid-template-columns:repeat(3,auto);flex:none}.seg.psort.asort button{padding:6px 10px;white-space:nowrap}.seg.psort button{padding:6px 12px;font-size:13px;min-height:32px}.pqbar .search{flex:1;min-width:0;margin:0}.pqbar .btn{flex:none;width:auto;margin:0;padding:10px 14px;white-space:nowrap}
 .empty{text-align:center;color:var(--mute);padding:40px 10px}
 button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 [hidden]{display:none!important}
@@ -269,7 +269,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v67'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v69'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -1020,6 +1020,10 @@ function crewIndex(){const m=new Map(),inc=(k,f)=>{const e=m.get(k)||{n:0,m:0,d:
     if(me&&!f.sim)inc('n:self',f)} /* SELF: simülatör hariç, Özet'teki uçuş sayısıyla aynı */
   return m}
 function pilotLast(p,idx){const a=(idx.get(p.id)||{}).d||'',b=(idx.get('n:'+fold(p.name))||{}).d||'';return a>b?a:b} /* birlikte son uçuş tarihi */
+const SORTS=[['recent','Son uçuş'],['most','En çok'],['az','A–Z']];
+const sortSeg=(cls,cur)=>`<div class="seg psort asort ${cls}" role="group" aria-label="Sıralama">${SORTS.map(([s,l])=>`<button type="button" data-s="${s}" class="${s===cur?'on':''}">${l}</button>`).join('')}</div>`;
+const getSort=(k,d)=>{try{return localStorage.getItem(k)||d}catch{return d}};
+const bindSort=(cls,k,set)=>document.querySelectorAll('.'+cls+' button').forEach(b=>b.onclick=()=>{try{localStorage.setItem(k,b.dataset.s)}catch{}set(b.dataset.s)});
 let pilotSort=(()=>{try{return localStorage.getItem('pilotSort')||'az'}catch{return 'az'}})();
 function pilotCount(p,idx){return ((idx.get(p.id)||{}).n||0)+((idx.get('n:'+fold(p.name))||{}).n||0)}
 function flightHasPilot(f,p){const k=fold(p.name);return SLOTS.some(s=>{const v=String(f[s]||'').trim();if(!v)return false;const id=f.pid&&f.pid[s];return id?id===p.id:fold(v)===k})}
@@ -1068,9 +1072,11 @@ function renderPilots(){
   const qd=/^\d+$/.test(q)?sic0(q):'';const list=pilots.filter(p=>!q||(qd&&sic0(p.sicil).includes(qd))||low(p.name+' '+p.sicil+' '+(p.tel||'')+(showNotes?' '+p.note:'')).includes(q)).sort((a,b)=>a.name.localeCompare(b.name,'tr'));
   const recent=pilotSort==='recent';
   if(recent){for(let i=list.length-1;i>=0;i--)if(fold(list[i].name)==='self')list.splice(i,1); /* son uçuş sırasında SELF gösterilmez */
-    const L=new Map(list.map(p=>[p.id,pilotLast(p,idx)]));list.sort((a,b)=>(L.get(b.id)||'').localeCompare(L.get(a.id)||''))} /* sıralama sabit: aynı tarihte alfabetik kalır */
+    const L=new Map(list.map(p=>[p.id,pilotLast(p,idx)]));list.sort((a,b)=>(L.get(b.id)||'').localeCompare(L.get(a.id)||''))}
+  if(pilotSort==='most'){for(let i=list.length-1;i>=0;i--)if(fold(list[i].name)==='self')list.splice(i,1);
+    const C=new Map(list.map(p=>[p.id,pilotCount(p,idx)||0]));list.sort((a,b)=>C.get(b.id)-C.get(a.id))} /* sıralama sabit: aynı tarihte alfabetik kalır */
   main.innerHTML=`<div class="pqbar"><input class="search" id="pq" type="search" placeholder="Ara" value="${esc(pilotQuery)}"><button class="btn ghost" type="button" id="phup">Resim güncelle</button><input type="file" id="phshot" accept="image/*" multiple hidden></div>
-  <div class="pmeta"><div class="meta">${list.length.toLocaleString('tr-TR')} pilot · ${pilots.filter(p=>p.note).length} notlu</div><div class="seg psort" role="group" aria-label="Sıralama"><button type="button" data-s="az">A–Z</button><button type="button" data-s="recent">Son uçuş</button></div></div><div class="list" id="pl"></div><button class="more" id="pmore" hidden>Daha fazla göster</button>`;
+  <div class="pmeta"><div class="meta">${list.length.toLocaleString('tr-TR')} pilot · ${pilots.filter(p=>p.note).length} notlu</div>${sortSeg('pso',pilotSort)}</div><div class="list" id="pl"></div><button class="more" id="pmore" hidden>Daha fazla göster</button>`;
   const draw=()=>{
     $('#pl').innerHTML=list.slice(0,pilotShown).map(p=>{const cn=pilotCount(p,idx),e=cn?{n:cn}:null;return `<div class="row prow" data-id="${p.id}">${avatar(p)}
       <div style="font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(p.name)}</div><div class="sub num" style="text-align:right">${e?e.n+' uçuş':''}</div>
@@ -1202,18 +1208,21 @@ function planeList(){
   for(const p of planes)if(!m.has(p.id))m.set(p.id,{reg:p.id,ac:p.ac||'',n:0,last:'',m:0});
   const notes=new Map(planes.map(p=>[p.id,p.note||'']));
   return [...m.values()].map(e=>({...e,note:notes.get(e.reg)||''})).sort((a,b)=>b.last.localeCompare(a.last)||a.reg.localeCompare(b.reg))}
+let planeSort=getSort('planeSort','recent');
 function renderPlanes(){
   setHeader('Uçaklar');
   const all=planeList(),q=fold(planeQuery);
   const list=all.filter(e=>!q||fold(e.reg+' '+e.reg.replace('-','')+' '+e.ac+' '+e.note).includes(q));
+  if(planeSort==='most')list.sort((a,b)=>b.n-a.n||b.m-a.m||a.reg.localeCompare(b.reg));else if(planeSort==='az')list.sort((a,b)=>a.reg.localeCompare(b.reg));
   main.innerHTML=`<input class="search" id="aq" type="search" placeholder="Ara" value="${esc(planeQuery)}">
-  <div class="meta">${list.length.toLocaleString('tr-TR')} uçak · ${all.filter(e=>e.note).length} notlu</div><div class="list" id="al"></div><button class="more" id="amore" hidden>Daha fazla göster</button>`;
+  <div class="pmeta"><div class="meta">${list.length.toLocaleString('tr-TR')} uçak · ${all.filter(e=>e.note).length} notlu</div>${sortSeg('plso',planeSort)}</div><div class="list" id="al"></div><button class="more" id="amore" hidden>Daha fazla göster</button>`;
   const draw=()=>{$('#al').innerHTML=list.slice(0,planeShown).map(e=>`<div class="row" data-id="${esc(e.reg)}">
       <div class="route">${esc(e.reg)}</div><div class="badges">${e.note?'<span class="ndot" title="Bu uçakta not var"></span>':''}</div>
       <div class="sub">${[esc(e.ac),e.n?e.n+' uçuş':'',e.m?hm(e.m)+' saat':'',e.last?'son '+trDate(e.last):''].filter(Boolean).join(' · ')}</div><div></div></div>`).join('')||'<div class="empty">Sonuç yok</div>';
     $('#amore').hidden=list.length<=planeShown;
     document.querySelectorAll('#al .row').forEach(r=>r.onclick=()=>nav({v:'editPlane',id:r.dataset.id}))};
   $('#amore').onclick=()=>{planeShown+=100;draw()};
+  bindSort('plso','planeSort',s=>{planeSort=s;planeShown=80;renderPlanes();scrollTo(0,0)});
   const aq=$('#aq');aq.oninput=()=>{planeQuery=aq.value;planeShown=80;renderPlanes();const e=$('#aq');e.focus();e.setSelectionRange(e.value.length,e.value.length)};
   draw()}
 /* Uçak (tescil) kartı: o uçakla uçuşların özeti, gidilen meydanlar, birlikte uçulan pilotlar, notlar */
@@ -1279,6 +1288,7 @@ function mapStats(){const G=apGeoMap(),ap={},co={},rt={};const nap=new Set();
       if(k==='arr'){a.n++;o.n++}
       if(f.date){if(!a.first||f.date<a.first)a.first=f.date;if(f.date>a.last)a.last=f.date;if(!o.first||f.date<o.first)o.first=f.date;if(f.date>o.last)o.last=f.date}}}
   return {ap,co,nap,rt}}
+let ctrySort=getSort('ctrySort','most');
 let mapCtl=null;let mapRoutesOn=(()=>{try{return localStorage.getItem('mapRoutes')!=='0'}catch{return true}})();
 async function renderMap(){
   setHeader('Harita');
@@ -1286,14 +1296,17 @@ async function renderMap(){
   const cs=Object.values(S.co).sort((a,b)=>b.n-a.n||a.k.localeCompare(b.k)),aps=Object.values(S.ap);
   const abroad=cs.filter(c=>c.k!=='792');
   const cname=k=>CN_TR[k]||k;
+  const sortC=a=>[...a].sort(ctrySort==='recent'?(x,y)=>String(y.last).localeCompare(String(x.last))||y.n-x.n:ctrySort==='az'?(x,y)=>cname(x.k).localeCompare(cname(y.k),'tr'):(x,y)=>y.n-x.n||x.k.localeCompare(y.k));
   main.innerHTML=`<div class="mapsum"><b>${cs.length}</b> ülke · <b>${aps.length}</b> meydan<span>Yurt dışı: ${abroad.length} ülke, ${abroad.reduce((s,c)=>s+c.n,0).toLocaleString('tr-TR')} iniş</span></div>
   <div class="mapbox" id="mapbox"><div class="mapmsg" id="mapmsg">Harita yükleniyor…</div><div class="maptip" id="maptip" hidden></div>
     <div class="mapzoom"><button type="button" id="mz_in" aria-label="Yaklaştır">+</button><button type="button" id="mz_out" aria-label="Uzaklaştır">−</button><button type="button" id="mz_home" aria-label="Tüm dünya">⟲</button><button type="button" id="mz_rt" aria-label="Uçuş hatları" title="Uçuş hatları" aria-pressed="true"><svg viewBox="0 0 24 24"><circle cx="5" cy="18" r="2"/><circle cx="19" cy="6" r="2"/><path d="M6.5 16.5C9 9 13 7 17.3 6.6"/></svg></button><button type="button" id="mz_full" aria-label="Tam ekran" title="Tam ekran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div></div>
   <div class="maplegend"><span>Az</span><i></i><span>Çok iniş</span><span class="mlx"><b></b>Gidilmedi</span><span class="mlrt"><b></b>Uçuş hattı</span><span class="mlap"><b></b>Meydan (yaklaştırınca)</span></div>
-  <h3 class="sec">Ülkeler</h3>
-  <div class="list" id="clist">${cs.map(c=>`<button type="button" class="row crow" data-k="${esc(c.k)}"><div><div class="nm">${esc(cname(c.k))}</div><div class="sub">${c.n.toLocaleString('tr-TR')} iniş · ${c.aps.size} meydan</div></div><div class="sub num">${trDate(c.last)}</div></button>`).join('')}</div>
+  <div class="pmeta"><h3 class="sec" style="margin:0">Ülkeler</h3>${sortSeg('ctso',ctrySort)}</div>
+  <div class="list" id="clist">${sortC(cs).map(c=>`<button type="button" class="row crow" data-k="${esc(c.k)}"><div><div class="nm">${esc(cname(c.k))}</div><div class="sub">${c.n.toLocaleString('tr-TR')} iniş · ${c.aps.size} meydan</div></div><div class="sub num">${trDate(c.last)}</div></button>`).join('')}</div>
   ${S.nap.size?`<p class="meta">Haritada yeri bilinmeyen kod: ${[...S.nap].map(esc).join(', ')}</p>`:''}`;
-  document.querySelectorAll('#clist .crow').forEach(b=>b.onclick=()=>{mapCtl&&mapCtl.focus(b.dataset.k);const hd=document.querySelector('header');scrollTo({top:$('#mapbox').getBoundingClientRect().top+scrollY-(hd?hd.offsetHeight:0)-10,behavior:'smooth'})});
+  const crowHtml=c=>`<button type="button" class="row crow" data-k="${esc(c.k)}"><div><div class="nm">${esc(cname(c.k))}</div><div class="sub">${c.n.toLocaleString('tr-TR')} iniş · ${c.aps.size} meydan</div></div><div class="sub num">${trDate(c.last)}</div></button>`;
+  const bindC=()=>document.querySelectorAll('#clist .crow').forEach(b=>b.onclick=()=>{mapCtl&&mapCtl.focus(b.dataset.k);const hd=document.querySelector('header');scrollTo({top:$('#mapbox').getBoundingClientRect().top+scrollY-(hd?hd.offsetHeight:0)-10,behavior:'smooth'})});bindC();
+  bindSort('ctso','ctrySort',s=>{ctrySort=s;document.querySelectorAll('.ctso button').forEach(b=>b.classList.toggle('on',b.dataset.s===s));$('#clist').innerHTML=sortC(cs).map(crowHtml).join('');bindC()});
   let world;try{world=await loadWorld()}catch{const m=$('#mapmsg');if(m)m.textContent='Harita indirilemedi. İlk açılışta internet gerekiyor; sonra internetsiz de açılır.';return}
   if(view!=='map'||!$('#mapbox'))return;
   mapArgs=[world,S,G,cname];drawMap(...mapArgs);
@@ -1467,21 +1480,23 @@ function aptCard(code){
       catch(e){put(e.net?'İnternet yok. METAR için internet gerekiyor.':'METAR alınamadı. Aşağıdaki siteden bakabilirsin.')}};
     $('#metarR').onclick=load;load()}}
 let aptShown=100;
+let aptSort=(()=>{try{return localStorage.getItem('aptSort')||'most'}catch{return 'most'}})();
 function renderNotes(){
   setHeader('Meydanlar');
   const S=mapStats(),q=fold(noteQuery.trim()),G=apGeoMap();
   const codes=new Set(Object.keys(S.ap));const noteCodes=new Map();
   notes.forEach(n=>{const c=String(n.apt||'').trim().toUpperCase();if(G[c]||APT[c]){codes.add(c);noteCodes.set(c,(noteCodes.get(c)||0)+1)}});
   const hay=c=>fold([c,APT[c]||'',G[c]?CN_TR[G[c].cc]||'':'',AP_ICAO[c]||'',...aptNotes(c).map(n=>n.note)].join(' '));
-  const list=[...codes].filter(c=>!q||hay(c).includes(q)).map(c=>({c,n:(S.ap[c]||{}).n||0,last:(S.ap[c]||{}).last||'',nt:aptNotes(c).length})).sort((a,b)=>b.n-a.n||a.c.localeCompare(b.c));
+  const list=[...codes].filter(c=>!q||hay(c).includes(q)).map(c=>({c,n:(S.ap[c]||{}).n||0,last:(S.ap[c]||{}).last||'',nt:aptNotes(c).length})).sort(aptSort==='az'?(a,b)=>a.c.localeCompare(b.c):aptSort==='recent'?(a,b)=>b.last.localeCompare(a.last)||b.n-a.n||a.c.localeCompare(b.c):(a,b)=>b.n-a.n||a.c.localeCompare(b.c));
   const other=notes.filter(n=>{const c=String(n.apt||'').trim().toUpperCase();return !(G[c]||APT[c])&&(!q||fold(n.apt+' '+n.note).includes(q))});
-  main.innerHTML=`<input class="search" id="nq" type="search" placeholder="Meydan, şehir, ülke veya not ara" value="${esc(noteQuery)}"><div class="meta">${list.length} meydan · ${notes.length} not</div>
+  main.innerHTML=`<input class="search" id="nq" type="search" placeholder="Meydan, şehir, ülke veya not ara" value="${esc(noteQuery)}"><div class="pmeta"><div class="meta">${list.length} meydan · ${notes.length} not</div>${sortSeg('apso',aptSort)}</div>
   <div class="list" id="apl2">${list.slice(0,aptShown).map(a=>`<button type="button" class="row crow aprow" data-c="${esc(a.c)}"><div><div class="nm">${esc(a.c)}${APT[a.c]?' · '+esc(APT[a.c]):''}${a.nt?' <span class="ndot" title="Not var"></span>':''}</div><div class="sub">${G[a.c]?esc(CN_TR[G[a.c].cc]||''):''}${a.n?' · '+a.n.toLocaleString('tr-TR')+' iniş':''}</div></div><div class="sub num">${a.last?trDate(a.last):''}</div></button>`).join('')||'<div class="empty">Sonuç yok</div>'}</div>
   ${list.length>aptShown?'<button class="btn ghost" id="aptmore" style="width:100%;margin-top:10px">Daha fazla göster</button>':''}
   ${other.length?`<h3 class="sec">Diğer notlar</h3>${other.map(n=>`<div class="note" data-id="${n.id}"><b>${esc(n.apt)}</b><p>${esc(n.note)}</p></div>`).join('')}`:''}`;
   const nq=$('#nq');nq.oninput=()=>{noteQuery=nq.value;aptShown=100;renderNotes();const e=$('#nq');e.focus();e.setSelectionRange(e.value.length,e.value.length)};
   document.querySelectorAll('.aprow').forEach(b=>b.onclick=()=>nav({v:'apt',id:b.dataset.c}));
   document.querySelectorAll('.note').forEach(e=>e.onclick=()=>nav({v:'editNote',id:e.dataset.id}));
+  document.querySelectorAll('.asort button').forEach(b=>{b.classList.toggle('on',b.dataset.s===aptSort);b.onclick=()=>{aptSort=b.dataset.s;try{localStorage.setItem('aptSort',aptSort)}catch{}aptShown=100;renderNotes();scrollTo(0,0)}});
   const am=$('#aptmore');if(am)am.onclick=()=>{aptShown+=200;renderNotes()};
 }
 function editNote(id,apt){
