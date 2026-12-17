@@ -192,6 +192,8 @@ a.btn{display:inline-block;text-align:center;text-decoration:none}
 .rf{min-width:0}.rf .rl{display:flex;gap:5px;align-items:center;margin-bottom:5px;min-width:0}.rf input{min-width:0;width:100%;padding:6px;font:600 14px var(--mono);min-height:0;border-radius:8px}
 .rf .r_date{flex:1.6}.rf .r_flt{flex:1}.rf .code{flex:0 0 50px;text-transform:uppercase;text-align:center}.rf .r_off,.rf .r_on{flex:1;text-align:center}.rf .ar{color:var(--mute);flex:none}
 .rm{display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--mute);text-align:left}.rm .rw{color:var(--amber,#e0a030);font-weight:600}
+.pinov.sheetov{align-items:flex-end;padding:0}.sheet{background:var(--card);border-radius:18px 18px 0 0;padding:18px 16px calc(16px + env(safe-area-inset-bottom,0px));width:100%;max-width:520px;display:flex;flex-direction:column;gap:8px;text-align:left}.sheet .meta{margin:0 0 6px}.sbt{display:flex;align-items:center;gap:10px;justify-content:flex-start;padding-left:16px}.sbt svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.rrep b{font-size:inherit;font-weight:700}.rf .rrep{display:flex;flex-direction:row;gap:8px;align-items:flex-start;margin-top:6px;padding:7px 8px;border-radius:8px;background:color-mix(in srgb,#d64545 12%,transparent);font-size:12px;color:var(--fg);text-transform:none;letter-spacing:0;grid-column:2}.rrep input{width:18px;height:18px;margin:0;flex:none}
 .capbox{margin:12px 0 4px}.capbox .caphd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px}.capbox .caphd h3{margin:0}.capbox .capx{border:0;background:none;color:var(--mute);font:600 22px var(--sans);cursor:pointer;padding:0 6px;line-height:1}
 .omts{display:inline-block;vertical-align:middle;margin:-3px 0 0 7px;color:var(--okc)}.omts rect{fill:color-mix(in srgb,#2fa866 20%,transparent);stroke:color-mix(in srgb,#2fa866 45%,transparent)}.omts text{fill:currentColor;font-family:var(--sans);font-weight:700}
 .omts.no{color:var(--noc)}.omts.no rect{fill:color-mix(in srgb,#d64545 18%,transparent);stroke:color-mix(in srgb,#d64545 45%,transparent)}
@@ -281,7 +283,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v78'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v81'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -588,13 +590,20 @@ function renderList(){
   const wl=[...cw.map(c=>c.left===null?`<b>${c.t}</b>: son 90 günde yeterli PF uçuşu yok`:c.left<0?`<b>${c.t}</b> güncelliği ${trDate(c.exp)}'de düştü`:`<b>${c.t}</b> güncelliği ${trDate(c.exp)}'de düşüyor (${c.left} gün)`),
     ...dw.map(d=>d.left<0?`<b>${esc(d.name)}</b> süresi ${trDate(d.exp)}'de doldu`:`<b>${esc(d.name)}</b> ${trDate(d.exp)}'de bitiyor (${d.left} gün)`)];
   const cwHtml=wl.length&&!warnSeen?`<button type="button" class="curwarn${cw.some(c=>c.left===null||c.left<0)||dw.some(d=>d.left<0)?' bad':''}" id="curwarn">⚠︎ <span>${wl.join('<br>')}</span></button>`:'';
-  main.innerHTML=cwHtml+`<div class="qbar"><input class="search" id="q" type="search" placeholder="Ara veya tarih yaz (7.11.2026)" value="${esc(query)}"><label class="datebtn" title="Tarihe git"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><input type="date" id="jd" aria-label="Tarihe git"></label><label class="datebtn" title="Aylık programdan planlı uçuş ekle"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4M12 13v5M9.5 15.5h5"/></svg><input type="file" id="rosterf" accept="image/*,application/pdf" aria-label="Aylık programdan planlı uçuş ekle"></label></div><div class="meta" id="cnt"></div><div class="list" id="lst"></div><button class="more" id="more" hidden>Daha fazla göster</button>`;
+  main.innerHTML=cwHtml+`<div class="qbar"><input class="search" id="q" type="search" placeholder="Ara veya tarih yaz (7.11.2026)" value="${esc(query)}"><label class="datebtn" title="Tarihe git"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><input type="date" id="jd" aria-label="Tarihe git"></label><button type="button" class="datebtn" id="rosterb" title="Programdan planlı uçuş ekle" aria-label="Programdan planlı uçuş ekle"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4M12 13v5M9.5 15.5h5"/></svg></button><input type="file" id="rosterf" accept="image/*,application/pdf" hidden><input type="file" id="rosterg" accept="image/*" hidden><input type="file" id="rosterc" accept="image/*" capture="environment" hidden></div><div class="meta" id="cnt"></div><div class="list" id="lst"></div><button class="more" id="more" hidden>Daha fazla göster</button>`;
   const q=$('#q');q.oninput=()=>{query=q.value;shown=60;drawRows()};
   {const w=$('#curwarn');if(w)w.onclick=()=>{warnSeen=true;document.querySelector('nav button[data-v=stats]').click()}}
   $('#more').onclick=()=>{shown+=100;drawRows()};
   const jd=$('#jd');jd.addEventListener('click',()=>{try{jd.showPicker()}catch{}});
   jd.onchange=()=>{if(jd.value)jumpTo(jd.value)};
-  const rf=$('#rosterf');rf.onchange=()=>{const f=rf.files[0];rf.value='';if(f)importRoster(f)};
+  ['#rosterf','#rosterg','#rosterc'].forEach(s=>{const i=$(s);i.onchange=()=>{const f=i.files[0];i.value='';if(f)importRoster(f)}});
+  $('#rosterb').onclick=()=>{if(!matchMedia('(pointer:coarse)').matches){$('#rosterf').click();return}
+    /* telefonda: Galeri / Kamera / Dosyalar */
+    const ov=document.createElement('div');ov.className='pinov sheetov';
+    ov.innerHTML=`<div class="sheet" role="dialog" aria-label="Programdan planlı uçuş ekle"><b>Programdan planlı uçuş ekle</b><p class="meta">Aylık program (PDF ya da resim), CrewApp görev ekranı veya Check-In uçuş ekranı</p>
+      <button type="button" class="btn sbt" data-i="#rosterg"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.8"/><path d="M21 16l-5-5-9 9"/></svg>Galeri</button><button type="button" class="btn sbt ghost" data-i="#rosterc"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Kamera</button><button type="button" class="btn sbt ghost" data-i="#rosterf"><svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 13h6M9 17h6"/></svg>Dosyalar (PDF)</button>
+      <button type="button" class="btn ghost" data-x="1" style="margin-top:6px">Vazgeç</button></div>`;
+    document.body.appendChild(ov);ov.onclick=e=>{const b=e.target.closest('button');if(e.target===ov||b&&b.dataset.x){ov.remove();return}if(b&&b.dataset.i){ov.remove();$(b.dataset.i).click()}}};
   drawRows();
 }
 /* Seçilen tarihe atla: o gün (yoksa ondan önceki en yakın uçuş) üstte görünür */
@@ -900,7 +909,8 @@ async function ocrImage(file,onPct,opt){opt=opt||{};
   if(window.__ocrStub){const s=await window.__ocrStub(file,opt);return typeof s==='string'?{text:s,lines:[],words:[]}:s}
   await loadTess();
   const w=await Tesseract.createWorker('eng',1,{logger:m=>{if(m.status==='recognizing text'&&onPct)onPct(Math.round(m.progress*100))}});
-  try{if(opt.roster){try{await w.setParameters({tessedit_pageseg_mode:'6',preserve_interword_spaces:'1',tessedit_char_whitelist:'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/:(),._- '})}catch{}}
+  try{if(opt.psm&&!opt.roster){try{await w.setParameters({tessedit_pageseg_mode:String(opt.psm),preserve_interword_spaces:'1'})}catch{}}
+    if(opt.roster){try{await w.setParameters({tessedit_pageseg_mode:'6',preserve_interword_spaces:'1',tessedit_char_whitelist:'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/:(),._- '})}catch{}}
     let data;try{({data}=await w.recognize(file,{},{text:true,blocks:true,tsv:true}))}catch{({data}=await w.recognize(file))}
     return {text:data.text||'',lines:ocrLines(data),words:ocrWords(data)}}finally{w.terminate()}}
 /* Satır konumları: okuma aracının sürümüne göre blocks, lines ya da tsv içinden alınır */
@@ -917,8 +927,8 @@ const MON={JAN:1,FEB:2,MAR:3,APR:4,MAY:5,JUN:6,JUL:7,AUG:8,SEP:9,OCT:10,NOV:11,D
 /* Sicil satırı: "C-058892" (eski ekran) ya da "C - C1 073906" (Crew App). Okuma hatalarına toleranslı. */
 function crewCode(s){
   let t=String(s||'').replace(/€/g,'C').replace(/\$/g,'S').toUpperCase().replace(/[OIL](?=\d{2})|(?<=\d{2})[OIL]/g,ch=>ch==='O'?'0':'1');
-  let m=t.match(/(?:\b([A-Z])\s*)?-\s*([A-Z])\s*(\d)?\s*(\d{6})(?!\d)/);
-  if(m){const rank=m[1]||m[2];return {sicil:m[4],cockpit:/[CPF]/.test(rank),index:m.index}}
+  let m=t.match(/(?:\b([A-Z]{1,2})\s*)?-\s*([A-Z])\s*(\d)?\s*(\d{6})(?!\d)/);
+  if(m){const rank=m[1]||m[2];return {sicil:m[4],cockpit:/^[CPF]$/.test(rank),index:m.index}}
   m=t.match(/\b([A-Z])\s?-\s?(\d{5,7})(?!\d)/);
   if(m)return {sicil:m[2],cockpit:/[CPF]/.test(m[1]),index:m.index};
   return null}
@@ -1000,10 +1010,13 @@ async function pdfTokens(file,onPct){
     off+=vp.height+40}
   return out}
 /* Ekran görüntüsünü OCR için büyüt ve griye çevir (küçük yazılar daha iyi okunur) */
-async function rosterCanvas(file){
-  const bmp=await createImageBitmap(file),s=Math.max(1,Math.min(4,4200/bmp.width)),cv=document.createElement('canvas');
+async function rosterCanvas(file,target){
+  const bmp=await createImageBitmap(file),s=Math.max(1,Math.min(4,(target||4200)/bmp.width)),cv=document.createElement('canvas');
   cv.width=Math.round(bmp.width*s);cv.height=Math.round(bmp.height*s);const c=cv.getContext('2d');
-  c.filter='grayscale(1) contrast(1.35)';c.imageSmoothingQuality='high';c.drawImage(bmp,0,0,cv.width,cv.height);return cv}
+  /* koyu temalı ekran: tersine çevir (açık zeminde koyu yazı daha iyi okunur) */
+  const t=document.createElement('canvas');t.width=32;t.height=32;const tc=t.getContext('2d');tc.drawImage(bmp,0,0,32,32);const d=tc.getImageData(0,0,32,32).data;let L=0;for(let i=0;i<d.length;i+=4)L+=d[i]*.3+d[i+1]*.59+d[i+2]*.11;
+  const dark=L/(d.length/4)<110;
+  c.filter=`grayscale(1)${dark?' invert(1)':''} contrast(1.35)`;c.imageSmoothingQuality='high';c.drawImage(bmp,0,0,cv.width,cv.height);return cv}
 /* OCR kelimeleri (sürüme göre blocks ya da tsv) */
 function ocrWords(d){const W=[];
   (d.blocks||[]).forEach(b=>(b.paragraphs||[]).forEach(p=>(p.lines||[]).forEach(l=>(l.words||[]).forEach(w=>{if(w.text&&w.bbox)W.push({t:w.text,x0:+w.bbox.x0,y0:+w.bbox.y0,x1:+w.bbox.x1,y1:+w.bbox.y1})}))));
@@ -1038,7 +1051,7 @@ function parseRoster(tokens,exact){
   T.forEach(w=>{w.h=Math.max(1,w.y1-w.y0);w.yc=(w.y0+w.y1)/2});
   /* "LOKAL SAATLI UCUS PROGRAMI" bölümü yerel saatlidir: o başlıktan sonrası okunmaz (sadece GMT bölümü) */
   const lok=T.filter(w=>/^LOKAL$/.test(w.t)&&T.some(v=>/^SAATL/.test(v.t)&&Math.abs(v.y0-w.y0)<w.h&&v.x0>w.x0)).sort((a,b)=>a.y0-b.y0)[0];
-  if(lok){const gmt=T.some(w=>/GMT/.test(w.t)&&w.y0<lok.y0);if(gmt)for(let i=T.length-1;i>=0;i--)if(T[i].y0>=lok.y0-2)T.splice(i,1)}
+  if(lok&&T.some(w=>/^[T7I1][KX]-?[0-9A-Z]{2,5}$/.test(w.t)&&w.y1<lok.y0))for(let i=T.length-1;i>=0;i--)if(T[i].y0>=lok.y0-2)T.splice(i,1); /* üstünde uçuş varsa bölüm başlığıdır */
   const H=[...T].map(w=>w.h).sort((a,b)=>a-b)[T.length>>1]||10;
   const fltRe=/^[T7I1][KX]-?([0-9A-Z]{2,5})$/,depRe=/^([A-Z0-9$€]{2,4})\/([0-9A-Z]{1,2}[:.;,]?[0-9A-Z]{2})$/,dateRe=/([A-Z0-9$€]{2,4})\/([0-9A-Z]{1,2})([A-Z0-9]{3})([0-9A-Z]{4})$/,PATS=[fltRe,depRe,dateRe];
   /* aynı satırdaki parçaları birleştir: "LOS" "/" "15DEC2026" → "LOS/15DEC2026" */
@@ -1109,31 +1122,47 @@ function matchPilot(n){const k=fold(n);if(!k)return '';let best=null,bd=99;
   return best&&bd<=Math.max(1,Math.floor(k.length*.12))?best.name:titleTR(n)}
 const rosterExists=x=>flights.find(f=>!f.sim&&f.date&&x.date&&Math.abs(Date.parse(f.date)-Date.parse(x.date))<=864e5&&
   ((f.flt&&f.flt===normF({flt:x.flt}).flt)||(f.date===x.date&&f.dep===x.dep&&f.arr===x.arr)));
+/* ekranda olup kayıtlı uçuşun koltuklarında olmayan isimler (boş koltuk varsa) */
+function crewMissing(f,seats){if(!seats||!seats.length)return [];const have=new Set(['p1','p2','p3','p4','js','ins'].map(k=>fold(f[k]||'')).filter(Boolean));
+  const free=['p1','p2','p3','p4'].filter(k=>!String(f[k]||'').trim()).length;return seats.filter(n=>!have.has(fold(n))).slice(0,free)}
+/* Planlı uçuş değişikliği: aynı seferin saatleri/meydanları farklıysa güncelle; aynı zamana denk gelen eski planlı uçuşu kaldır */
+const timesChanged=(ex,x)=>!!(ex&&isPlanned(ex)&&x.off&&(ex.date!==x.date||ex.off!==x.off||(x.on&&ex.on!==x.on)||ex.dep!==x.dep||ex.arr!==x.arr));
+const span=f=>{const d=Date.parse(f.date+'T'+(f.off||'00:00')+':00Z');let a=f.on?Date.parse(f.date+'T'+f.on+':00Z'):d+60*6e4;while(a<=d)a+=864e5;return [d,a]};
+function rosterConflicts(x,list){if(rosterExists(x)||!x.date||!x.off)return [];const [d,a]=span(x),pad=30*6e4;
+  return flights.filter(f=>isPlanned(f)&&!list.some(y=>rosterExists(y)===f)&&(()=>{const [fd,fa]=span(f);return fd<a+pad&&fa>d-pad})())}
 function rosterDialog(list){return new Promise(res=>{
   const ov=document.createElement('div');ov.className='pinov';
   const now=Date.now();
   ov.innerHTML=`<div class="pinbox rdlg" role="dialog" aria-modal="true"><b>Programdan ${list.length} uçuş okundu</b>
     <p class="meta">Eklenecekleri işaretle. Henüz uçulmamış olanlar <b>planlı</b> eklenir; kalkış saati geçince normal uçuşa döner. Okunanları kontrol et, yanlış olanı kutuda düzelt.</p>
-    <div class="list">${list.map((x,i)=>{const ex=rosterExists(x),past=x.date&&Date.parse(x.date+'T'+(x.off||'00:00')+':00Z')<now;
-      return `<div class="rrow${ex?' rex':''}" data-i="${i}"><label class="rchk"><input type="checkbox" ${ex?'disabled':past?'':'checked'}></label>
+    <div class="list">${list.map((x,i)=>{const ex=rosterExists(x),past=x.date&&Date.parse(x.date+'T'+(x.off||'00:00')+':00Z')<now,
+      upd=ex&&(crewMissing(ex,x.seats).length>0||timesChanged(ex,x)),chg=timesChanged(ex,x),cf=rosterConflicts(x,list);
+      return `<div class="rrow${ex&&!upd?' rex':''}" data-i="${i}"><label class="rchk"><input type="checkbox" ${ex?(upd?'checked':'disabled'):past?'':'checked'}></label>
       <div class="rf"><div class="rl"><input type="date" class="r_date" value="${esc(x.date)}"><input class="r_flt" value="${esc(x.flt)}" autocapitalize="characters" aria-label="Sefer no"></div>
       <div class="rl"><input class="r_dep code" value="${esc(x.dep)}" maxlength="4" autocapitalize="characters" aria-label="Kalkış"><input class="r_off" value="${esc(x.off)}" inputmode="numeric" maxlength="5" placeholder="SS:DD" aria-label="Kalkış saati"><span class="ar">→</span><input class="r_arr code" value="${esc(x.arr)}" maxlength="4" autocapitalize="characters" aria-label="Varış"><input class="r_on" value="${esc(x.on)}" inputmode="numeric" maxlength="5" placeholder="SS:DD" aria-label="Varış saati"></div>
-      <div class="rm">${ex?'<span>Zaten kayıtlı</span>':past?'<span>Geçmiş tarih · kayıtta yok</span>':''}${x.crew.length?`<span>${esc(x.crew.map((c,i)=>i?matchPilot(c):'Sen').join(', '))}</span>`:''}${x.warn.length?`<span class="rw">Kontrol et: ${esc(x.warn.join(', '))}</span>`:''}</div></div></div>`}).join('')}</div>
+      <div class="rm">${ex?(chg?`<span class="rw">Kayıtlı · değişmiş: ${esc(trDate(ex.date))} ${esc(ex.dep)} ${esc(ex.off)}–${esc(ex.on)} ${esc(ex.arr)} → güncellenecek</span>`:upd?'<span>Kayıtlı · ekibi güncellenecek</span>':'<span>Zaten kayıtlı</span>'):past?'<span>Geçmiş tarih · kayıtta yok</span>':''}${x.seats&&x.seats.length?`<span>${esc(x.seats.map(n=>n==='SELF'?'Sen':n).join(', '))}</span>`:x.crew.length?`<span>${esc(x.crew.map((c,i)=>i?matchPilot(c):'Sen').join(', '))}</span>`:''}${x.reg||x.ac?`<span>${esc([x.ac,x.reg].filter(Boolean).join(' · '))}</span>`:''}${x.warn.length?`<span class="rw">Kontrol et: ${esc(x.warn.join(', '))}</span>`:''}</div>${cf.length?`<div class="rrep"><input type="checkbox" checked data-rep="${cf.map(f=>f.id).join(',')}"><span>Yerine: ${cf.map(f=>esc(`${f.flt||''} ${f.dep}→${f.arr} ${trDate(f.date)} ${f.off}`)).join(', ')} · <b>eskisini kaldır</b></span></div>`:''}</div></div>`}).join('')}</div>
     <div style="display:flex;gap:8px"><button type="button" class="btn ghost" id="rno" style="flex:1">Vazgeç</button><button type="button" class="btn" id="ryes" style="flex:2">Ekle</button></div></div>`;
   document.body.appendChild(ov);
   const yes=ov.querySelector('#ryes'),cnt=()=>{const n=ov.querySelectorAll('.rchk input:checked').length;yes.textContent=n?n+' uçuşu ekle':'Eklenecek uçuş yok';yes.disabled=!n};cnt();
   ov.querySelectorAll('.rchk input').forEach(i=>i.onchange=cnt);
   ov.querySelector('#rno').onclick=()=>{ov.remove();res(null)};
   yes.onclick=()=>{const v=(r,c)=>r.querySelector(c).value.trim();
-    const pick=[...ov.querySelectorAll('.rrow')].filter(r=>r.querySelector('.rchk input').checked).map(r=>({...list[+r.dataset.i],date:v(r,'.r_date'),flt:v(r,'.r_flt').toUpperCase(),dep:v(r,'.r_dep').toUpperCase(),off:v(r,'.r_off'),arr:v(r,'.r_arr').toUpperCase(),on:v(r,'.r_on')}));
+    const pick=[...ov.querySelectorAll('.rrow')].filter(r=>r.querySelector('.rchk input').checked).map(r=>({...list[+r.dataset.i],repl:(r.querySelector('.rrep input:checked')?.dataset.rep||'').split(',').filter(Boolean),date:v(r,'.r_date'),flt:v(r,'.r_flt').toUpperCase(),dep:v(r,'.r_dep').toUpperCase(),off:v(r,'.r_off'),arr:v(r,'.r_arr').toUpperCase(),on:v(r,'.r_on')}));
     pick.forEach(x=>{x.off=tmOf(x.off)||x.off;x.on=tmOf(x.on)||x.on});
     const bad=pick.find(x=>!x.date||!x.dep||!x.arr||!tmOf(x.off)||(x.on&&!tmOf(x.on)));if(bad){toast('Kontrol et: '+(bad.flt||'')+' — tarih, meydanlar ve saatler (SS:DD) doğru olmalı.');return}
     ov.remove();res(pick)};
 })}
-async function addRosterFlights(pick,all){let n=0;const last=flights.find(x=>!x.sim)||{};
-  for(const x of pick){if(rosterExists(x))continue;const flt=normF({flt:x.flt}).flt,hist=fltHist(flt);
-    const crew=x.crew.map((c,i)=>i===0?'SELF':matchPilot(c)),extra=crew.slice(4);
-    const f=normF({id:newId('f'),date:x.date,flt,dep:x.dep,arr:x.arr,off:x.off,on:x.on,blk:blockOf(x.off,x.on),ac:(hist&&hist.ac)||last.ac||'',reg:'',role:'CPT',pf:'FO',
+let removed=0;const rosterMsg=n=>(n?n+' uçuş eklendi/güncellendi':'Değişiklik yok')+(removed?` · ${removed} eski planlı uçuş kaldırıldı`:'')+'.';
+async function addRosterFlights(pick,all){let n=0;removed=0;const last=flights.find(x=>!x.sim)||{};
+  for(const x of pick){const crew=x.seats&&x.seats.length?[...x.seats]:x.crew.map((c,i)=>i===0?'SELF':matchPilot(c)),extra=crew.slice(4);
+    const ex=rosterExists(x);
+    if(ex){/* kayıtlı uçuş: koltuk sırası (ve PF/PM) bozulmaz; eksik isimler boş koltuklara eklenir, boşsa tescil/tip doldurulur */
+      if(timesChanged(ex,x)){ex.date=x.date;ex.dep=x.dep;ex.arr=x.arr;ex.off=x.off;if(x.on)ex.on=x.on;ex.blk=blockOf(ex.off,ex.on);if(x.reg)ex.reg=x.reg;if(x.ac)ex.ac=x.ac;mark('f',ex.id,ex);n++}
+      const add=crewMissing(ex,x.seats);if(add.length||(!ex.reg&&x.reg)){for(const nm of add){const k=['p1','p2','p3','p4'].find(k=>!String(ex[k]||'').trim());if(k)ex[k]=nm}
+        if(!ex.reg&&x.reg)ex.reg=x.reg;if(!ex.ac&&x.ac)ex.ac=x.ac;mark('f',ex.id,ex);n++}continue}
+    for(const id of x.repl||[]){const o=flights.find(f=>f.id===id);if(o&&isPlanned(o)){flights=flights.filter(f=>f.id!==id);mark('f',id);removed++}}
+    const flt=normF({flt:x.flt}).flt,hist=fltHist(flt);
+    const f=normF({id:newId('f'),date:x.date,flt,dep:x.dep,arr:x.arr,off:x.off,on:x.on,blk:blockOf(x.off,x.on),ac:x.ac||(hist&&hist.ac)||last.ac||'',reg:x.reg||'',role:'CPT',pf:'FO',
       p1:crew[0]||'SELF',p2:crew[1]||'',p3:crew[2]||'',p4:crew[3]||'',js:'',ins:'',rem:extra.length?'Diğer ekip: '+extra.join(', '):''});
     mark('f',f.id,f);flights.push(f);n++}
   /* elle girilmiş ama sefer numarası boş kalmış uçuşa numarayı yaz */
@@ -1144,16 +1173,70 @@ async function importRoster(file,quiet){
   const ov=document.createElement('div');ov.className='pinov';ov.innerHTML='<div class="pinbox"><b>Program okunuyor…</b><p class="meta" id="rpct">Bu biraz sürebilir.</p></div>';document.body.appendChild(ov);
   const pct=p=>{const e=ov.querySelector('#rpct');if(e)e.textContent='Okunuyor… %'+p};
   let list=[];
-  try{let tok;if(isPdf(file)){tok=await pdfTokens(file,pct);tok.exact=tok.every(t=>!t.ocr)}else{const o=await ocrImage(await rosterCanvas(file),pct,{roster:true});tok=o.words||[]}
+  try{let tok;if(isPdf(file)){tok=await pdfTokens(file,pct);tok.exact=tok.every(t=>!t.ocr)}
+    else{/* önce ekranın ne olduğunu anla: aylık program mı, CrewApp/Check-In ekranı mı */
+      const o1=await ocrImage(await rosterCanvas(file,1600),pct,{psm:6});
+      if(!looksRoster(o1.text)){let l=looksCrewDuties(o1.text)?parseCrewDuties(o1.text):[];if(!l.length){const r=parseCrewFlight(o1.text);if(r)l=[r]}
+        ov.remove();if(!l.length){if(!quiet)toast('Bu resimde uçuş bulunamadı. Aylık program, CrewApp görev ekranı ya da Check-In uçuş ekranı yükle.');return false}
+        const pick=await rosterDialog(l);if(pick&&pick.length){const n=await addRosterFlights(pick,l);toast(rosterMsg(n));if(view==='list')render();else if(view==='editFlight')back();else go('list')}
+        return true}
+      const o=await ocrImage(await rosterCanvas(file),pct,{roster:true});tok=o.words||[]}
     const all=tok.map(t=>t.t).join(' ').toUpperCase();
-    if(/LOKAL\s*SAATL/.test(all)&&!/GMT/.test(all)){ov.remove();toast('Bu sayfa lokal saatli. Logbook GMT saatlerle çalışıyor: programın GMT saatli ilk sayfasını yükle.');return true}
-    list=parseRoster(tok,tok.exact)}
+    const ltOnly=/(KALKIS|INIS)\s*\/\s*LT\b/.test(all)&&!/(KALKIS|INIS)\s*\/\s*GMT/.test(all);
+    list=ltOnly?[]:parseRoster(tok,tok.exact);
+    if(!list.length&&(ltOnly||/LOKAL\s*SAATL/.test(all))){ov.remove();toast('Bu sayfa lokal saatli. Logbook GMT saatlerle çalışıyor: programın GMT saatli ilk sayfasını yükle.');return true}}
   catch(e){ov.remove();toast(isPdf(file)?'PDF okunamadı. İnternet bağlantısını kontrol edip tekrar dene.':'Resim okunamadı.');return true}
   ov.remove();
   if(!list.length){if(!quiet)toast('Bu dosyada programdan uçuş bulunamadı. Aylık uçuş programının PDF\'ini ya da ekran görüntüsünü seç.');return false}
   const pick=await rosterDialog(list);
-  if(pick&&pick.length){const n=await addRosterFlights(pick,list);toast(n?n+' uçuş eklendi.':'Yeni uçuş eklenmedi (hepsi zaten kayıtlı).');if(view==='list')render();else if(view==='editFlight')back();else go('list')}
+  if(pick&&pick.length){const n=await addRosterFlights(pick,list);toast(rosterMsg(n));if(view==='list')render();else if(view==='editFlight')back();else go('list')}
   return true}
+
+/* ---------- Telefon ekranlarından planlı uçuş: CrewApp "Duties" / "Duty Info" ve Check-In "Flight Info" ----------
+   Bu ekranlardaki saatler UTC'dir (logbook ile aynı); olduğu gibi alınır. Varış saati kalkıştan küçükse ertesi gündür. */
+const TR_APT=new Set(['IST','ISL','SAW','ESB','ADB','AYT','DLM','BJV','TZX','ADA','GZT','DIY','ERZ','VAN','SZF','KYA','ASR','MLX','EZS','ERC','KSY','TEQ','NAV','GNY','HTY','BAL','KCM','OGU','DNZ','EDO','MSR','AJI','BGG','ONQ','GKD','SXZ','YKO','AOE','RZV','COV','KZR','NKT']);
+const isoD=ms=>new Date(ms).toISOString().slice(0,10),hmU=ms=>new Date(ms).toISOString().slice(11,16);
+const MON3={JAN:1,FEB:2,MAR:3,APR:4,MAY:5,JUN:6,JUL:7,AUG:8,SEP:9,OCT:10,NOV:11,DEC:12,OCA:1,SUB:2,MAR_:3,NIS:4,MAY_:5,HAZ:6,TEM:7,AGU:8,EYL:9,EKI:10,KAS:11,ARA:12};
+const estBlk=(dep,arr,flt)=>{const h=flt&&fltHist(normF({flt}).flt);if(h&&h.blk)return h.blk;const km=distKm(dep,arr);return km?Math.round(km/780*60+25):0};
+/* Ekrandaki UTC kalkış/varış (+ varsa uçuş süresi US) → uçuş satırı */
+function toUtcRow(x){const w=x.warn||(x.warn=[]);let D=null,A=null;
+  if(x.ldate&&x.loff){D=Date.parse(x.ldate+'T'+x.loff+':00Z');
+    if(x.lon){A=Date.parse(x.ldate+'T'+x.lon+':00Z');while(A<=D)A+=864e5;if(x.us&&Math.abs((A-D)/6e4-x.us)>20)w.push('saat kontrol')}
+    else if(x.us)A=D+x.us*6e4;else{const e=estBlk(x.dep,x.arr,x.flt);if(e){A=D+e*6e4;w.push('varış saati tahmini')}}}
+  return {date:x.ldate||'',flt:x.flt||'',dep:x.dep||'',off:D!=null?hmU(D):(x.loff||''),arr:x.arr||'',on:A!=null?hmU(A):(x.lon||''),crew:[],seats:x.seats||null,ac:x.ac||'',reg:x.reg||'',warn:w}}
+/* CrewApp "Duties": "22 Dec '26 21:50 | 23 Dec '26 03:55" görev başlığı, altında "IST ... VKO", "330 23:20 TK 419 03:25", "TCJOJ" */
+function parseCrewDuties(text){
+  const L=String(text||'').replace(/\r/g,'').split('\n').map(s=>s.trim()).filter(Boolean),out=[];
+  const hdr=/(\d{1,2})\s+([A-Za-z]{3})\s*['‘’`]?\s*(\d{2})\s+(\d{1,2})[:.](\d{2})/;let duty=null,pend=null,lastArr='';
+  for(let i=0;i<L.length;i++){const ln=L[i];
+    const h=ln.match(hdr);if(h&&!/T\s?K\s*-?\s*\d/i.test(ln)){const mo=MON3[h[2].toUpperCase()];if(mo){duty={date:`20${h[3]}-${pad(mo)}-${pad(+h[1])}`,t:pad(+h[4])+':'+h[5]};pend=null;continue}}
+    const fl=ln.match(/(?:\b(3\d{2}|35\w|33\w|32\w|77\w|73\w|78\w)\s+)?(\d{1,2})[:.;](\d{2})\)?\s+T\s?K\s*-?\s*(\d{1,4})\s+(\d{1,2})[:.;](\d{2})/i);
+    if(fl&&duty){/* meydanlar bir üstteki satırda: "— Ist ___US4#05 ~~ VKO" */
+      let dep='',arr='',us=0;for(let j=i-1;j>=Math.max(0,i-2);j--){const ap=(L[j].match(/\b[A-Za-z0-9]{3}\b/g)||[]).map(c=>fixCode(c.toUpperCase())).filter(c=>APT[c]||knownApt(c)||TR_APT.has(c));
+        if(ap.length>=2){dep=ap[0];arr=ap[ap.length-1];const u=L[j].match(/U\s*S\W{0,3}(\d{1,2})\W{1,2}(\d{2})/i);if(u)us=+u[1]*60+ +u[2];break}}
+      if(!dep&&lastArr)dep=lastArr;
+      const loff=pad(+fl[2])+':'+fl[3],lon=pad(+fl[5])+':'+fl[6];let ldate=duty.date;if(loff<duty.t)ldate=isoD(Date.parse(duty.date)+864e5);
+      const reg=(L[i+1]||'').match(/\bT\s?C\s?-?\s?([A-Z]{3})\b/i),tcode=fl[1]||'';
+      pend={ldate,loff,lon,flt:'TK'+fl[4],dep,arr,us,reg:reg?'TC-'+reg[1].toUpperCase():'',tcode,warn:[]};
+      if(!dep||!arr)pend.warn.push('meydan');
+      out.push(pend);lastArr=arr;continue}}
+  return out.map(x=>{const r=toUtcRow(x);r.ac=acOfReg(x.reg,x.tcode);return r})}
+/* tescilin geçmişteki tipi, yoksa ekrandaki tip kodu (330/350) */
+function acOfReg(reg,code){const f=reg&&flights.find(f=>f.reg===reg&&f.ac);if(f)return f.ac;
+  const c=String(code||'');if(/^35/.test(c))return 'A350-900';if(/^33|^330/.test(c)){const l=flights.find(f=>/^A330/.test(f.ac||''));return l?l.ac:'A330-300'}return acFromCode(c)}
+/* Ekip listesi olan tek uçuş ekranları (Check-In "Flight Info", CrewApp "Duty Info") */
+function parseCrewFlight(text){const r=parseCrewShot(text);if(!r.dep||!r.arr||!r.off)return null;
+  const seats=[];for(const c of r.crew){const m=mapCrew(c);if(m&&m.name&&!seats.includes(m.name))seats.push(m.name)}
+  if(seats.includes('SELF')){seats.splice(seats.indexOf('SELF'),1);seats.unshift('SELF')}
+  const x={ldate:r.date||'',loff:r.off,lon:r.on||'',flt:r.flt||'',dep:fixCode(r.dep),arr:fixCode(r.arr),us:0,seats:seats.slice(0,4),warn:[]};
+  if(!x.ldate){/* tarih yok (Duty Info): aynı rotada, aynı saatte kayıtlı uçuşu bul */
+    const now=Date.now();let best=null;
+    for(const f of flights){if(f.sim||f.dep!==x.dep||f.arr!==x.arr||!f.off)continue;const t=Date.parse(f.date+'T'+f.off+':00Z');if(Math.abs(t-now)>60*864e5)continue;
+      const u=Date.parse(f.date+'T'+x.loff+':00Z');let d=Math.abs(u-t);d=Math.min(d,Math.abs(d-864e5));if(d<=45*6e4&&(!best||Math.abs(t-now)<Math.abs(best.t-now)))best={f,t,ld:f.date}}
+    if(best){x.ldate=best.ld;if(!x.flt)x.flt=best.f.flt}else{x.warn.push('tarih');x.warn.push('sefer no')}}
+  const nod=!x.ldate;if(nod)x.ldate=new Date().toISOString().slice(0,10); /* tarih okunamadıysa: saatler yerinde, tarihi sen girersin */
+  const row=toUtcRow(x);if(nod)row.date='';return row}
+function looksCrewDuties(t){return /\bDuties\b/i.test(t)||(String(t).match(/\d{1,2}\s+[A-Za-z]{3}\s*['‘’`]\s*\d{2}\s+\d{1,2}:\d{2}/g)||[]).length>=1&&/T\s?K\s*\d/.test(t)}
 function titleTR(s){return String(s||'').toLowerCase().split(' ').map(w=>w?w[0].toUpperCase()+w.slice(1):w).join(' ')}
 function mapCrew(c){
   const s=sic0(c.sicil), me=pilots.find(p=>fold(p.name)==='self');
