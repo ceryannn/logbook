@@ -12,14 +12,14 @@
 /* Layout: tek sütun, üstte başlık, altta sabit sekme çubuğu */
 :root{
   --bg:#f2f4f7; --card:#ffffff; --fg:#14202e; --mute:#5d6b7c; --line:#dde3ea;
-  --okc:#1d7a46; --accent:#123456; --accent-fg:#ffffff; --sea:#e6edf5; --land:#cdd6e1; --landx:#ecd2d5; --tbg:#123456; --tline:#123456; --tbar:#5b9be0; --amber:#c98a12; --red:#b3261e; --chip:#e6edf5;
+  --okc:#1d7a46; --noc:#b3261e; --accent:#123456; --accent-fg:#ffffff; --sea:#e6edf5; --land:#cdd6e1; --landx:#ecd2d5; --tbg:#123456; --tline:#123456; --tbar:#5b9be0; --amber:#c98a12; --red:#b3261e; --chip:#e6edf5;
   --mono:ui-monospace,"SF Mono","Roboto Mono",Menlo,Consolas,monospace;
   --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){:root{
   --bg:#0c131b; --card:#151f2b; --fg:#e6edf5; --mute:#8b9aab; --line:#253344;
-  --okc:#3cc47a; --accent:#4f8fd6; --accent-fg:#0c131b; --sea:#0e151e; --land:#26323f; --landx:#5c2e34; --tbg:#1a3a5f; --tline:#2c5582; --tbar:#7fb2ec; --amber:#f0b43c; --red:#ff7b72; --chip:#1d2b3a;
+  --okc:#3cc47a; --noc:#ff8a80; --accent:#4f8fd6; --accent-fg:#0c131b; --sea:#0e151e; --land:#26323f; --landx:#5c2e34; --tbg:#1a3a5f; --tline:#2c5582; --tbar:#7fb2ec; --amber:#f0b43c; --red:#ff7b72; --chip:#1d2b3a;
   color-scheme:dark;
 }}
 *{box-sizing:border-box}
@@ -193,8 +193,9 @@ a.btn{display:inline-block;text-align:center;text-decoration:none}
 .rf .r_date{flex:1.6}.rf .r_flt{flex:1}.rf .code{flex:0 0 50px;text-transform:uppercase;text-align:center}.rf .r_off,.rf .r_on{flex:1;text-align:center}.rf .ar{color:var(--mute);flex:none}
 .rm{display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--mute);text-align:left}.rm .rw{color:var(--amber,#e0a030);font-weight:600}
 .capbox{margin:12px 0 4px}.capbox .caphd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px}.capbox .caphd h3{margin:0}.capbox .capx{border:0;background:none;color:var(--mute);font:600 22px var(--sans);cursor:pointer;padding:0 6px;line-height:1}
-.omts{display:inline-flex;align-items:center;justify-content:center;height:17px;box-sizing:border-box;font:700 10px/1 var(--sans);letter-spacing:.05em;padding:1px 7px 0;border-radius:999px;background:color-mix(in srgb,#2fa866 20%,transparent);color:var(--okc);border:1px solid color-mix(in srgb,#2fa866 45%,transparent);vertical-align:middle;margin:-3px 0 0 7px}
-.seg.omtsseg{display:grid;grid-template-columns:1fr 1fr 1.4fr;max-width:340px}.regomts{position:absolute;right:10px;bottom:11px;z-index:2;display:inline-flex;align-items:center;height:20px;box-sizing:border-box;font:700 11px/1 var(--sans);padding:1px 8px 0;border-radius:999px;background:color-mix(in srgb,#2fa866 20%,transparent);color:var(--okc);border:1px solid color-mix(in srgb,#2fa866 45%,transparent);pointer-events:none}
+.omts{display:inline-block;vertical-align:middle;margin:-3px 0 0 7px;color:var(--okc)}.omts rect{fill:color-mix(in srgb,#2fa866 20%,transparent);stroke:color-mix(in srgb,#2fa866 45%,transparent)}.omts text{fill:currentColor;font-family:var(--sans);font-weight:700}
+.omts.no{color:var(--noc)}.omts.no rect{fill:color-mix(in srgb,#d64545 18%,transparent);stroke:color-mix(in srgb,#d64545 45%,transparent)}
+.seg.omtsseg{display:grid;grid-template-columns:1fr 1fr 1.4fr;max-width:340px}.regomts{position:absolute;right:10px;bottom:10px;z-index:2;pointer-events:none;line-height:0}.regomts .omts{margin:0}
 .apchips{display:flex;flex-wrap:wrap;gap:6px}.apchips button{display:flex;gap:6px;align-items:baseline;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:999px;padding:6px 11px;font:600 13px var(--mono);cursor:pointer}.apchips button span{color:var(--mute);font:500 12px var(--sans)}
 .row.nolink{cursor:default}
 .curwarn{display:flex;gap:10px;align-items:center;background:color-mix(in srgb,var(--amber) 14%,var(--card));border:1px solid color-mix(in srgb,var(--amber) 45%,var(--line));color:var(--fg);border-radius:10px;padding:10px 12px;margin:0 0 10px;font-size:14px;cursor:pointer;width:100%;text-align:left;font-family:inherit}.curwarn.bad{background:color-mix(in srgb,var(--red) 14%,var(--card));border-color:color-mix(in srgb,var(--red) 50%,var(--line))}.curwarn b{font-weight:700}
@@ -280,7 +281,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v77'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v78'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -441,7 +442,14 @@ let warnSeen=false; /* uyarıya basılınca program yeniden açılana kadar gizl
 const plannedIn=ym=>flights.filter(f=>isPlanned(f)&&String(f.date).startsWith(ym)); /* o aydaki planlı uçuşlar */
 const omtsOf=r=>!!(r&&planes.find(p=>p.id===r&&p.omts===true));
 const omtsSt=r=>{const p=planes.find(x=>x.id===r);return p&&typeof p.omts==='boolean'?(p.omts?'1':'0'):'?'}; /* 1 var, 0 yok, ? bilinmiyor */ /* uçakta OMTS (mobil telefon) var mı */
-const OMTS='<span class="omts">OMTS</span>';
+/* OMTS etiketi: yazı, cihazdaki gerçek yazı tipiyle ölçülüp yeşil/kırmızı alanın tam ortasına konur */
+const pillCache={};
+function pill(label,px,cls){const k=label+px+cls;if(pillCache[k])return pillCache[k];
+  const fam=getComputedStyle(document.documentElement).getPropertyValue('--sans').trim()||'sans-serif';
+  const c=pill.cx||(pill.cx=document.createElement('canvas').getContext('2d'));c.font=`700 ${px}px ${fam}`;const m=c.measureText(label);
+  const cap=m.actualBoundingBoxAscent-(m.actualBoundingBoxDescent>0?0:m.actualBoundingBoxDescent),H=Math.round(px*1.65),W=Math.ceil(m.width+px*1.3),y=(H+cap)/2-.35;
+  return pillCache[k]=`<svg class="omts${cls?' '+cls:''}" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-label="${label}"><rect x=".5" y=".5" width="${W-1}" height="${H-1}" rx="${(H-1)/2}"/><text x="${W/2}" y="${y.toFixed(2)}" text-anchor="middle" font-size="${px}">${label}</text></svg>`}
+const omtsBadge=r=>{const s=omtsSt(r);return s==='1'?pill('OMTS',10,''):s==='0'?pill('OMTS',10,'no'):''};
 const flownF=()=>flights.filter(f=>!isPlanned(f)); /* hesaplarda sadece uçulmuş uçuşlar */
 function padT(t){t=String(t||'').trim();return /^\d:\d\d$/.test(t)?'0'+t:t}
 function toMin(t){if(!t||!/^\d{1,2}:\d{2}/.test(t))return null;const[a,b]=t.split(':');return +a*60+ +b}
@@ -641,7 +649,7 @@ function editFlight(id){
     <div><span id="blkl">${f.sim?'Simülatör süresi':'Blok süre'}</span>: <span class="blkout" id="blk">${hm(blockOf(f.off,f.on)||(f.sim?(f.simt||240):f.blk))}</span><span class="nightl" id="nightl"></span></div>
     <div class="f2"><label>Uçak tipi<select id="f_type">${typeOpts.map(t=>`<option${t===curType?' selected':''}>${esc(t)}</option>`).join('')}<option value="SIM"${curType==='SIM'?' selected':''}>SIM (simülatör)</option>${curType===''?'<option value="" selected>—</option>':''}</select></label>
       <span class="onlysim"><label>Simülatör tipi<select id="f_simt">${simOpts.map(t=>`<option${t===curSim?' selected':''}>${esc(t)}</option>`).join('')}</select></label></span>
-      <span class="nosim regw">${inp('reg','Tescil','class="code" autocapitalize="characters" spellcheck="false"')}<button type="button" class="reglink" id="reglink" hidden>Uçak kartı ›</button><span class="regomts" id="regomts" hidden>OMTS var</span></span></div>
+      <span class="nosim regw">${inp('reg','Tescil','class="code" autocapitalize="characters" spellcheck="false"')}<button type="button" class="reglink" id="reglink" hidden>Uçak kartı ›</button><span class="regomts" id="regomts" hidden></span></span></div>
     <div class="f2 onlysim"><span id="simreg"></span><span></span></div>
     <div class="f2">${cinp('p1','CM1')}${cinp('p2','CM2')}</div>
     <div class="f2">${cinp('p3','CM3')}${cinp('p4','CM4')}</div>
@@ -670,7 +678,7 @@ function editFlight(id){
   const simUI=()=>{const s=isSim();document.querySelectorAll('#frm .nosim').forEach(e=>e.hidden=s);document.querySelectorAll('#frm .onlysim').forEach(e=>e.hidden=!s);
     (s?$('#simreg'):regHome).appendChild(regLab);regHome.hidden=s;upd()};
   tSel.onchange=()=>{simUI();pfUI()};simUI();
-  {const rl=$('#reglink'),ri=$('#f_reg'),ru=()=>{const v=ri.value.trim().toUpperCase();rl.hidden=!v||!flights.some(x=>x.reg===v&&x.id!==f.id);$('#regomts').hidden=!omtsOf(v)};ri.addEventListener('input',ru);ru();
+  {const rl=$('#reglink'),ri=$('#f_reg'),ru=()=>{const v=ri.value.trim().toUpperCase();rl.hidden=!v||!flights.some(x=>x.reg===v&&x.id!==f.id);{const s=omtsSt(v),b=$('#regomts');b.hidden=s==='?';b.innerHTML=s==='?'?'':pill(s==='0'?'OMTS yok':'OMTS var',11,s==='0'?'no':'')}};ri.addEventListener('input',ru);ru();
     rl.onclick=()=>nav({v:'editPlane',id:ri.value.trim().toUpperCase()})}
   const shot=$('#shot'),sb=$('#scan');sb.onclick=()=>shot.click();
   const runScan=async file=>{
@@ -1420,7 +1428,7 @@ function renderPlanes(){
   main.innerHTML=`<input class="search" id="aq" type="search" placeholder="Ara" value="${esc(planeQuery)}">
   <div class="pmeta"><div class="meta">${list.length.toLocaleString('tr-TR')} uçak · ${all.filter(e=>e.note).length} notlu</div>${sortSeg('plso',planeSort)}</div><div class="list" id="al"></div><button class="more" id="amore" hidden>Daha fazla göster</button>`;
   const draw=()=>{$('#al').innerHTML=list.slice(0,planeShown).map(e=>`<div class="row" data-id="${esc(e.reg)}">
-      <div class="route">${esc(e.reg)}${e.omts?OMTS:''}</div><div class="badges">${e.note?'<span class="ndot" title="Bu uçakta not var"></span>':''}</div>
+      <div class="route">${esc(e.reg)}${omtsBadge(e.reg)}</div><div class="badges">${e.note?'<span class="ndot" title="Bu uçakta not var"></span>':''}</div>
       <div class="sub">${[esc(e.ac),e.n?e.n+' uçuş':'',e.m?hm(e.m)+' saat':'',e.last?'son '+trDate(e.last):''].filter(Boolean).join(' · ')}</div><div></div></div>`).join('')||'<div class="empty">Sonuç yok</div>';
     $('#amore').hidden=list.length<=planeShown;
     document.querySelectorAll('#al .row').forEach(r=>r.onclick=()=>nav({v:'editPlane',id:r.dataset.id}))};
@@ -1443,7 +1451,7 @@ function editPlane(id){const flights=flownF();
   let shown=60;
   const rows=()=>fl.slice(0,shown).map(f=>`<div class="row" data-id="${f.id}"><div class="route rt"><span class="st">${esc(f.dep||'---')}<small>${esc(f.off||'')}</small></span><span class="ar">→</span><span class="st">${esc(f.arr||'---')}<small>${esc(f.on||'')}</small></span></div><div class="blk">${hm(f.blk)}</div>
     <div class="sub">${[trDate(f.date),esc(f.flt)].filter(Boolean).join(' · ')}</div><div class="badges">${f.pf==='SELF'?'<span class="chip cpt">PF</span>':''}</div></div>`).join('');
-  main.innerHTML=`<div class="aphead"><div class="apcode" style="font-size:26px">${esc(id)}<span id="omtsb">${omtsOf(id)?OMTS:''}</span></div><div><div class="apname">${esc(e.ac||'')}</div><div class="meta" style="margin:0">${first?'İlk uçuş: '+trDate(first):'Kayıtlı uçuş yok'}</div></div></div>
+  main.innerHTML=`<div class="aphead"><div class="apcode" style="font-size:26px">${esc(id)}<span id="omtsb">${omtsBadge(id)}</span></div><div><div class="apname">${esc(e.ac||'')}</div><div class="meta" style="margin:0">${first?'İlk uçuş: '+trDate(first):'Kayıtlı uçuş yok'}</div></div></div>
   ${fl.length?`<div class="grid">
     <div class="tile"><div class="l">Uçuş</div><div class="v">${fl.length.toLocaleString('tr-TR')}</div><div class="s">${pf} PF</div></div>
     <div class="tile"><div class="l">Toplam süre</div><div class="v">${hm(e.m)}</div><div class="s">Gece ${hm(night)}</div></div>
@@ -1463,7 +1471,7 @@ function editPlane(id){const flights=flownF();
   document.querySelectorAll('.apchips button').forEach(b=>b.onclick=()=>nav({v:'apt',id:b.dataset.c}));
   document.querySelectorAll('#omtsseg button').forEach(b=>b.onclick=async()=>{const s=b.dataset.v,v=s==='1';
     const p=planes.find(x=>x.id===id)||{id,ac:e.ac,note:''};if(s==='?')delete p.omts;else p.omts=v;p.ac=e.ac||p.ac;planes=planes.filter(x=>x.id!==id);planes.push(p);mark('a',id,p);await save();
-    document.querySelectorAll('#omtsseg button').forEach(x=>x.classList.toggle('on',x===b));$('#omtsb').innerHTML=v?OMTS:'';toast(s==='?'?'OMTS bilinmiyor olarak kaydedildi':v?'OMTS var olarak kaydedildi':'OMTS yok olarak kaydedildi')});
+    document.querySelectorAll('#omtsseg button').forEach(x=>x.classList.toggle('on',x===b));$('#omtsb').innerHTML=omtsBadge(id);toast(s==='?'?'OMTS bilinmiyor olarak kaydedildi':v?'OMTS var olarak kaydedildi':'OMTS yok olarak kaydedildi')});
   $('#af').onsubmit=async ev=>{ev.preventDefault();const note=$('#a_note').value.trim();
     const p=planes.find(x=>x.id===id)||{id,ac:e.ac,note:''};p.note=note;p.ac=e.ac||p.ac;
     planes=planes.filter(x=>x.id!==id);planes.push(p);mark('a',id,p);await save();toast('Kaydedildi')}}
