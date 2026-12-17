@@ -31,7 +31,8 @@ header{position:sticky;top:0;z-index:5;background:var(--accent);color:var(--acce
 header h1{font-size:18px;margin:0;flex:1;letter-spacing:.02em}
 header button{background:transparent;border:0;color:inherit;font-size:15px;padding:6px 4px}
 #sync{background:rgba(255,255,255,.18);border-radius:999px;padding:4px 10px;font:600 12px var(--sans);white-space:nowrap}
-#undo{display:flex;align-items:center;justify-content:center;width:34px;height:30px;padding:0;margin-right:6px;border-radius:999px;background:rgba(255,255,255,.18)}#undo[hidden]{display:none}#undo svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#undo:disabled,#redo:disabled{opacity:.35}#redo{display:flex;align-items:center;justify-content:center;width:34px;height:30px;padding:0;margin-right:6px;border-radius:999px;background:rgba(255,255,255,.18)}#redo[hidden]{display:none}#redo svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#undo{display:flex;align-items:center;justify-content:center;width:34px;height:30px;padding:0;margin-right:4px;border-radius:999px;background:rgba(255,255,255,.18)}#undo[hidden]{display:none}#undo svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 #sync.err{background:var(--red);color:#fff}
 main{padding:12px max(16px,env(safe-area-inset-right,0px)) calc(84px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));max-width:720px;margin:0 auto}
 nav{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--card);border-top:1px solid var(--line);
@@ -269,7 +270,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 </style>
 </head>
 <body>
-<header><button id="back" hidden aria-label="Geri">‹ Geri</button><h1 id="ttl">Logbook</h1><button id="undo" hidden aria-label="Geri al" title="Geri al (Ctrl+Z)"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button><button id="sync" hidden aria-label="Senkronizasyon durumu"></button><button id="hdrAct" hidden></button></header>
+<header><button id="back" hidden aria-label="Geri">‹ Geri</button><h1 id="ttl">Logbook</h1><button id="undo" hidden aria-label="Geri al" title="Geri al (Ctrl+Z)"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button><button id="redo" hidden aria-label="İleri al" title="İleri al (Ctrl+Y)"><svg viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button><button id="sync" hidden aria-label="Senkronizasyon durumu"></button><button id="hdrAct" hidden></button></header>
 <main id="main"></main>
 <button class="fab" id="fab" aria-label="Uçuş ekle">+</button>
 <nav>
@@ -285,7 +286,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v83'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v84'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -322,19 +323,23 @@ function setArr(k,a){if(k==='f')flights=a;else if(k==='p')pilots=a;else if(k==='
 const newId=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 function mark(k,id,rec){const t=Date.now();if(rec)rec.u=t;if(sync)pending[k+':'+id]=t;dirty.add(k+':'+id)}
 /* ---------- Geri al: her kayıttan önceki hâl saklanır; üstteki ↶ düğmesi son işlemi geri alır ---------- */
-const shadow=new Map(),dirty=new Set();let undoStack=[],undoing=false;
+const shadow=new Map(),dirty=new Set();let undoStack=[],redoStack=[],undoing=false;
 const recOf=key=>{const i=key.indexOf(':'),k=key.slice(0,i),id=key.slice(i+1);return KINDS[k]?KINDS[k]().find(r=>r.id===id):null};
 function shadowAll(){shadow.clear();for(const k in KINDS)for(const r of KINDS[k]())shadow.set(k+':'+r.id,JSON.stringify(r));dirty.clear()}
 function commitUndo(){if(!dirty.size)return;const items=[];
   for(const key of dirty){const r=recOf(key),cur=r?JSON.stringify(r):undefined,old=shadow.get(key);if(cur!==old){items.push({key,old});if(cur===undefined)shadow.delete(key);else shadow.set(key,cur)}}
-  dirty.clear();if(items.length&&!undoing){undoStack.push(items);if(undoStack.length>30)undoStack.shift()}undoBtn()}
-function undoBtn(){const b=$('#undo');if(b)b.hidden=!undoStack.length}
-async function undo(){const items=undoStack.pop();if(!items){undoBtn();return}
+  dirty.clear();if(items.length&&!undoing){undoStack.push(items);if(undoStack.length>30)undoStack.shift();redoStack=[]}undoBtn()}
+function undoBtn(){const b=$('#undo'),r=$('#redo');if(b)b.hidden=!undoStack.length&&!redoStack.length;if(b)b.disabled=!undoStack.length;if(r){r.hidden=!redoStack.length&&!undoStack.length;r.disabled=!redoStack.length}}
+/* bir değişiklik grubunu uygula; tersini (şimdiki hâli) diğer yığına koy: geri al ↔ ileri al */
+async function applyStep(from,to,msg1,msgN){const items=from.pop();if(!items){undoBtn();return}
+  const inv=items.map(({key})=>{const r=recOf(key);return {key,old:r?JSON.stringify(r):undefined}});
   for(const {key,old} of items){const i=key.indexOf(':'),k=key.slice(0,i),id=key.slice(i+1),arr=KINDS[k](),at=arr.findIndex(r=>r.id===id);
     if(old===undefined){if(at>=0)setArr(k,arr.filter(r=>r.id!==id));mark(k,id)}
     else{const rec=JSON.parse(old);if(k==='f')normF(rec);if(at>=0)arr[at]=rec;else arr.push(rec);mark(k,id,rec)}}
   undoing=true;try{sortF();await save();fillLists()}finally{undoing=false}
-  const n=items.length;toast(n>1?n+' değişiklik geri alındı':'Geri alındı');refresh()}
+  to.push(inv);undoBtn();const n=items.length;toast(n>1?n+' '+msgN:msg1);refresh()}
+const undo=()=>applyStep(undoStack,redoStack,'Geri alındı','değişiklik geri alındı');
+const redo=()=>applyStep(redoStack,undoStack,'İleri alındı','değişiklik ileri alındı');
 const pendCount=()=>Object.keys(pending).length;
 function setSync(st,msg){syncState=st;syncMsg=msg||'';const b=$('#sync');if(!b)return;b.hidden=!sync;b.classList.toggle('err',st==='err');
   const n=pendCount();
@@ -1930,7 +1935,7 @@ function renderSettings(){
       const old={f:flights.map(x=>x.id),p:pilots.map(x=>x.id),n:notes.map(x=>x.id)};
       flights=d.flights.map(normF);notes=Array.isArray(d.notes)?d.notes:notes;pilots=Array.isArray(d.pilots)?d.pilots:pilots;if(Array.isArray(d.planes))planes=d.planes;
       if(sync){for(const k in KINDS){const now=new Set(KINDS[k]().map(x=>x.id));KINDS[k]().forEach(r=>mark(k,r.id,r));(old[k]||[]).filter(id=>!now.has(id)).forEach(id=>mark(k,id))}}
-      sortF();await save();shadowAll();undoStack=[];undoBtn();fillLists();toast(flights.length.toLocaleString('tr-TR')+' uçuş yüklendi');back()}
+      sortF();await save();shadowAll();undoStack=[];redoStack=[];undoBtn();fillLists();toast(flights.length.toLocaleString('tr-TR')+' uçuş yüklendi');back()}
     catch{toast('Bu dosya bir logbook yedeği değil')}};
   $('#exp').onclick=()=>download(`logbook-yedek-${isoToday()}.json`,JSON.stringify({v:2,flights,notes,pilots,planes}),'application/json');
   $('#pdfGo').onclick=()=>{const a=$('#pdfFrom').value,b=$('#pdfTo').value;if(!a||!b||a>b){toast('Tarih aralığını kontrol et');return}printLogbook(a,b)};
@@ -1953,8 +1958,9 @@ async function takeShared(){try{const c=await caches.open('share-inbox');const r
   history.replaceState({v:'list'},'',location.pathname+(shareMode?'':location.search));render();
   if(shareMode){sharedFile=await takeShared();if(sharedFile)nav({v:'editFlight',id:null});else toast('Paylaşılan resim alınamadı. Uygulamada Resimden tarat ile seçebilirsin.')}setSync(sync?'ok':'off');
   if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
-  $('#undo').onclick=()=>undo();
-  document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()==='z'&&!e.target.closest('input,textarea,select,[contenteditable]')){e.preventDefault();undo()}});
+  $('#undo').onclick=()=>undo();$('#redo').onclick=()=>redo();
+  document.addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey)||e.target.closest('input,textarea,select,[contenteditable]'))return;const k=e.key.toLowerCase();
+    if(k==='z'&&!e.shiftKey){e.preventDefault();undo()}else if(k==='y'||(k==='z'&&e.shiftKey)){e.preventDefault();redo()}});
   $('#sync').onclick=async()=>{const r=await runSync();if(r.ok)toast(r.got||r.sent?`${r.got} kayıt alındı, ${r.sent} gönderildi`:'Her şey güncel');else if(r.error)toast(r.error)};
   window.addEventListener('online',()=>runSync());
   window.addEventListener('offline',()=>{if(sync&&!syncing)setSync('offline')});
