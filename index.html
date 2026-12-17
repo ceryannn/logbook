@@ -185,6 +185,12 @@ a.btn{display:inline-block;text-align:center;text-decoration:none}
 .maptip .tlink{margin-top:4px;font-weight:700;color:#ffd27a}
 .regw{display:block;position:relative}.reglink{position:absolute;right:0;top:0;z-index:2;border:0;background:none;color:var(--accent);font:600 13px var(--sans);cursor:pointer;padding:2px 0}
 .row.planned>*:not(.badges){opacity:.45}.row.planned{background:repeating-linear-gradient(135deg,transparent 0 10px,color-mix(in srgb,var(--line) 35%,transparent) 10px 11px)}.chip.plan{border:1px dashed var(--mute);color:var(--mute);background:transparent}
+.pinbox.rdlg{max-width:440px;width:calc(100vw - 24px);text-align:left;max-height:88vh;display:flex;flex-direction:column;padding:16px}.rdlg .list{overflow:auto;flex:1;min-height:0;margin:8px 0}
+.rrow{display:grid;grid-template-columns:26px minmax(0,1fr);gap:8px;align-items:start;padding:10px 10px 10px 8px;border-bottom:1px solid var(--line)}.rrow:last-child{border-bottom:0}.rrow.rex{opacity:.5}
+.rchk input{width:20px;height:20px;margin:7px 0 0}
+.rf{min-width:0}.rf .rl{display:flex;gap:5px;align-items:center;margin-bottom:5px;min-width:0}.rf input{min-width:0;width:100%;padding:6px;font:600 14px var(--mono);min-height:0;border-radius:8px}
+.rf .r_date{flex:1.6}.rf .r_flt{flex:1}.rf .code{flex:0 0 50px;text-transform:uppercase;text-align:center}.rf .r_off,.rf .r_on{flex:1;text-align:center}.rf .ar{color:var(--mute);flex:none}
+.rm{display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--mute);text-align:left}.rm .rw{color:var(--amber,#e0a030);font-weight:600}
 .capbox{margin:12px 0 4px}.capbox .caphd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px}.capbox .caphd h3{margin:0}.capbox .capx{border:0;background:none;color:var(--mute);font:600 22px var(--sans);cursor:pointer;padding:0 6px;line-height:1}
 .apchips{display:flex;flex-wrap:wrap;gap:6px}.apchips button{display:flex;gap:6px;align-items:baseline;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:999px;padding:6px 11px;font:600 13px var(--mono);cursor:pointer}.apchips button span{color:var(--mute);font:500 12px var(--sans)}
 .row.nolink{cursor:default}
@@ -271,7 +277,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v70'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v71'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -428,6 +434,7 @@ const pad=n=>String(n).padStart(2,'0');
 function hm(m){m=Math.round(m||0);const h=Math.floor(m/60);return h.toLocaleString('tr-TR')+':'+pad(m%60)}
 /* Planlı uçuş: kalkış zamanı (UTC) henüz gelmemiş uçuş */
 function isPlanned(f){if(!f||f.sim||!f.date)return false;const t=Date.parse(f.date+'T'+(padT(f.off)||'00:00')+':00Z');return t>Date.now()}
+const flownF=()=>flights.filter(f=>!isPlanned(f)); /* hesaplarda sadece uçulmuş uçuşlar */
 function padT(t){t=String(t||'').trim();return /^\d:\d\d$/.test(t)?'0'+t:t}
 function toMin(t){if(!t||!/^\d{1,2}:\d{2}/.test(t))return null;const[a,b]=t.split(':');return +a*60+ +b}
 function blockOf(off,on){const a=toMin(off),b=toMin(on);if(a==null||b==null)return 0;return b>=a?b-a:b+1440-a}
@@ -452,7 +459,7 @@ function fillLists(){
 }
 function download(name,text,type){const b=new Blob([text],{type});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
 
-const APT={ABJ:'Abidjan',ABV:'Abuja',ACC:'Akra',ADA:'Adana',ADB:'İzmir',ADD:'Addis Ababa',ADE:'Aden',ADF:'Adıyaman',AGP:'Malaga',AJI:'Ağrı',ALA:'Almatı',ALG:'Cezayir',ALP:'Halep',AMM:'Amman',AMS:'Amsterdam',AQJ:'Akabe',ARN:'Stockholm',ASB:'Aşkabat',ASM:'Asmara',ASR:'Kayseri',ATH:'Atina',ATL:'Atlanta',AWZ:'Ahvaz',AYT:'Antalya',
+const APT={ABJ:'Abidjan',DPS:'Denpasar (Bali)',ABV:'Abuja',ACC:'Akra',ADA:'Adana',ADB:'İzmir',ADD:'Addis Ababa',ADE:'Aden',ADF:'Adıyaman',AGP:'Malaga',AJI:'Ağrı',ALA:'Almatı',ALG:'Cezayir',ALP:'Halep',AMM:'Amman',AMS:'Amsterdam',AQJ:'Akabe',ARN:'Stockholm',ASB:'Aşkabat',ASM:'Asmara',ASR:'Kayseri',ATH:'Atina',ATL:'Atlanta',AWZ:'Ahvaz',AYT:'Antalya',
 BAH:'Bahreyn',BAL:'Batman',BCN:'Barselona',BEG:'Belgrad',BEN:'Bingazi',BER:'Berlin',BEY:'Beyrut',BFI:'Seattle Boeing Field',BGG:'Bingöl',BGW:'Bağdat',BHX:'Birmingham',BIO:'Bilbao',BJL:'Banjul',BJV:'Bodrum',BKK:'Bangkok',BKO:'Bamako',BLL:'Billund',BLQ:'Bologna',BLR:'Bangalore',BOD:'Bordeaux',BOM:'Mumbai',BOS:'Boston',BRI:'Bari',BRU:'Brüksel',BSL:'Basel',BSR:'Basra',BUD:'Budapeşte',BUS:'Batum',
 CAI:'Kahire',CDG:'Paris',CGK:'Cakarta',CGN:'Köln',CGO:'Zhengzhou',CKY:'Konakri',CMB:'Kolombo',CND:'Köstence',COO:'Kotonu',COV:'Çukurova',CPH:'Kopenhag',CPT:'Cape Town',CTA:'Katanya',CZL:'Konstantin',
 DAC:'Dakka',DAM:'Şam',DAR:'Darüsselam',DEL:'Delhi',DEN:'Denver',DIY:'Diyarbakır',DKR:'Dakar',DLA:'Douala',DLM:'Dalaman',DME:'Moskova Domodedovo',DMM:'Dammam',DNZ:'Denizli',DOH:'Doha',DOK:'Donetsk',DSS:'Dakar',DUB:'Dublin',DUR:'Durban',DUS:'Düsseldorf',DWC:'Dubai Al Maktoum',DXB:'Dubai',DYU:'Duşanbe',
@@ -565,12 +572,13 @@ function renderList(){
   const wl=[...cw.map(c=>c.left===null?`<b>${c.t}</b>: son 90 günde yeterli PF uçuşu yok`:c.left<0?`<b>${c.t}</b> güncelliği ${trDate(c.exp)}'de düştü`:`<b>${c.t}</b> güncelliği ${trDate(c.exp)}'de düşüyor (${c.left} gün)`),
     ...dw.map(d=>d.left<0?`<b>${esc(d.name)}</b> süresi ${trDate(d.exp)}'de doldu`:`<b>${esc(d.name)}</b> ${trDate(d.exp)}'de bitiyor (${d.left} gün)`)];
   const cwHtml=wl.length?`<button type="button" class="curwarn${cw.some(c=>c.left===null||c.left<0)||dw.some(d=>d.left<0)?' bad':''}" id="curwarn">⚠︎ <span>${wl.join('<br>')}</span></button>`:'';
-  main.innerHTML=cwHtml+`<div class="qbar"><input class="search" id="q" type="search" placeholder="Ara veya tarih yaz (7.11.2026)" value="${esc(query)}"><label class="datebtn" title="Tarihe git"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><input type="date" id="jd" aria-label="Tarihe git"></label></div><div class="meta" id="cnt"></div><div class="list" id="lst"></div><button class="more" id="more" hidden>Daha fazla göster</button>`;
+  main.innerHTML=cwHtml+`<div class="qbar"><input class="search" id="q" type="search" placeholder="Ara veya tarih yaz (7.11.2026)" value="${esc(query)}"><label class="datebtn" title="Tarihe git"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><input type="date" id="jd" aria-label="Tarihe git"></label><label class="datebtn" title="Aylık programdan planlı uçuş ekle"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4M12 13v5M9.5 15.5h5"/></svg><input type="file" id="rosterf" accept="image/*,application/pdf" aria-label="Aylık programdan planlı uçuş ekle"></label></div><div class="meta" id="cnt"></div><div class="list" id="lst"></div><button class="more" id="more" hidden>Daha fazla göster</button>`;
   const q=$('#q');q.oninput=()=>{query=q.value;shown=60;drawRows()};
   {const w=$('#curwarn');if(w)w.onclick=()=>document.querySelector('nav button[data-v=stats]').click()}
   $('#more').onclick=()=>{shown+=100;drawRows()};
   const jd=$('#jd');jd.addEventListener('click',()=>{try{jd.showPicker()}catch{}});
   jd.onchange=()=>{if(jd.value)jumpTo(jd.value)};
+  const rf=$('#rosterf');rf.onchange=()=>{const f=rf.files[0];rf.value='';if(f)importRoster(f)};
   drawRows();
 }
 /* Seçilen tarihe atla: o gün (yoksa ondan önceki en yakın uçuş) üstte görünür */
@@ -592,8 +600,8 @@ function dateQuery(s){s=String(s||'').trim();let m,y,mo,d;
   return y+'-'+String(mo).padStart(2,'0')+(d!==undefined?'-'+String(d).padStart(2,'0'):'')}
 function drawRows(){
   const dq=dateQuery(query), q=fold(query), rows=dq?flights.filter(f=>f.date&&f.date.startsWith(dq)):q?flights.filter(f=>matches(f,q)):flights;
-  const sum=rows.reduce((s,f)=>s+(f.blk||0),0), ns=rows.filter(f=>f.sim).length;
-  $('#cnt').innerHTML=`${(rows.length-ns).toLocaleString('tr-TR')} uçuş · <span class="num">${hm(sum)}</span> saat${ns?` · ${ns} simülatör`:''}`;
+  const np=rows.filter(isPlanned).length,sum=rows.reduce((s,f)=>s+(isPlanned(f)?0:(f.blk||0)),0), ns=rows.filter(f=>f.sim).length;
+  $('#cnt').innerHTML=`${(rows.length-ns-np).toLocaleString('tr-TR')} uçuş · <span class="num">${hm(sum)}</span> saat${ns?` · ${ns} simülatör`:''}${np?` · ${np} planlı`:''}`;
   $('#lst').innerHTML=rows.slice(0,shown).map(f=>`<div class="row${isPlanned(f)?' planned':''}" data-id="${f.id}">
     <div class="route rt"><span class="st">${esc(f.dep||'---')}<small>${esc(f.off||'')}</small></span><span class="ar">→</span><span class="st">${esc(f.arr||'---')}<small>${esc(f.on||'')}</small></span></div><div class="blk">${hm(f.sim?f.simt:f.blk)}</div>
     <div class="sub">${[trDate(f.date),esc(f.flt),[esc(f.ac),esc(f.reg)].filter(Boolean).join(' ')].filter(Boolean).join(' · ')}</div>
@@ -617,7 +625,7 @@ function editFlight(id){
   const simOpts=['A330','A350'];if(!simOpts.includes(curSim))simOpts.push(curSim);
   let scanned={},scannedPhotos={};
   main.innerHTML=`<form id="frm" autocomplete="off">
-    <div class="scanbar"><input type="file" id="shot" accept="image/*" hidden><button type="button" class="btn ghost" id="scan">Resimden tarat</button></div>
+    <div class="scanbar"><input type="file" id="shot" accept="image/*,application/pdf" hidden><button type="button" class="btn ghost" id="scan">Resimden tarat</button></div>
     <details id="ocrraw" hidden style="font-size:13px;color:var(--mute)"><summary>Resimden okunan metin</summary><pre style="white-space:pre-wrap;font:12px var(--mono);margin:6px 0 0;max-height:220px;overflow:auto"></pre></details>
     <div class="f2">${inp('date','Tarih','type="date" required')}<span class="nosim">${inp('flt','Sefer no','class="code" inputmode="numeric"')}</span></div>
     <div class="f2">${inp('dep','Kalkış','class="code" maxlength="4" autocapitalize="characters" spellcheck="false"',`<span class="city" id="c_dep">${esc(city(f.dep))}</span>`)}${inp('arr','Varış','class="code" maxlength="4" autocapitalize="characters" spellcheck="false"',`<span class="city" id="c_arr">${esc(city(f.arr))}</span>`)}</div>
@@ -657,8 +665,12 @@ function editFlight(id){
   {const rl=$('#reglink'),ri=$('#f_reg'),ru=()=>{const v=ri.value.trim().toUpperCase();rl.hidden=!v||!flights.some(x=>x.reg===v&&x.id!==f.id)};ri.addEventListener('input',ru);ru();
     rl.onclick=()=>nav({v:'editPlane',id:ri.value.trim().toUpperCase()})}
   const shot=$('#shot'),sb=$('#scan');sb.onclick=()=>shot.click();
-  const runScan=async file=>{sb.disabled=true;sb.textContent='Resim okunuyor…';
-    try{const o=await ocrImage(file,pct=>{const b=$('#scan');if(b)b.textContent='Resim okunuyor… %'+pct});const duty=parseDutyShot(o.text);
+  const runScan=async file=>{
+    if(isPdf(file)){await importRoster(file);return}
+    sb.disabled=true;sb.textContent='Resim okunuyor…';
+    try{const o=await ocrImage(file,pct=>{const b=$('#scan');if(b)b.textContent='Resim okunuyor… %'+pct});
+      if(looksRoster(o.text)){sb.disabled=false;sb.textContent='Resimden tarat';if(await importRoster(file,true))return}
+      const duty=parseDutyShot(o.text);
       if(duty.length){const pick=await dutyDialog(duty);if(pick&&pick.length){const n=await addDutyFlights(pick);toast(n+' uçuş eklendi. Ekip ve tescili uçuşa girip ekleyebilirsin.',5000);back()}return}
       const r=parseCrewShot(o.text);const got=[];
       const faces=await cropFaces(file,o.lines,r.crew.slice(0,4));
@@ -729,7 +741,7 @@ function editFlight(id){
    Geçerlilik: en yeni 3. PF uçuşunun tarihinden 90 gün sonrasına kadar. */
 function addDaysIso(d,n){const t=new Date(d+'T12:00:00Z');t.setUTCDate(t.getUTCDate()+n);return t.toISOString().slice(0,10)}
 function daysUntil(d){return Math.round((new Date(d+'T12:00:00Z')-new Date(isoToday()+'T12:00:00Z'))/864e5)}
-function currency(){const out=[];
+function currency(){const flights=flownF();const out=[];
   for(const t of ['A330','A350']){const re=new RegExp('^'+t);
     const all=flights.filter(f=>!f.sim&&re.test(f.ac||'')&&f.date),pf=all.filter(f=>f.pf==='SELF').sort((a,b)=>b.date.localeCompare(a.date));
     if(!all.length)continue;
@@ -744,7 +756,7 @@ function docState(d){return d.left===null?'':d.left<0?'over':d.left<=DOC_WARN?'w
 /* Yıllık özet */
 const HOME_APS=new Set(['IST','ISL','SAW']);
 let ysumYear=null;
-function yearSummaryHtml(y){
+function yearSummaryHtml(y){const flights=flownF();
   const fl=flights.filter(f=>f.date&&f.date.startsWith(y)),real=fl.filter(f=>!f.sim),sims=fl.filter(f=>f.sim);
   if(!fl.length)return '<p class="meta">Bu yılda kayıt yok.</p>';
   const G=apGeoMap(),tot=real.reduce((s,f)=>s+(f.blk||0),0);
@@ -769,7 +781,7 @@ function yearSummaryHtml(y){
     <div class="tile"><div class="l">En çok gidilen</div>${lst(topA.map(([c,n])=>[esc(c)+(APT[c]?' · '+esc(APT[c]):''),n]))||'<div class="s">—</div>'}</div>
     <div class="tile wide2"><div class="l">En çok uçtuğun pilotlar</div>${lst(topP.map(p=>[esc(titleTR(p.name)||p.name),p.n+' uçuş']))||'<div class="s">—</div>'}</div>
   </div>`}
-function renderStats(){
+function renderStats(){const flights=flownF();
   setHeader('Özet');
   const sum=(arr)=>arr.reduce((s,f)=>s+(f.blk||0),0);
   const sims=flights.filter(f=>f.sim), real=flights.filter(f=>!f.sim), simT=sims.reduce((s,f)=>s+(f.simt||0),0);
@@ -868,12 +880,13 @@ function loadTess(){if(window.Tesseract)return Promise.resolve();if(tessP)return
   tessP=(async()=>{for(const src of TESS){try{await new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)});if(window.Tesseract)return}catch{}}
     tessP=null;throw new Error('Okuma aracı indirilemedi. İlk kullanımda internet gerekiyor.')})();
   return tessP}
-async function ocrImage(file,onPct){
-  if(window.__ocrStub){const s=await window.__ocrStub(file);return typeof s==='string'?{text:s,lines:[]}:s}
+async function ocrImage(file,onPct,opt){opt=opt||{};
+  if(window.__ocrStub){const s=await window.__ocrStub(file,opt);return typeof s==='string'?{text:s,lines:[],words:[]}:s}
   await loadTess();
   const w=await Tesseract.createWorker('eng',1,{logger:m=>{if(m.status==='recognizing text'&&onPct)onPct(Math.round(m.progress*100))}});
-  try{let data;try{({data}=await w.recognize(file,{},{text:true,blocks:true,tsv:true}))}catch{({data}=await w.recognize(file))}
-    return {text:data.text||'',lines:ocrLines(data)}}finally{w.terminate()}}
+  try{if(opt.roster){try{await w.setParameters({tessedit_pageseg_mode:'6',preserve_interword_spaces:'1',tessedit_char_whitelist:'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/:(),._- '})}catch{}}
+    let data;try{({data}=await w.recognize(file,{},{text:true,blocks:true,tsv:true}))}catch{({data}=await w.recognize(file))}
+    return {text:data.text||'',lines:ocrLines(data),words:ocrWords(data)}}finally{w.terminate()}}
 /* Satır konumları: okuma aracının sürümüne göre blocks, lines ya da tsv içinden alınır */
 function ocrLines(d){
   let L=[];const bb=b=>b&&{x0:+b.x0,y0:+b.y0,x1:+b.x1,y1:+b.y1};
@@ -947,6 +960,178 @@ async function addDutyFlights(pick){
     const f=normF({id:newId('f'),date:x.date,flt:x.flt,dep:x.dep,arr:x.arr,off:x.off,on:x.on,blk:blockOf(x.off,x.on),ac:x.ac||last.ac||'',reg:'',role:'CPT',pf:'FO',p1:'SELF',p2:'',p3:'',p4:'',js:'',ins:'',rem:''});
     mark('f',f.id,f);flights.push(f);n++}
   sortF();await save();fillLists();return n}
+/* ---------- Aylık uçuş programı (Ekip Planlama Sistemi) içe aktarma ----------
+   PDF'te yazılar metin olarak okunur (güvenilir). Ekran görüntüsünde resim büyütülüp okunur (OCR); hatalı okunanlar ekleme ekranında düzeltilir.
+   Bir uçuş satırı: "TK060  IST/22:50  KUL/02DEC2026  IBRAHIM AHMET OZHAN (C1), ALI FUAT YILDIRIM (P3)…", varış saati (09:20) tarihin hemen altında.
+   Saatler GMT. Kalkış tarihi = varış tarihi + kalkış saati; varış anından sonraya düşüyorsa bir gün önce. "_" = önceki ayağın ekibiyle aynı. */
+const PDFJS=['https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs','https://unpkg.com/pdfjs-dist@4.10.38/build/pdf.min.mjs'];
+let pdfjsP=null;
+function loadPdfjs(){if(pdfjsP)return pdfjsP;
+  pdfjsP=(async()=>{for(const u of PDFJS){try{const m=await import(u);m.GlobalWorkerOptions.workerSrc=u.replace('pdf.min.mjs','pdf.worker.min.mjs');return m}catch{}}
+    pdfjsP=null;throw new Error('PDF okuyucu indirilemedi')})();return pdfjsP}
+const isPdf=f=>!!f&&(/pdf/i.test(f.type||'')||/\.pdf$/i.test(f.name||''));
+/* PDF → kelimeler {t,x0,y0,x1,y1}; metni olmayan (taranmış) sayfa resme çevrilip okunur */
+async function pdfTokens(file,onPct){
+  const pdfjs=await loadPdfjs();const doc=await pdfjs.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;
+  const out=[];let off=0;
+  for(let p=1;p<=doc.numPages;p++){const pg=await doc.getPage(p);const vp=pg.getViewport({scale:1});const tc=await pg.getTextContent();let n=0;
+    for(const it of tc.items){const s=it.str||'';if(!s.trim())continue;n++;
+      const tr=pdfjs.Util.transform(vp.transform,it.transform),h=Math.hypot(tr[2],tr[3])||it.height||8,cw=(it.width||s.length*h*.6)/s.length;
+      for(const m of s.matchAll(/\S+/g)){const x0=tr[4]+m.index*cw;out.push({t:m[0],x0,x1:x0+m[0].length*cw,y0:off+tr[5]-h*.8,y1:off+tr[5]+h*.2})}}
+    if(!n){/* taranmış sayfa */const sc=Math.min(4,4200/vp.width),v2=pg.getViewport({scale:sc}),cv=document.createElement('canvas');cv.width=v2.width;cv.height=v2.height;
+      await pg.render({canvasContext:cv.getContext('2d'),viewport:v2}).promise;
+      const o=await ocrImage(cv,onPct,{roster:true});(o.words||[]).forEach(w=>out.push({ocr:1,t:w.t,x0:w.x0/sc,x1:w.x1/sc,y0:off+w.y0/sc,y1:off+w.y1/sc}))}
+    off+=vp.height+40}
+  return out}
+/* Ekran görüntüsünü OCR için büyüt ve griye çevir (küçük yazılar daha iyi okunur) */
+async function rosterCanvas(file){
+  const bmp=await createImageBitmap(file),s=Math.max(1,Math.min(4,4200/bmp.width)),cv=document.createElement('canvas');
+  cv.width=Math.round(bmp.width*s);cv.height=Math.round(bmp.height*s);const c=cv.getContext('2d');
+  c.filter='grayscale(1) contrast(1.35)';c.imageSmoothingQuality='high';c.drawImage(bmp,0,0,cv.width,cv.height);return cv}
+/* OCR kelimeleri (sürüme göre blocks ya da tsv) */
+function ocrWords(d){const W=[];
+  (d.blocks||[]).forEach(b=>(b.paragraphs||[]).forEach(p=>(p.lines||[]).forEach(l=>(l.words||[]).forEach(w=>{if(w.text&&w.bbox)W.push({t:w.text,x0:+w.bbox.x0,y0:+w.bbox.y0,x1:+w.bbox.x1,y1:+w.bbox.y1})}))));
+  if(!W.length&&Array.isArray(d.words))d.words.forEach(w=>{if(w.text&&w.bbox)W.push({t:w.text,x0:+w.bbox.x0,y0:+w.bbox.y0,x1:+w.bbox.x1,y1:+w.bbox.y1})});
+  if(!W.length&&typeof d.tsv==='string')d.tsv.split('\n').forEach(r=>{const c=r.split('\t');if(c.length<12||c[0]!=='5'||!c[11].trim())return;W.push({t:c[11],x0:+c[6],y0:+c[7],x1:+c[6]+ +c[8],y1:+c[7]+ +c[9]})});
+  return W}
+const looksRoster=t=>/UCUS\s+PROGRAM|KALKIS\s*\/\s*GMT|INIS\s*\/\s*GMT/i.test(t||'')||((t||'').match(/[A-Z]{3}\s*\/\s*\d{2}\s*[A-Z]{3}\s*20\d\d/g)||[]).length>=2;
+/* OCR'da harfe benzeyen rakamlar */
+const OCRD={O:'0',Q:'0',D:'0',U:'0',I:'1',L:'1',J:'1','|':'1',Z:'2',S:'5',E:'6',G:'6',B:'8',T:'7',A:'4'};
+const digs=s=>String(s).toUpperCase().replace(/[OQDUILJ|ZSEGBTA]/g,c=>OCRD[c]);
+const MONS=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+function lev(a,b){if(a===b)return 0;const m=a.length,n=b.length;if(!m||!n)return m||n;let p=Array.from({length:n+1},(_,i)=>i);
+  for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
+const monOf=s=>{s=String(s).toUpperCase().replace(/0/g,'O').replace(/8/g,'B').replace(/1/g,'I').replace(/5/g,'S');let i=MONS.indexOf(s);
+  if(i<0){let best=9;MONS.forEach((m,k)=>{const d=lev(m,s);if(d<best){best=d;i=k}});if(best>1)i=-1}return i<0?0:i+1};
+const tmOf=s=>{const m=digs(String(s).replace(/[;,.]/g,':')).match(/^(\d{1,2}):?(\d{2})$/);if(!m)return '';const h=+m[1],n=+m[2];return h<24&&n<60?pad(h)+':'+pad(n):''};
+/* Okunan meydan kodunu düzelt: bilinen kodlar, benzer harfler, o seferin geçmişi */
+const LOOK={P:'FR',F:'PEI',R:'P',E:'FI',2:'IZ',I:'L1',L:'I',S:'58',B:'8',O:'0DQ',D:'O',Q:'O',U:'V',V:'U',C:'G',G:'C',K:'X',X:'K',M:'N',N:'M',H:'N'};
+function aptFix(raw,hist){let c=fixCode(String(raw||'').replace(/[^A-Z0-9]/gi,'')).slice(-3);
+  if(c.length!==3)return hist||'';if(hist&&c!==hist&&lev(c,hist)<=1)return hist;if(APT[c]||knownApt(c))return c;
+  const cand=[];for(let i=0;i<3;i++)for(const r of (LOOK[c[i]]||'')){const v=c.slice(0,i)+r+c.slice(i+1);if(APT[v]||knownApt(v))cand.push(v)}
+  if(hist&&cand.includes(hist))return hist;cand.sort((a,b)=>(knownApt(b)?1:0)-(knownApt(a)?1:0));if(cand.length)return cand[0];return hist||c}
+const knownApt=c=>!!apGeoMap()[c];
+/* Aynı sefer numarasının geçmişi: en çok görülen kalkış/varış, ortalama blok, son uçak tipi */
+function fltHist(flt){const fl=flownF().filter(f=>!f.sim&&f.flt===flt);if(!fl.length)return null;
+  const top=k=>{const m={};fl.forEach(f=>{if(f[k])m[f[k]]=(m[f[k]]||0)+1});return Object.entries(m).sort((a,b)=>b[1]-a[1])[0]?.[0]||''};
+  const bl=fl.map(f=>f.blk).filter(Boolean).sort((a,b)=>a-b),yr=new Date(Date.now()-365*864e5).toISOString().slice(0,10);
+  return {dep:top('dep'),arr:top('arr'),blk:bl.length?bl[bl.length>>1]:0,ac:fl[0].date>=yr?fl[0].ac||'':''}} /* tip sadece son bir yılda uçulduysa */
+function parseRoster(tokens,exact){
+  const T=tokens.map(w=>({...w,t:String(w.t).toUpperCase().replace(/[‘’'"“”«»]/g,'').replace(/^[^A-Z0-9_(]+/,'').replace(/[—–]/g,'-')})).filter(w=>w.t&&isFinite(w.x0)&&isFinite(w.y0));
+  if(!T.length)return [];
+  T.forEach(w=>{w.h=Math.max(1,w.y1-w.y0);w.yc=(w.y0+w.y1)/2});
+  const H=[...T].map(w=>w.h).sort((a,b)=>a-b)[T.length>>1]||10;
+  const fltRe=/^[T7I1][KX]-?([0-9A-Z]{2,5})$/,depRe=/^([A-Z0-9$€]{2,4})\/([0-9A-Z]{1,2}[:.;,]?[0-9A-Z]{2})$/,dateRe=/([A-Z0-9$€]{2,4})\/([0-9A-Z]{1,2})([A-Z0-9]{3})([0-9A-Z]{4})$/,PATS=[fltRe,depRe,dateRe];
+  /* aynı satırdaki parçaları birleştir: "LOS" "/" "15DEC2026" → "LOS/15DEC2026" */
+  const S=[...T].sort((a,b)=>a.yc-b.yc||a.x0-b.x0),lines=[];
+  for(const w of S){const L=lines.find(l=>Math.abs(l.yc-w.yc)<H*.5);if(L){L.w.push(w)}else lines.push({yc:w.yc,w:[w]})}
+  const M=[];for(const L of lines){L.w.sort((a,b)=>a.x0-b.x0);let cur=null;
+    for(const w of L.w){
+      if(cur&&w.x0<cur.x1-2){/* üst üste binen iki okuma: "IST/22:" + "ST/22:50" → "IST/22:50"; içte kalan kırıntı atılır */
+        let k=Math.min(cur.t.length,w.t.length);while(k>1&&!w.t.startsWith(cur.t.slice(-k)))k--;if(k<2)k=0;
+        if(k>0){cur.t+=w.t.slice(k);cur.x1=Math.max(cur.x1,w.x1)}
+        else if(w.x1>cur.x1+2){const n=Math.round((w.x0-cur.x0)/((cur.x1-cur.x0)/cur.t.length)),mg=cur.t.slice(0,Math.max(0,n))+w.t,ok=t=>PATS.some(r=>r.test(t));
+          if(ok(mg)&&(!ok(cur.t)||mg.length>cur.t.length)){cur.t=mg;cur.x1=w.x1}else if(!ok(cur.t)&&w.t.length>cur.t.length)cur={...w}}
+        continue}
+      const join=cur&&w.x0-cur.x1<H*1.2&&(w.x0-cur.x1<H*.28||/\/$/.test(cur.t)||/^\//.test(w.t)||(/^[T7I1][KX]$/.test(cur.t)&&/^[0-9A-Z]{2,4}$/.test(w.t)));
+      if(join){cur.t+=w.t;cur.x1=w.x1;cur.y0=Math.min(cur.y0,w.y0);cur.y1=Math.max(cur.y1,w.y1);cur.yc=(cur.y0+cur.y1)/2}
+      else{if(cur)M.push(cur);cur={...w}}}if(cur)M.push(cur)}
+  const F=[];for(const w of M){const m=w.t.match(fltRe);if(!m)continue;const d=digs(m[1]);if(/^\d{2,4}$/.test(d))F.push({w,flt:'TK'+d})}
+  F.sort((a,b)=>a.w.yc-b.w.yc);
+  const out=[];let prevCrew=[];
+  F.forEach((fx,i)=>{const w=fx.w,h=Math.max(H,w.h),nx=F[i+1]?F[i+1].w:null,warn=[];
+    const band=M.filter(t=>t!==w&&t.x0>w.x1-2&&Math.abs(t.yc-w.yc)<=h*1.6);
+    const dep=band.filter(t=>depRe.test(t.t)&&!dateRe.test(t.t)).sort((a,b)=>a.x0-b.x0)[0];
+    const ad=band.filter(t=>dateRe.test(t.t)&&(!dep||t.x0>dep.x0)).sort((a,b)=>a.x0-b.x0)[0];
+    let atm=null;
+    if(ad)atm=M.filter(t=>tmOf(t.t)&&t.yc>ad.yc+h*.3&&t.yc<=ad.yc+h*2.4&&(t.x0+t.x1)/2>ad.x0-h&&(t.x0+t.x1)/2<ad.x1+h).sort((a,b)=>a.yc-b.yc)[0];
+    if(!atm&&dep)atm=band.filter(t=>tmOf(t.t)&&t.x0>dep.x1&&t.yc>dep.yc).sort((a,b)=>a.x0-b.x0)[0];
+    const r={flt:fx.flt,dep:'',off:'',arr:'',on:'',date:'',crew:[],warn};
+    const hist=fltHist(normF({flt:fx.flt}).flt);
+    if(dep){const m=dep.t.match(depRe);r.dep=aptFix(m[1],hist&&hist.dep);r.off=tmOf(m[2])}
+    let A=null;
+    if(ad){const m=ad.t.match(dateRe);r.arr=aptFix(m[1],hist&&hist.arr);const d=+digs(m[2]),mo=monOf(m[3]),y=+digs(m[4]);
+      if(d>=1&&d<=31&&mo&&y>2000&&y<2100)A={y,mo,d}}
+    if(atm)r.on=tmOf(atm.t);
+    if(!r.dep&&hist)r.dep=hist.dep;if(!r.arr&&hist)r.arr=hist.arr;
+    /* tahmini blok: o seferin geçmişi, yoksa mesafeden (~780 km/sa + 25 dk) */
+    const km=r.dep&&r.arr?distKm(r.dep,r.arr):0,est=(hist&&hist.blk)||(km?Math.round(km/780*60+25):0);
+    if(r.off&&r.on&&est&&Math.abs(blockOf(r.off,r.on)-est)>Math.max(60,est*.25))r.on='';
+    if(r.off&&!r.on&&est){r.on=pad(Math.floor((toMin(r.off)+est)%1440/60))+':'+pad((toMin(r.off)+est)%60);r.estOn=true}
+    /* kalkış tarihi */
+    if(A&&r.off){const base=Date.UTC(A.y,A.mo-1,A.d),offM=toMin(r.off);let D=base+offM*6e4;
+      if(r.on&&!r.estOn){const Am=base+toMin(r.on)*6e4;if(D>Am)D-=864e5}
+      else if(est){if(D+est*6e4>=base+864e5)D-=864e5}
+      else if(offM>=22*60+30)D-=864e5; /* varış günü 22:30'dan sonra kalkış olamaz: bir önceki gün */
+      r.date=new Date(D).toISOString().slice(0,10)}
+    else if(r.off&&out.length&&out[out.length-1].date){const p=out[out.length-1];const pa=Date.parse(p.date+'T'+p.off+':00Z')+(blockOf(p.off,p.on)||(hist&&hist.blk)||0)*6e4;
+      let D=Date.parse(p.date+'T00:00:00Z')+toMin(r.off)*6e4;while(D<pa)D+=864e5;r.date=new Date(D).toISOString().slice(0,10)}
+    /* ekip: varış tarihinin sağındaki yazılar, alt satıra taşanlar dahil */
+    const cx=ad?ad.x1+h*.5:dep?dep.x1+h*6:w.x1+h*12,top=w.yc-h*1.3,bot=nx?nx.yc-h*.9:w.yc+h*4;
+    const cl=M.filter(t=>t.x0>=cx&&t.yc>=top&&t.yc<bot).sort((a,b)=>a.yc-b.yc||a.x0-b.x0);
+    const rows=[];for(const t of cl){const L=rows[rows.length-1];if(L&&Math.abs(L.yc-t.yc)<h*.6)L.t.push(t);else{if(L&&t.yc-L.yc>h*2)break;rows.push({yc:t.yc,t:[t]})}}
+    const ct=rows.map(L=>L.t.sort((a,b)=>a.x0-b.x0).map(t=>t.t).join(' ')).join(' ');
+    const names=[...ct.matchAll(/([A-ZÇĞİÖŞÜ][A-ZÇĞİÖŞÜ.\- ]{3,}?)\s*[)\]]?\s*\(\s*([A-Z0-9]{1,3})\s*\)?/g)].map(m=>m[1].replace(/[^A-ZÇĞİÖŞÜ ]/g,' ').replace(/\s+/g,' ').trim()).filter(n=>n.split(' ').length>=2);
+    if(names.length){r.crew=names;prevCrew=names}else if(/^_|^-/.test(ct.trim())||!ct.trim())r.crew=prevCrew;
+    const okA=c=>c&&(APT[c]||knownApt(c));
+if(exact?!(/^[A-Z]{3}$/.test(r.dep)&&/^[A-Z]{3}$/.test(r.arr)):(!okA(r.dep)||!okA(r.arr)))warn.push('meydan');if(!r.off)warn.push('kalkış saati');if(!r.on)warn.push('varış saati');else if(r.estOn)warn.push('varış saati tahmini');if(!r.date)warn.push('tarih');
+    out.push(r)});
+  /* aynı göreve ait ardışık ayaklarda varış = sonraki kalkış */
+  for(let i=1;i<out.length;i++){const a=out[i-1],b=out[i];if(a.arr&&!APT[a.arr]&&APT[b.dep]&&b.crew===a.crew)a.arr=b.dep;if(b.dep&&!APT[b.dep]&&APT[a.arr]&&b.crew===a.crew)b.dep=a.arr}
+  const okA=c=>c&&(APT[c]||knownApt(c));
+  for(let i=0;i<out.length;i++){const r=out[i];if(okA(r.arr))continue;let j=i;while(j>0&&out[j-1].crew===r.crew&&r.crew.length)j--;
+    if(j<i&&okA(out[j].dep)&&(!out[i+1]||out[i+1].crew!==r.crew)){r.arr=out[j].dep;r.warn=r.warn.filter(w=>w!=='meydan');
+      const km=distKm(r.dep,r.arr);if(!r.on&&r.off&&km){const e=Math.round(km/780*60+25);r.on=pad(Math.floor((toMin(r.off)+e)%1440/60))+':'+pad((toMin(r.off)+e)%60);r.estOn=true;r.warn=r.warn.map(w=>w==='varış saati'?'varış saati tahmini':w)}}}
+  const seen=new Set();return out.filter(r=>{const k=r.date+r.flt+r.dep;if(seen.has(k))return false;seen.add(k);return true})}
+/* İsim eşleştirme: kayıtlı pilotlara (Türkçe harf ve küçük okuma hataları farketmez) */
+function matchPilot(n){const k=fold(n);if(!k)return '';let best=null,bd=99;
+  for(const p of pilots){const pk=fold(p.name);if(!pk||pk==='self')continue;const d=lev(pk,k);if(d<bd){bd=d;best=p}}
+  return best&&bd<=Math.max(1,Math.floor(k.length*.12))?best.name:titleTR(n)}
+const rosterExists=x=>flights.find(f=>!f.sim&&f.date&&x.date&&Math.abs(Date.parse(f.date)-Date.parse(x.date))<=864e5&&
+  ((f.flt&&f.flt===normF({flt:x.flt}).flt)||(f.date===x.date&&f.dep===x.dep&&f.arr===x.arr)));
+function rosterDialog(list){return new Promise(res=>{
+  const ov=document.createElement('div');ov.className='pinov';
+  const now=Date.now();
+  ov.innerHTML=`<div class="pinbox rdlg" role="dialog" aria-modal="true"><b>Programdan ${list.length} uçuş okundu</b>
+    <p class="meta">Eklenecekleri işaretle. Henüz uçulmamış olanlar <b>planlı</b> eklenir; kalkış saati geçince normal uçuşa döner. Okunanları kontrol et, yanlış olanı kutuda düzelt.</p>
+    <div class="list">${list.map((x,i)=>{const ex=rosterExists(x),past=x.date&&Date.parse(x.date+'T'+(x.off||'00:00')+':00Z')<now;
+      return `<div class="rrow${ex?' rex':''}" data-i="${i}"><label class="rchk"><input type="checkbox" ${ex?'disabled':past?'':'checked'}></label>
+      <div class="rf"><div class="rl"><input type="date" class="r_date" value="${esc(x.date)}"><input class="r_flt" value="${esc(x.flt)}" autocapitalize="characters" aria-label="Sefer no"></div>
+      <div class="rl"><input class="r_dep code" value="${esc(x.dep)}" maxlength="4" autocapitalize="characters" aria-label="Kalkış"><input class="r_off" value="${esc(x.off)}" inputmode="numeric" maxlength="5" placeholder="SS:DD" aria-label="Kalkış saati"><span class="ar">→</span><input class="r_arr code" value="${esc(x.arr)}" maxlength="4" autocapitalize="characters" aria-label="Varış"><input class="r_on" value="${esc(x.on)}" inputmode="numeric" maxlength="5" placeholder="SS:DD" aria-label="Varış saati"></div>
+      <div class="rm">${ex?'<span>Zaten kayıtlı</span>':past?'<span>Geçmiş tarih · kayıtta yok</span>':''}${x.crew.length?`<span>${esc(x.crew.map((c,i)=>i?matchPilot(c):'Sen').join(', '))}</span>`:''}${x.warn.length?`<span class="rw">Kontrol et: ${esc(x.warn.join(', '))}</span>`:''}</div></div></div>`}).join('')}</div>
+    <div style="display:flex;gap:8px"><button type="button" class="btn ghost" id="rno" style="flex:1">Vazgeç</button><button type="button" class="btn" id="ryes" style="flex:2">Ekle</button></div></div>`;
+  document.body.appendChild(ov);
+  const yes=ov.querySelector('#ryes'),cnt=()=>{const n=ov.querySelectorAll('.rchk input:checked').length;yes.textContent=n?n+' uçuşu ekle':'Eklenecek uçuş yok';yes.disabled=!n};cnt();
+  ov.querySelectorAll('.rchk input').forEach(i=>i.onchange=cnt);
+  ov.querySelector('#rno').onclick=()=>{ov.remove();res(null)};
+  yes.onclick=()=>{const v=(r,c)=>r.querySelector(c).value.trim();
+    const pick=[...ov.querySelectorAll('.rrow')].filter(r=>r.querySelector('.rchk input').checked).map(r=>({...list[+r.dataset.i],date:v(r,'.r_date'),flt:v(r,'.r_flt').toUpperCase(),dep:v(r,'.r_dep').toUpperCase(),off:v(r,'.r_off'),arr:v(r,'.r_arr').toUpperCase(),on:v(r,'.r_on')}));
+    pick.forEach(x=>{x.off=tmOf(x.off)||x.off;x.on=tmOf(x.on)||x.on});
+    const bad=pick.find(x=>!x.date||!x.dep||!x.arr||!tmOf(x.off)||(x.on&&!tmOf(x.on)));if(bad){toast('Kontrol et: '+(bad.flt||'')+' — tarih, meydanlar ve saatler (SS:DD) doğru olmalı.');return}
+    ov.remove();res(pick)};
+})}
+async function addRosterFlights(pick,all){let n=0;const last=flights.find(x=>!x.sim)||{};
+  for(const x of pick){if(rosterExists(x))continue;const flt=normF({flt:x.flt}).flt,hist=fltHist(flt);
+    const crew=x.crew.map((c,i)=>i===0?'SELF':matchPilot(c)),extra=crew.slice(4);
+    const f=normF({id:newId('f'),date:x.date,flt,dep:x.dep,arr:x.arr,off:x.off,on:x.on,blk:blockOf(x.off,x.on),ac:(hist&&hist.ac)||last.ac||'',reg:'',role:'CPT',pf:'FO',
+      p1:crew[0]||'SELF',p2:crew[1]||'',p3:crew[2]||'',p4:crew[3]||'',js:'',ins:'',rem:extra.length?'Diğer ekip: '+extra.join(', '):''});
+    mark('f',f.id,f);flights.push(f);n++}
+  /* elle girilmiş ama sefer numarası boş kalmış uçuşa numarayı yaz */
+  for(const x of (all||pick)){const e=rosterExists(x);if(e&&!e.flt){e.flt=normF({flt:x.flt}).flt;mark('f',e.id,e)}}
+  sortF();await save();fillLists();return n}
+/* Dosyayı (PDF ya da resim) oku, önizlet, ekle. Programda uçuş bulamazsa false döner */
+async function importRoster(file,quiet){
+  const ov=document.createElement('div');ov.className='pinov';ov.innerHTML='<div class="pinbox"><b>Program okunuyor…</b><p class="meta" id="rpct">Bu biraz sürebilir.</p></div>';document.body.appendChild(ov);
+  const pct=p=>{const e=ov.querySelector('#rpct');if(e)e.textContent='Okunuyor… %'+p};
+  let list=[];
+  try{let tok;if(isPdf(file)){tok=await pdfTokens(file,pct);tok.exact=tok.every(t=>!t.ocr)}else{const o=await ocrImage(await rosterCanvas(file),pct,{roster:true});tok=o.words||[]}
+    list=parseRoster(tok,tok.exact)}
+  catch(e){ov.remove();toast(isPdf(file)?'PDF okunamadı. İnternet bağlantısını kontrol edip tekrar dene.':'Resim okunamadı.');return true}
+  ov.remove();
+  if(!list.length){if(!quiet)toast('Bu dosyada programdan uçuş bulunamadı. Aylık uçuş programının PDF\'ini ya da ekran görüntüsünü seç.');return false}
+  const pick=await rosterDialog(list);
+  if(pick&&pick.length){const n=await addRosterFlights(pick,list);toast(n?n+' uçuş eklendi.':'Yeni uçuş eklenmedi (hepsi zaten kayıtlı).');if(view==='list')render();else if(view==='editFlight')back();else go('list')}
+  return true}
 function titleTR(s){return String(s||'').toLowerCase().split(' ').map(w=>w?w[0].toUpperCase()+w.slice(1):w).join(' ')}
 function mapCrew(c){
   const s=sic0(c.sicil), me=pilots.find(p=>fold(p.name)==='self');
@@ -1017,7 +1202,7 @@ async function cropByLines(img,lines,crew){
 const crewOf=f=>[f.p1,f.p2,f.p3,f.p4,f.js,f.ins];
 const SLOTS=['p1','p2','p3','p4','js','ins'];
 /* Uçuştaki kişi: seçilmiş kayıt (f.pid) varsa o, yoksa isimden. Aynı isimli iki pilotta eski uçuşlar ikisinde de görünür; uçuşa girip doğru kişiyi seçince ayrılır. */
-function crewIndex(){const m=new Map(),inc=(k,f)=>{const e=m.get(k)||{n:0,m:0,d:''};e.n++;e.m+=f.blk||0;if(f.date>e.d)e.d=f.date;m.set(k,e)};
+function crewIndex(){const flights=flownF();const m=new Map(),inc=(k,f)=>{const e=m.get(k)||{n:0,m:0,d:''};e.n++;e.m+=f.blk||0;if(f.date>e.d)e.d=f.date;m.set(k,e)};
   for(const f of flights){let me=false;const seen=new Set(); /* aynı kişi bir uçuşta iki koltukta yazılı olsa da bir kez sayılır */
     for(const s of SLOTS){const v=String(f[s]||'').trim();if(!v)continue;const k=fold(v);if(k==='self'){me=true;continue} /* SELF: her uçuş bir kez sayılır */
       const id=f.pid&&f.pid[s],key=id||(k?'n:'+k:'');if(key&&!seen.has(key)){seen.add(key);inc(key,f)}}
@@ -1205,7 +1390,7 @@ async function importCockpit(file){
 
 /* ---------- Uçaklar: tesciller uçuşlardan çıkar, notlar eşitlenir ---------- */
 let planeQuery='',planeShown=80;
-function planeList(){
+function planeList(){const flights=flownF();
   const m=new Map();
   for(const f of flights){if(f.sim||!f.reg||/^Z+$/.test(f.reg)||/notail/i.test(f.reg))continue;
     const e=m.get(f.reg)||{reg:f.reg,ac:'',n:0,last:'',m:0};e.n++;e.m+=f.blk||0;if(f.date>=e.last){e.last=f.date;e.ac=f.ac||e.ac}m.set(f.reg,e)}
@@ -1230,7 +1415,7 @@ function renderPlanes(){
   const aq=$('#aq');aq.oninput=()=>{planeQuery=aq.value;planeShown=80;renderPlanes();const e=$('#aq');e.focus();e.setSelectionRange(e.value.length,e.value.length)};
   draw()}
 /* Uçak (tescil) kartı: o uçakla uçuşların özeti, gidilen meydanlar, birlikte uçulan pilotlar, notlar */
-function editPlane(id){
+function editPlane(id){const flights=flownF();
   view='editPlane';$('#fab').hidden=true;window.scrollTo(0,0);document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v==='planes'));
   const e=planeList().find(x=>x.reg===id)||{reg:id,ac:'',n:0,last:'',m:0,note:''};
   const fl=flights.filter(f=>!f.sim&&f.reg===id).sort((a,b)=>b.date.localeCompare(a.date)||String(b.off||'').localeCompare(String(a.off||'')));
@@ -1265,7 +1450,7 @@ function editPlane(id){
     planes=planes.filter(x=>x.id!==id);planes.push(p);mark('a',id,p);await save();toast('Kaydedildi')}}
 
 /* ---------- Meydan notları ---------- */
-const AP_GEO='ADA,36.98,35.28,792;ADB,38.29,27.16,792;ADF,37.73,38.47,792;AJI,39.65,43.03,792;ASR,38.77,35.50,792;AYT,36.90,30.80,792;BAL,37.93,41.12,792;BGG,38.86,40.59,792;BJV,37.25,27.66,792;COV,36.90,35.06,792;DIY,37.89,40.20,792;DLM,36.71,28.79,792;DNZ,37.79,29.70,792;EDO,39.55,27.01,792;ERC,39.71,39.53,792;ERZ,39.96,41.17,792;ESB,40.13,32.99,792;EZS,38.61,39.29,792;GNY,37.45,38.90,792;GZT,36.95,37.48,792;HTY,36.36,36.28,792;IGD,39.98,43.88,792;ISE,37.86,30.37,792;ISL,40.98,28.82,792;IST,41.26,28.74,792;KCM,37.54,36.95,792;KFS,41.31,33.80,792;KSY,40.56,43.12,792;KYA,37.98,32.56,792;KZR,39.11,30.13,792;MLX,38.44,38.09,792;MQM,37.22,40.63,792;MSR,38.75,41.66,792;MZH,40.83,35.52,792;NAV,38.77,34.53,792;NKT,37.36,42.06,792;NOP,42.02,35.07,792;OGU,40.97,38.08,792;SAW,40.90,29.31,792;SZF,41.25,36.57,792;TZX,40.99,39.79,792;UAB,37.00,35.43,792;VAN,38.47,43.33,792;VAS,39.81,36.90,792;YEI,40.26,29.56,792;ECN,35.15,33.50,K;ABJ,5.26,-3.93,384;ABV,9.01,7.26,566;ACC,5.61,-0.17,288;ADD,8.98,38.80,231;ADE,12.83,45.03,887;AGP,36.67,-4.50,724;ALA,43.35,77.04,398;ALG,36.69,3.22,012;ALP,36.18,37.22,760;AMM,31.72,35.99,400;AMS,52.31,4.76,528;AQJ,29.61,35.02,400;ARN,59.65,17.92,752;ASB,37.99,58.36,795;ASM,15.29,38.91,232;ATH,37.94,23.94,300;ATL,33.64,-84.43,840;AWZ,31.34,48.76,364;BAH,26.27,50.63,048;BCN,41.30,2.08,724;BEG,44.82,20.31,688;BEN,32.10,20.27,434;BER,52.37,13.50,276;BEY,33.82,35.49,422;BFI,47.53,-122.30,840;BGW,33.26,44.23,368;BHX,52.45,-1.75,826;BIO,43.30,-2.91,724;BJL,13.34,-16.65,270;BKK,13.69,100.75,764;BKO,12.53,-7.95,466;BLL,55.74,9.15,208;BLQ,44.53,11.29,380;BLR,13.20,77.71,356;BOD,44.83,-0.72,250;BOM,19.09,72.87,356;BOS,42.36,-71.01,840;BRI,41.14,16.76,380;BRU,50.90,4.48,056;BSL,47.59,7.53,756;BSR,30.55,47.66,368;BUD,47.44,19.26,348;BUS,41.60,41.60,268;CAI,30.12,31.41,818;CDG,49.01,2.55,250;CGK,-6.13,106.66,360;CGN,50.87,7.14,276;CGO,34.52,113.84,156;CKY,9.58,-13.61,324;CMB,7.18,79.88,144;CND,44.36,28.49,642;COO,6.36,2.38,204;CPH,55.62,12.66,208;CPT,-33.97,18.60,710;CTA,37.47,15.07,380;CZL,36.28,6.62,012;DAC,23.84,90.40,050;DAM,33.41,36.52,760;DAR,-6.88,39.20,834;DEL,28.56,77.10,356;DEN,39.86,-104.67,840;DKR,14.74,-17.49,686;DLA,4.01,9.72,120;DME,55.41,37.91,643;DMM,26.47,49.80,682;DOH,25.27,51.61,634;DOK,48.07,37.74,804;DSS,14.67,-17.07,686;DUB,53.43,-6.27,372;DUR,-29.61,31.12,710;DUS,51.29,6.77,276;DWC,24.90,55.16,784;DXB,25.25,55.36,784;DYU,38.54,68.83,762;EBB,0.04,32.44,800;EBL,36.24,43.96,368;EDI,55.95,-3.37,826;ELQ,26.30,43.77,682;EWR,40.69,-74.17,840;FCO,41.80,12.25,380;FDH,47.67,9.51,276;FIH,-4.39,15.44,180;FNA,8.62,-13.20,694;FRA,50.03,8.56,276;FRU,43.06,74.48,417;GOT,57.66,12.28,752;GQNN,18.10,-15.95,478;GRU,-23.43,-46.47,076;GVA,46.24,6.11,756;GYD,40.47,50.05,031;HAJ,52.46,9.69,276;HAM,53.63,9.99,276;HAN,21.22,105.81,704;HAS,27.44,41.69,682;HEL,60.32,24.96,246;HKG,22.31,113.92,344;HKT,8.11,98.32,764;HRG,27.18,33.80,818;HRK,49.92,36.29,804;HSA,43.31,68.55,398;HYD,17.24,78.43,356;IFN,32.75,51.86,364;IKA,35.42,51.15,364;ISB,33.55,72.83,586;JED,21.68,39.16,682;JFK,40.64,-73.78,840;JIB,11.55,43.16,262;JNB,-26.14,28.25,710;JRO,-3.43,37.07,834;KAN,12.05,8.52,566;KBL,34.57,69.21,004;KBP,50.35,30.89,804;KGL,-1.97,30.14,646;KHI,24.91,67.16,586;KIV,46.93,28.93,498;KRR,45.03,39.17,643;KRT,15.59,32.55,729;KTM,27.70,85.36,524;KUL,2.75,101.71,458;KUN,54.96,24.08,440;KVD,40.74,46.32,031;KWI,29.24,47.97,414;KZN,55.61,49.28,643;LAD,-8.86,13.23,024;LBV,0.46,9.41,266;LED,59.80,30.26,643;LEJ,51.42,12.24,276;LGW,51.15,-0.19,826;LHE,31.52,74.40,586;LHR,51.47,-0.45,826;LIS,38.77,-9.13,620;LJU,46.22,14.46,705;LOS,6.58,3.32,566;LUX,49.63,6.21,442;LWO,49.81,23.96,804;LYS,45.73,5.08,250;MAA,12.99,80.17,356;MAD,40.47,-3.56,724;MAN,53.35,-2.27,826;MBA,-4.03,39.59,404;MCT,23.59,58.28,512;MED,24.55,39.70,682;MFM,22.15,113.59,446;MGQ,2.01,45.30,706;MHD,36.24,59.64,364;MLA,35.86,14.48,470;MLE,4.19,73.53,462;MRA,32.33,15.06,434;MRS,43.44,5.22,250;MRU,-20.43,57.68,480;MSQ,53.88,28.03,112;MUC,48.35,11.79,276;MXP,45.63,8.72,380;NAJ,39.19,45.46,031;NBO,-1.32,36.93,404;NCE,43.66,7.22,250;NDJ,12.13,15.03,148;NIM,13.48,2.18,562;NJF,31.99,44.40,368;NKC,18.31,-15.97,478;NQZ,51.02,71.47,398;NSI,3.72,11.55,120;NUE,49.50,11.08,276;ODS,46.43,30.68,804;OPO,41.24,-8.68,620;ORD,41.98,-87.90,840;ORN,35.62,-0.62,012;OSB,36.31,43.15,368;OSL,60.19,11.10,578;OTP,44.57,26.09,642;OUA,12.35,-1.51,854;OVB,55.01,82.65,643;OZH,47.87,35.32,804;PRG,50.10,14.26,203;PRN,42.57,21.04,X;PVG,31.14,121.81,156;RAK,31.61,-8.04,504;RIX,56.92,23.97,428;RTM,51.96,4.44,528;RUH,24.96,46.70,682;SAH,15.48,44.22,887;SCL,-33.39,-70.79,152;SEA,47.45,-122.31,840;SEZ,-4.67,55.52,690;SFO,37.62,-122.38,840;SGN,10.82,106.66,704;SIN,1.36,103.99,702;SIP,44.69,33.98,804;SJJ,43.82,18.33,070;SKG,40.52,22.97,300;SKP,41.96,21.62,807;SOF,42.70,23.41,100;SSH,27.98,34.39,818;STN,51.89,0.24,826;STR,48.69,9.22,276;SVO,55.97,37.41,643;SVX,56.74,60.80,643;SYD,-33.95,151.18,036;SYZ,29.54,52.59,364;SZX,22.64,113.81,156;TAS,41.26,69.28,860;TBS,41.67,44.95,268;TBZ,38.13,46.24,364;TGD,42.36,19.25,499;TIA,41.41,19.72,008;TIF,21.48,40.54,682;TIP,32.66,13.16,434;TLL,59.41,24.83,233;TLV,32.01,34.89,376;TNR,-18.80,47.48,450;TPE,25.08,121.23,158;TSE,51.02,71.47,398;TUN,36.85,10.23,788;TXL,52.56,13.29,276;UBN,47.65,106.82,496;UFA,54.56,55.87,643;ULN,47.84,106.77,496;VAR,43.23,27.83,100;VCE,45.51,12.35,380;VIE,48.11,16.57,040;VKO,55.60,37.27,643;VLC,39.49,-0.48,724;VNO,54.64,25.29,440;VRN,45.40,10.89,380;WAW,52.17,20.97,616;YYR,53.32,-60.43,124;ZAG,45.74,16.07,191;ZNZ,-6.22,39.22,834;ZRH,47.46,8.55,756';
+const AP_GEO='DPS,-8.75,115.17,360;ADA,36.98,35.28,792;ADB,38.29,27.16,792;ADF,37.73,38.47,792;AJI,39.65,43.03,792;ASR,38.77,35.50,792;AYT,36.90,30.80,792;BAL,37.93,41.12,792;BGG,38.86,40.59,792;BJV,37.25,27.66,792;COV,36.90,35.06,792;DIY,37.89,40.20,792;DLM,36.71,28.79,792;DNZ,37.79,29.70,792;EDO,39.55,27.01,792;ERC,39.71,39.53,792;ERZ,39.96,41.17,792;ESB,40.13,32.99,792;EZS,38.61,39.29,792;GNY,37.45,38.90,792;GZT,36.95,37.48,792;HTY,36.36,36.28,792;IGD,39.98,43.88,792;ISE,37.86,30.37,792;ISL,40.98,28.82,792;IST,41.26,28.74,792;KCM,37.54,36.95,792;KFS,41.31,33.80,792;KSY,40.56,43.12,792;KYA,37.98,32.56,792;KZR,39.11,30.13,792;MLX,38.44,38.09,792;MQM,37.22,40.63,792;MSR,38.75,41.66,792;MZH,40.83,35.52,792;NAV,38.77,34.53,792;NKT,37.36,42.06,792;NOP,42.02,35.07,792;OGU,40.97,38.08,792;SAW,40.90,29.31,792;SZF,41.25,36.57,792;TZX,40.99,39.79,792;UAB,37.00,35.43,792;VAN,38.47,43.33,792;VAS,39.81,36.90,792;YEI,40.26,29.56,792;ECN,35.15,33.50,K;ABJ,5.26,-3.93,384;ABV,9.01,7.26,566;ACC,5.61,-0.17,288;ADD,8.98,38.80,231;ADE,12.83,45.03,887;AGP,36.67,-4.50,724;ALA,43.35,77.04,398;ALG,36.69,3.22,012;ALP,36.18,37.22,760;AMM,31.72,35.99,400;AMS,52.31,4.76,528;AQJ,29.61,35.02,400;ARN,59.65,17.92,752;ASB,37.99,58.36,795;ASM,15.29,38.91,232;ATH,37.94,23.94,300;ATL,33.64,-84.43,840;AWZ,31.34,48.76,364;BAH,26.27,50.63,048;BCN,41.30,2.08,724;BEG,44.82,20.31,688;BEN,32.10,20.27,434;BER,52.37,13.50,276;BEY,33.82,35.49,422;BFI,47.53,-122.30,840;BGW,33.26,44.23,368;BHX,52.45,-1.75,826;BIO,43.30,-2.91,724;BJL,13.34,-16.65,270;BKK,13.69,100.75,764;BKO,12.53,-7.95,466;BLL,55.74,9.15,208;BLQ,44.53,11.29,380;BLR,13.20,77.71,356;BOD,44.83,-0.72,250;BOM,19.09,72.87,356;BOS,42.36,-71.01,840;BRI,41.14,16.76,380;BRU,50.90,4.48,056;BSL,47.59,7.53,756;BSR,30.55,47.66,368;BUD,47.44,19.26,348;BUS,41.60,41.60,268;CAI,30.12,31.41,818;CDG,49.01,2.55,250;CGK,-6.13,106.66,360;CGN,50.87,7.14,276;CGO,34.52,113.84,156;CKY,9.58,-13.61,324;CMB,7.18,79.88,144;CND,44.36,28.49,642;COO,6.36,2.38,204;CPH,55.62,12.66,208;CPT,-33.97,18.60,710;CTA,37.47,15.07,380;CZL,36.28,6.62,012;DAC,23.84,90.40,050;DAM,33.41,36.52,760;DAR,-6.88,39.20,834;DEL,28.56,77.10,356;DEN,39.86,-104.67,840;DKR,14.74,-17.49,686;DLA,4.01,9.72,120;DME,55.41,37.91,643;DMM,26.47,49.80,682;DOH,25.27,51.61,634;DOK,48.07,37.74,804;DSS,14.67,-17.07,686;DUB,53.43,-6.27,372;DUR,-29.61,31.12,710;DUS,51.29,6.77,276;DWC,24.90,55.16,784;DXB,25.25,55.36,784;DYU,38.54,68.83,762;EBB,0.04,32.44,800;EBL,36.24,43.96,368;EDI,55.95,-3.37,826;ELQ,26.30,43.77,682;EWR,40.69,-74.17,840;FCO,41.80,12.25,380;FDH,47.67,9.51,276;FIH,-4.39,15.44,180;FNA,8.62,-13.20,694;FRA,50.03,8.56,276;FRU,43.06,74.48,417;GOT,57.66,12.28,752;GQNN,18.10,-15.95,478;GRU,-23.43,-46.47,076;GVA,46.24,6.11,756;GYD,40.47,50.05,031;HAJ,52.46,9.69,276;HAM,53.63,9.99,276;HAN,21.22,105.81,704;HAS,27.44,41.69,682;HEL,60.32,24.96,246;HKG,22.31,113.92,344;HKT,8.11,98.32,764;HRG,27.18,33.80,818;HRK,49.92,36.29,804;HSA,43.31,68.55,398;HYD,17.24,78.43,356;IFN,32.75,51.86,364;IKA,35.42,51.15,364;ISB,33.55,72.83,586;JED,21.68,39.16,682;JFK,40.64,-73.78,840;JIB,11.55,43.16,262;JNB,-26.14,28.25,710;JRO,-3.43,37.07,834;KAN,12.05,8.52,566;KBL,34.57,69.21,004;KBP,50.35,30.89,804;KGL,-1.97,30.14,646;KHI,24.91,67.16,586;KIV,46.93,28.93,498;KRR,45.03,39.17,643;KRT,15.59,32.55,729;KTM,27.70,85.36,524;KUL,2.75,101.71,458;KUN,54.96,24.08,440;KVD,40.74,46.32,031;KWI,29.24,47.97,414;KZN,55.61,49.28,643;LAD,-8.86,13.23,024;LBV,0.46,9.41,266;LED,59.80,30.26,643;LEJ,51.42,12.24,276;LGW,51.15,-0.19,826;LHE,31.52,74.40,586;LHR,51.47,-0.45,826;LIS,38.77,-9.13,620;LJU,46.22,14.46,705;LOS,6.58,3.32,566;LUX,49.63,6.21,442;LWO,49.81,23.96,804;LYS,45.73,5.08,250;MAA,12.99,80.17,356;MAD,40.47,-3.56,724;MAN,53.35,-2.27,826;MBA,-4.03,39.59,404;MCT,23.59,58.28,512;MED,24.55,39.70,682;MFM,22.15,113.59,446;MGQ,2.01,45.30,706;MHD,36.24,59.64,364;MLA,35.86,14.48,470;MLE,4.19,73.53,462;MRA,32.33,15.06,434;MRS,43.44,5.22,250;MRU,-20.43,57.68,480;MSQ,53.88,28.03,112;MUC,48.35,11.79,276;MXP,45.63,8.72,380;NAJ,39.19,45.46,031;NBO,-1.32,36.93,404;NCE,43.66,7.22,250;NDJ,12.13,15.03,148;NIM,13.48,2.18,562;NJF,31.99,44.40,368;NKC,18.31,-15.97,478;NQZ,51.02,71.47,398;NSI,3.72,11.55,120;NUE,49.50,11.08,276;ODS,46.43,30.68,804;OPO,41.24,-8.68,620;ORD,41.98,-87.90,840;ORN,35.62,-0.62,012;OSB,36.31,43.15,368;OSL,60.19,11.10,578;OTP,44.57,26.09,642;OUA,12.35,-1.51,854;OVB,55.01,82.65,643;OZH,47.87,35.32,804;PRG,50.10,14.26,203;PRN,42.57,21.04,X;PVG,31.14,121.81,156;RAK,31.61,-8.04,504;RIX,56.92,23.97,428;RTM,51.96,4.44,528;RUH,24.96,46.70,682;SAH,15.48,44.22,887;SCL,-33.39,-70.79,152;SEA,47.45,-122.31,840;SEZ,-4.67,55.52,690;SFO,37.62,-122.38,840;SGN,10.82,106.66,704;SIN,1.36,103.99,702;SIP,44.69,33.98,804;SJJ,43.82,18.33,070;SKG,40.52,22.97,300;SKP,41.96,21.62,807;SOF,42.70,23.41,100;SSH,27.98,34.39,818;STN,51.89,0.24,826;STR,48.69,9.22,276;SVO,55.97,37.41,643;SVX,56.74,60.80,643;SYD,-33.95,151.18,036;SYZ,29.54,52.59,364;SZX,22.64,113.81,156;TAS,41.26,69.28,860;TBS,41.67,44.95,268;TBZ,38.13,46.24,364;TGD,42.36,19.25,499;TIA,41.41,19.72,008;TIF,21.48,40.54,682;TIP,32.66,13.16,434;TLL,59.41,24.83,233;TLV,32.01,34.89,376;TNR,-18.80,47.48,450;TPE,25.08,121.23,158;TSE,51.02,71.47,398;TUN,36.85,10.23,788;TXL,52.56,13.29,276;UBN,47.65,106.82,496;UFA,54.56,55.87,643;ULN,47.84,106.77,496;VAR,43.23,27.83,100;VCE,45.51,12.35,380;VIE,48.11,16.57,040;VKO,55.60,37.27,643;VLC,39.49,-0.48,724;VNO,54.64,25.29,440;VRN,45.40,10.89,380;WAW,52.17,20.97,616;YYR,53.32,-60.43,124;ZAG,45.74,16.07,191;ZNZ,-6.22,39.22,834;ZRH,47.46,8.55,756';
 const CN_TR={'792':'Türkiye','K':'KKTC','X':'Kosova','384':'Fildişi Sahili','566':'Nijerya','288':'Gana','231':'Etiyopya','887':'Yemen','724':'İspanya','398':'Kazakistan','012':'Cezayir','760':'Suriye','400':'Ürdün','528':'Hollanda','752':'İsveç','795':'Türkmenistan','232':'Eritre','300':'Yunanistan','840':'ABD','364':'İran','048':'Bahreyn','688':'Sırbistan','434':'Libya','276':'Almanya','422':'Lübnan','368':'Irak','826':'Birleşik Krallık','270':'Gambiya','764':'Tayland','466':'Mali','208':'Danimarka','380':'İtalya','356':'Hindistan','250':'Fransa','056':'Belçika','756':'İsviçre','348':'Macaristan','268':'Gürcistan','818':'Mısır','360':'Endonezya','156':'Çin','324':'Gine','144':'Sri Lanka','642':'Romanya','204':'Benin','710':'Güney Afrika','050':'Bangladeş','834':'Tanzanya','686':'Senegal','120':'Kamerun','643':'Rusya','682':'Suudi Arabistan','634':'Katar','804':'Ukrayna','372':'İrlanda','784':'BAE','762':'Tacikistan','800':'Uganda','180':'Kongo DC','694':'Sierra Leone','417':'Kırgızistan','478':'Moritanya','076':'Brezilya','031':'Azerbaycan','704':'Vietnam','246':'Finlandiya','344':'Hong Kong','586':'Pakistan','262':'Cibuti','004':'Afganistan','646':'Ruanda','498':'Moldova','729':'Sudan','524':'Nepal','458':'Malezya','440':'Litvanya','414':'Kuveyt','024':'Angola','266':'Gabon','705':'Slovenya','620':'Portekiz','442':'Lüksemburg','404':'Kenya','512':'Umman','446':'Makao','706':'Somali','470':'Malta','462':'Maldivler','480':'Mauritius','112':'Belarus','148':'Çad','562':'Nijer','578':'Norveç','854':'Burkina Faso','203':'Çekya','504':'Fas','428':'Letonya','152':'Şili','690':'Seyşeller','702':'Singapur','070':'Bosna-Hersek','807':'Kuzey Makedonya','100':'Bulgaristan','036':'Avustralya','860':'Özbekistan','499':'Karadağ','008':'Arnavutluk','233':'Estonya','376':'İsrail','450':'Madagaskar','158':'Tayvan','788':'Tunus','496':'Moğolistan','040':'Avusturya','616':'Polonya','124':'Kanada','191':'Hırvatistan'};
 /* ---------- Harita: gidilen ülkeler ve meydanlar ---------- */
 /* Ülke sınırları ilk açılışta internetten bir kez indirilir (world-atlas, Natural Earth), sonra önbellekten çalışır */
@@ -1284,7 +1469,7 @@ let apGeo=null;
 function apGeoMap(){if(apGeo)return apGeo;apGeo={};AP_GEO.split(';').forEach(s=>{const[c,la,lo,cc]=s.split(',');apGeo[c]={la:+la,lo:+lo,cc}});return apGeo}
 /* Harita şeklindeki ülke anahtarı: ISO sayısal kod; kodu olmayanlar adla */
 function featKey(f){const n=f.properties&&f.properties.name;return n==='N. Cyprus'?'K':n==='Kosovo'?'X':f.id||({France:'250',Norway:'578'})[n]||null}
-function mapStats(){const G=apGeoMap(),ap={},co={},rt={};const nap=new Set();
+function mapStats(){const flights=flownF();const G=apGeoMap(),ap={},co={},rt={};const nap=new Set();
   for(const f of flights){if(f.sim)continue;
     {const a=String(f.dep||'').trim().toUpperCase(),b=String(f.arr||'').trim().toUpperCase();if(a&&b&&a!==b&&G[a]&&G[b]){const k=a<b?a+'-'+b:b+'-'+a,r=rt[k]||(rt[k]={a:a<b?a:b,b:a<b?b:a,n:0,last:''});r.n++;if(f.date>r.last)r.last=f.date}}
     for(const k of ['dep','arr']){const c=String(f[k]||'').trim().toUpperCase();if(!c)continue;const g=G[c];if(!g){nap.add(c);continue}
@@ -1422,7 +1607,7 @@ function logRow(f){const r=nightOf(f),cpt=f.role==='CPT',ldg=f.pf==='SELF';
   return{f,mp:f.blk||0,tot:f.blk||0,ld:ldg&&!(r&&r.ln)?1:0,ln:ldg&&r&&r.ln?1:0,night:r?r.n:0,ifr:f.blk||0,pic:cpt?f.blk||0:0,cop:cpt?0:f.blk||0,picName:pic}}
 const PDF_SUM=['mp','tot','ld','ln','night','ifr','pic','cop','fstd'];
 function addSum(a,r){for(const k of PDF_SUM)a[k]=(a[k]||0)+(r[k]||0);return a}
-function buildLogbookPdf(from,to){
+function buildLogbookPdf(from,to){const flights=flownF();
   const asc=[...flights].filter(f=>f.date).sort((a,b)=>a.date.localeCompare(b.date)||String(a.off||'').localeCompare(String(b.off||'')));
   const carry={};asc.filter(f=>f.date<from).forEach(f=>addSum(carry,logRow(f)));
   const rows=asc.filter(f=>f.date>=from&&f.date<=to).map(logRow);
@@ -1456,7 +1641,7 @@ const EARTH_KM=40075,MOON_KM=384400;
 function fmtInt(n){return Math.round(n).toLocaleString('tr-TR')}
 /* ---------- Meydan kartı ---------- */
 function aptNotes(code){const c=fold(code),nm=fold(APT[code]||'#');return notes.filter(n=>{const a=fold(n.apt);return a===c||a===nm||a.split(/[\s,/·-]+/).includes(c)})}
-function aptCard(code){
+function aptCard(code){const flights=flownF();
   code=String(code||'').toUpperCase();view='apt';$('#fab').hidden=true;window.scrollTo(0,0);
   const G=apGeoMap(),g=G[code],icao=AP_ICAO[code];
   setHeader(code+(APT[code]?' · '+APT[code]:''),true);
