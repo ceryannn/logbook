@@ -31,6 +31,7 @@ header{position:sticky;top:0;z-index:5;background:var(--accent);color:var(--acce
 header h1{font-size:18px;margin:0;flex:1;letter-spacing:.02em}
 header button{background:transparent;border:0;color:inherit;font-size:15px;padding:6px 4px}
 #sync{background:rgba(255,255,255,.18);border-radius:999px;padding:4px 10px;font:600 12px var(--sans);white-space:nowrap}
+#undo{display:flex;align-items:center;justify-content:center;width:34px;height:30px;padding:0;margin-right:6px;border-radius:999px;background:rgba(255,255,255,.18)}#undo[hidden]{display:none}#undo svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 #sync.err{background:var(--red);color:#fff}
 main{padding:12px max(16px,env(safe-area-inset-right,0px)) calc(84px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));max-width:720px;margin:0 auto}
 nav{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--card);border-top:1px solid var(--line);
@@ -185,7 +186,7 @@ a.btn{display:inline-block;text-align:center;text-decoration:none}
 .metar pre{margin:0;white-space:pre-wrap;word-break:break-word;font:500 14px/1.5 var(--mono);color:var(--fg)}.metarb{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.metarb .btn{width:auto;margin:0;padding:8px 12px;font-size:13px;text-decoration:none}
 .maptip .tlink{margin-top:4px;font-weight:700;color:#ffd27a}
 .regw{display:block;position:relative}.reglink{position:absolute;right:0;top:0;z-index:2;border:0;background:none;color:var(--accent);font:600 13px var(--sans);cursor:pointer;padding:2px 0}
-.row.planned>*:not(.badges){opacity:.45}.row.planned{background:repeating-linear-gradient(135deg,transparent 0 10px,color-mix(in srgb,var(--line) 35%,transparent) 10px 11px)}.chip.plan{border:1px dashed var(--mute);color:var(--mute);background:transparent}
+.row.planned>*:not(.badges){opacity:.45}.row.planned{background-image:repeating-linear-gradient(135deg,transparent 0 10px,color-mix(in srgb,var(--line) 35%,transparent) 10px 11px)}.chip.plan{border:1px dashed var(--mute);color:var(--mute);background:transparent}
 .pinbox.rdlg{max-width:440px;width:calc(100vw - 24px);text-align:left;max-height:88vh;display:flex;flex-direction:column;padding:16px}.rdlg .list{overflow:auto;flex:1;min-height:0;margin:8px 0}
 .rrow{display:grid;grid-template-columns:26px minmax(0,1fr);gap:8px;align-items:start;padding:10px 10px 10px 8px;border-bottom:1px solid var(--line)}.rrow:last-child{border-bottom:0}.rrow.rex{opacity:.5}
 .rchk input{width:20px;height:20px;margin:7px 0 0}
@@ -194,6 +195,7 @@ a.btn{display:inline-block;text-align:center;text-decoration:none}
 .rm{display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--mute);text-align:left}.rm .rw{color:var(--amber,#e0a030);font-weight:600}
 .pinov.sheetov{align-items:flex-end;padding:0}.sheet{background:var(--card);border-radius:18px 18px 0 0;padding:18px 16px calc(16px + env(safe-area-inset-bottom,0px));width:100%;max-width:520px;display:flex;flex-direction:column;gap:8px;text-align:left}.sheet .meta{margin:0 0 6px}.sbt{display:flex;align-items:center;gap:10px;justify-content:flex-start;padding-left:16px}.sbt svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .rrep b{font-size:inherit;font-weight:700}.rf .rrep{display:flex;flex-direction:row;gap:8px;align-items:flex-start;margin-top:6px;padding:7px 8px;border-radius:8px;background:color-mix(in srgb,#d64545 12%,transparent);font-size:12px;color:var(--fg);text-transform:none;letter-spacing:0;grid-column:2}.rrep input{width:18px;height:18px;margin:0;flex:none}
+#lst{position:relative}#lst .row{position:relative;z-index:1;background-color:var(--card);touch-action:pan-y}.swdel{position:absolute;right:0;width:96px;z-index:0;border:0;background:#c62828;color:#fff;font:700 15px var(--sans);cursor:pointer}
 .capbox{margin:12px 0 4px}.capbox .caphd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px}.capbox .caphd h3{margin:0}.capbox .capx{border:0;background:none;color:var(--mute);font:600 22px var(--sans);cursor:pointer;padding:0 6px;line-height:1}
 .omts{display:inline-block;vertical-align:middle;margin:-3px 0 0 7px;color:var(--okc)}.omts rect{fill:color-mix(in srgb,#2fa866 20%,transparent);stroke:color-mix(in srgb,#2fa866 45%,transparent)}.omts text{fill:currentColor;font-family:var(--sans);font-weight:700}
 .omts.no{color:var(--noc)}.omts.no rect{fill:color-mix(in srgb,#d64545 18%,transparent);stroke:color-mix(in srgb,#d64545 45%,transparent)}
@@ -267,7 +269,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 </style>
 </head>
 <body>
-<header><button id="back" hidden aria-label="Geri">‹ Geri</button><h1 id="ttl">Logbook</h1><button id="sync" hidden aria-label="Senkronizasyon durumu"></button><button id="hdrAct" hidden></button></header>
+<header><button id="back" hidden aria-label="Geri">‹ Geri</button><h1 id="ttl">Logbook</h1><button id="undo" hidden aria-label="Geri al" title="Geri al (Ctrl+Z)"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button><button id="sync" hidden aria-label="Senkronizasyon durumu"></button><button id="hdrAct" hidden></button></header>
 <main id="main"></main>
 <button class="fab" id="fab" aria-label="Uçuş ekle">+</button>
 <nav>
@@ -283,7 +285,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v81'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v82'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -294,6 +296,7 @@ let flights=[], notes=[], pilots=[], settings=[], planes=[];
 async function load(){flights=(await dbGet('flights'))||[];notes=(await dbGet('notes'))||[];pilots=(await dbGet('pilots'))||[];settings=(await dbGet('settings'))||[];planes=(await dbGet('planes'))||[];flights.forEach(f=>{if(f.off)f.off=padT(f.off);if(f.on)f.on=padT(f.on)});
   sync=(await dbGet('sync'))||null;pending=(await dbGet('pending'))||{};
   flights.forEach(normF);sortF();if(flights.length&&(await dbGet('fmt'))!==2){await saveData();await dbPut('fmt',2)}
+  shadowAll();
   if(cleanupDupes())await saveData()}
 /* PDF'ten gelen kopyalar: aynı gün, aynı kalkış meydanı ve off-block saatinde Excel'den gelen bir kayıt varsa PDF kopyası silinir.
    Simülatörde aynı gün başka bir simülatör kaydı varsa PDF kopyası silinir. PDF'ten eklenen pilotlardan Excel'de aynı ismi olanlar da silinir (notu ve sicili boşsa). */
@@ -307,7 +310,7 @@ function cleanupDupes(){
   if(pdrop.size){pilots=pilots.filter(p=>!pdrop.has(p.id));pdrop.forEach(id=>mark('p',id));n+=pdrop.size}
   return n}
 async function saveData(){await dbPut('flights',flights);await dbPut('notes',notes);await dbPut('pilots',pilots);await dbPut('settings',settings);await dbPut('planes',planes);await dbPut('pending',pending)}
-async function save(){await saveData();if(sync&&Object.keys(pending).length)scheduleSync()}
+async function save(){await saveData();commitUndo();if(sync&&Object.keys(pending).length)scheduleSync()}
 
 /* ---------- Senkronizasyon (Google E-Tablolar üzerinden) ----------
    Her cihaz kayıtların tamamını kendinde tutar (çevrimdışı çalışır).
@@ -317,7 +320,21 @@ let sync=null, pending={}, syncing=false, syncAgain=false, syncState='off', sync
 const KINDS={f:()=>flights,p:()=>pilots,n:()=>notes,s:()=>settings,a:()=>planes};
 function setArr(k,a){if(k==='f')flights=a;else if(k==='p')pilots=a;else if(k==='s')settings=a;else if(k==='a')planes=a;else notes=a}
 const newId=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-function mark(k,id,rec){const t=Date.now();if(rec)rec.u=t;if(sync)pending[k+':'+id]=t}
+function mark(k,id,rec){const t=Date.now();if(rec)rec.u=t;if(sync)pending[k+':'+id]=t;dirty.add(k+':'+id)}
+/* ---------- Geri al: her kayıttan önceki hâl saklanır; üstteki ↶ düğmesi son işlemi geri alır ---------- */
+const shadow=new Map(),dirty=new Set();let undoStack=[],undoing=false;
+const recOf=key=>{const i=key.indexOf(':'),k=key.slice(0,i),id=key.slice(i+1);return KINDS[k]?KINDS[k]().find(r=>r.id===id):null};
+function shadowAll(){shadow.clear();for(const k in KINDS)for(const r of KINDS[k]())shadow.set(k+':'+r.id,JSON.stringify(r));dirty.clear()}
+function commitUndo(){if(!dirty.size)return;const items=[];
+  for(const key of dirty){const r=recOf(key),cur=r?JSON.stringify(r):undefined,old=shadow.get(key);if(cur!==old){items.push({key,old});if(cur===undefined)shadow.delete(key);else shadow.set(key,cur)}}
+  dirty.clear();if(items.length&&!undoing){undoStack.push(items);if(undoStack.length>30)undoStack.shift()}undoBtn()}
+function undoBtn(){const b=$('#undo');if(b)b.hidden=!undoStack.length}
+async function undo(){const items=undoStack.pop();if(!items){undoBtn();return}
+  for(const {key,old} of items){const i=key.indexOf(':'),k=key.slice(0,i),id=key.slice(i+1),arr=KINDS[k](),at=arr.findIndex(r=>r.id===id);
+    if(old===undefined){if(at>=0)setArr(k,arr.filter(r=>r.id!==id));mark(k,id)}
+    else{const rec=JSON.parse(old);if(k==='f')normF(rec);if(at>=0)arr[at]=rec;else arr.push(rec);mark(k,id,rec)}}
+  undoing=true;try{sortF();await save();fillLists()}finally{undoing=false}
+  const n=items.length;toast(n>1?n+' değişiklik geri alındı':'Geri alındı');refresh()}
 const pendCount=()=>Object.keys(pending).length;
 function setSync(st,msg){syncState=st;syncMsg=msg||'';const b=$('#sync');if(!b)return;b.hidden=!sync;b.classList.toggle('err',st==='err');
   const n=pendCount();
@@ -358,6 +375,7 @@ function applyRemote(changes){
     if(at!=null){del[k].delete(id);if(!loc||JSON.stringify(loc)!==JSON.stringify(rec)){arr[at]=rec;n++}}
     else{arr.push(rec);idx[k].set(id,arr.length-1);n++}}
   for(const k in del)if(del[k].size)setArr(k,KINDS[k]().filter(r=>!del[k].has(r.id)));
+  if(n){/* başka cihazdan gelen değişiklikler geri alınacaklar listesine girmez */for(const k in KINDS)for(const r of KINDS[k]()){const key=k+':'+r.id;if(!dirty.has(key))shadow.set(key,JSON.stringify(r))}}
   return n}
 /* Bir isimdeki, hiçbir kayda bağlı olmayan eski uçuşları verilen pilota bağlar */
 function linkUnassigned(p){const k=fold(p.name);let n=0;
@@ -606,6 +624,20 @@ function renderList(){
     document.body.appendChild(ov);ov.onclick=e=>{const b=e.target.closest('button');if(e.target===ov||b&&b.dataset.x){ov.remove();return}if(b&&b.dataset.i){ov.remove();$(b.dataset.i).click()}}};
   drawRows();
 }
+/* Listede uçuşu sola kaydır → Sil (Geri al ile geri getirilebilir) */
+let swOpen=null;
+function swClose(){if(!swOpen)return;const {row,btn}=swOpen;row.style.transition='transform .18s';row.style.transform='';btn.remove();swOpen=null}
+function swipeBind(lst){if(!lst||lst.dataset.swb)return;lst.dataset.swb=1;let st=null;
+  lst.addEventListener('pointerdown',e=>{const row=e.target.closest('.row');if(!row||e.button>0)return;if(swOpen&&swOpen.row!==row)swClose();st={row,x:e.clientX,y:e.clientY,dx:0,on:false,base:swOpen&&swOpen.row===row?-96:0}});
+  lst.addEventListener('pointermove',e=>{if(!st)return;const dx=e.clientX-st.x,dy=e.clientY-st.y;
+    if(!st.on){if(Math.abs(dy)>12&&Math.abs(dy)>Math.abs(dx)){st=null;return}if(Math.abs(dx)<12||Math.abs(dx)<Math.abs(dy)*1.4)return;st.on=true;try{st.row.setPointerCapture(e.pointerId)}catch{}
+      if(!swOpen||swOpen.row!==st.row){const b=document.createElement('button');b.type='button';b.className='swdel';b.textContent='Sil';b.style.top=st.row.offsetTop+'px';b.style.height=st.row.offsetHeight+'px';lst.appendChild(b);
+        b.onclick=async ev=>{ev.stopPropagation();const id=st0.dataset.id;swOpen=null;b.remove();flights=flights.filter(x=>x.id!==id);mark('f',id);await save();fillLists();drawRows();toast('Uçuş silindi')};
+        const st0=st.row;swOpen={row:st.row,btn:b}}}
+    st.dx=Math.min(0,Math.max(-140,st.base+dx));st.row.style.transition='none';st.row.style.transform=`translateX(${st.dx}px)`;e.preventDefault()});
+  const end=()=>{if(!st)return;if(st.on){st.row.dataset.sw=1;setTimeout(()=>{if(st0r)delete st0r.dataset.sw},350);const st0r=st.row;
+      if(st.dx<-60){st.row.style.transition='transform .18s';st.row.style.transform='translateX(-96px)'}else swClose()}st=null};
+  lst.addEventListener('pointerup',end);lst.addEventListener('pointercancel',end)}
 /* Seçilen tarihe atla: o gün (yoksa ondan önceki en yakın uçuş) üstte görünür */
 function jumpTo(d){
   if(query){query='';$('#q').value=''}
@@ -632,7 +664,8 @@ function drawRows(){
     <div class="sub">${[trDate(f.date),esc(f.flt),[esc(f.ac),esc(f.reg)].filter(Boolean).join(' ')].filter(Boolean).join(' · ')}</div>
     <div class="badges">${isPlanned(f)?'<span class="chip plan">Planlı</span>':''}${f.sim?'<span class="chip sim">SIM</span>':f.pf==='SELF'?'<span class="chip cpt">PF</span>':''}${f.rem&&f.rem.trim()?'<span class="ndot" title="Bu uçuşta not var"></span>':''}</div></div>`).join('')||'<div class="empty">Sonuç yok</div>';
   $('#more').hidden=rows.length<=shown;
-  document.querySelectorAll('#lst .row').forEach(r=>r.onclick=()=>{listScroll=window.scrollY;nav({v:'editFlight',id:r.dataset.id})});
+  document.querySelectorAll('#lst .row').forEach(r=>r.onclick=()=>{if(r.dataset.sw){delete r.dataset.sw;return}if(swOpen){swClose();return}listScroll=window.scrollY;nav({v:'editFlight',id:r.dataset.id})});
+  swipeBind($('#lst'));
 }
 
 /* ---------- Uçuş ekle / düzenle ---------- */
@@ -1044,7 +1077,7 @@ const knownApt=c=>!!apGeoMap()[c];
 function fltHist(flt){const fl=flownF().filter(f=>!f.sim&&f.flt===flt);if(!fl.length)return null;
   const top=k=>{const m={};fl.forEach(f=>{if(f[k])m[f[k]]=(m[f[k]]||0)+1});return Object.entries(m).sort((a,b)=>b[1]-a[1])[0]?.[0]||''};
   const bl=fl.map(f=>f.blk).filter(Boolean).sort((a,b)=>a-b),yr=new Date(Date.now()-365*864e5).toISOString().slice(0,10);
-  return {dep:top('dep'),arr:top('arr'),blk:bl.length?bl[bl.length>>1]:0,ac:fl[0].date>=yr?fl[0].ac||'':''}} /* tip sadece son bir yılda uçulduysa */
+  return {dep:fl[0].dep||top('dep'),arr:fl[0].arr||top('arr'),blk:bl.length?bl[bl.length>>1]:0,ac:fl[0].date>=yr?fl[0].ac||'':''}} /* tip sadece son bir yılda uçulduysa */
 function parseRoster(tokens,exact){
   const T=tokens.map(w=>({...w,t:String(w.t).toUpperCase().replace(/[‘’'"“”«»]/g,'').replace(/^[^A-Z0-9_(]+/,'').replace(/[—–]/g,'-')})).filter(w=>w.t&&isFinite(w.x0)&&isFinite(w.y0));
   if(!T.length)return [];
@@ -1176,7 +1209,9 @@ async function importRoster(file,quiet){
   try{let tok;if(isPdf(file)){tok=await pdfTokens(file,pct);tok.exact=tok.every(t=>!t.ocr)}
     else{/* önce ekranın ne olduğunu anla: aylık program mı, CrewApp/Check-In ekranı mı */
       const o1=await ocrImage(await rosterCanvas(file,1600),pct,{psm:6});
-      if(!looksRoster(o1.text)){let l=looksCrewDuties(o1.text)?parseCrewDuties(o1.text):[];if(!l.length){const r=parseCrewFlight(o1.text);if(r)l=[r]}
+      if(!looksRoster(o1.text)){let l=looksCrewDuties(o1.text)?parseCrewDuties(o1.text):[];
+        if(l.length&&dutiesUnsure(l)){/* meydan okunamadıysa ikinci okuma (farklı sayfa modu) */const o2=await ocrImage(await rosterCanvas(file,2000),pct,{psm:3});const l2=parseCrewDuties(o2.text);
+          if(l2.length&&l2.filter(r=>r.warn.includes('meydan')).length<l.filter(r=>r.warn.includes('meydan')).length)l=l2}if(!l.length){const r=parseCrewFlight(o1.text);if(r)l=[r]}
         ov.remove();if(!l.length){if(!quiet)toast('Bu resimde uçuş bulunamadı. Aylık program, CrewApp görev ekranı ya da Check-In uçuş ekranı yükle.');return false}
         const pick=await rosterDialog(l);if(pick&&pick.length){const n=await addRosterFlights(pick,l);toast(rosterMsg(n));if(view==='list')render();else if(view==='editFlight')back();else go('list')}
         return true}
@@ -1204,23 +1239,45 @@ function toUtcRow(x){const w=x.warn||(x.warn=[]);let D=null,A=null;
     if(x.lon){A=Date.parse(x.ldate+'T'+x.lon+':00Z');while(A<=D)A+=864e5;if(x.us&&Math.abs((A-D)/6e4-x.us)>20)w.push('saat kontrol')}
     else if(x.us)A=D+x.us*6e4;else{const e=estBlk(x.dep,x.arr,x.flt);if(e){A=D+e*6e4;w.push('varış saati tahmini')}}}
   return {date:x.ldate||'',flt:x.flt||'',dep:x.dep||'',off:D!=null?hmU(D):(x.loff||''),arr:x.arr||'',on:A!=null?hmU(A):(x.lon||''),crew:[],seats:x.seats||null,ac:x.ac||'',reg:x.reg||'',warn:w}}
-/* CrewApp "Duties": "22 Dec '26 21:50 | 23 Dec '26 03:55" görev başlığı, altında "IST ... VKO", "330 23:20 TK 419 03:25", "TCJOJ" */
+/* CrewApp "Duties": "22 Dec '26 21:50 | 23 Dec '26 03:55" görev başlığı, altında "IST ... VKO", "330 23:20 TK 419 03:25", "TCJOJ"
+   OCR meydan kodlarını bozabilir (VKO→YKO, VvKO, WKO…): okunan kod, o seferin geçmişi, önceki ayağın varışı ve
+   başlıktaki konaklama meydanı (YI/YDS: VKO/…) birlikte değerlendirilir. */
+/* saat kalıplarındaki harf okumaları: O3:25 → 03:25 */
+const digs2=s=>String(s).replace(/\b[OoQD](?=\d[:.;]\d{2})/g,'0').replace(/(\d[:.;])[Oo](\d)/g,'$10$2').replace(/(\d[:.;]\d)[Oo]\b/g,'$10');
+const aptKnown=c=>!!(c&&(APT[c]||knownApt(c)||TR_APT.has(c)));
+function codeCands(line){const out=[];
+  for(const m of String(line).toUpperCase().matchAll(/[A-Z0-9|\/$€]{2,6}/g)){const raw=m[0];if(/^US|^GS|^PF|^PM|^YI|^YDS/.test(raw))continue;
+    const t=fixCode(raw.replace(/[|\/]/g,'I').replace(/[^A-Z0-9]/g,''));if(t.length<2||t.length>6||/\d/.test(t))continue;
+    if(t.length===3)out.push({c:t,ok:aptKnown(t),pos:m.index});
+    else if(t.length>3){for(let i=0;i+3<=t.length;i++){const c=t.slice(i,i+3);if(aptKnown(c)){out.push({c,ok:true,pos:m.index});break}}
+      /* bir harf fazla okunmuş: VvKO → VKO */for(let i=0;i<t.length&&t.length===4;i++){const c=t.slice(0,i)+t.slice(i+1);if(aptKnown(c)&&!out.some(o=>o.pos===m.index)){out.push({c,ok:true,pos:m.index,fuzzy:1})}}}
+    else out.push({c:t,ok:false,pos:m.index,short:1})}
+  return out}
+/* okunan kodu beklenenle karşılaştır: bir harf farkı ya da eksik harf → beklenen */
+const near=(c,e)=>!!(c&&e)&&(c===e||(c.length===3&&lev(c,e)<=1)||(c.length===2&&e.includes(c)));
 function parseCrewDuties(text){
   const L=String(text||'').replace(/\r/g,'').split('\n').map(s=>s.trim()).filter(Boolean),out=[];
-  const hdr=/(\d{1,2})\s+([A-Za-z]{3})\s*['‘’`]?\s*(\d{2})\s+(\d{1,2})[:.](\d{2})/;let duty=null,pend=null,lastArr='';
+  const hdr=/(\d{1,2})\s+([A-Za-z]{3})\s*['‘’`]?\s*(\d{2})\s+(\d{1,2})[:.](\d{2})/;let duty=null,lastArr='',dutyFirstDep='';
   for(let i=0;i<L.length;i++){const ln=L[i];
-    const h=ln.match(hdr);if(h&&!/T\s?K\s*-?\s*\d/i.test(ln)){const mo=MON3[h[2].toUpperCase()];if(mo){duty={date:`20${h[3]}-${pad(mo)}-${pad(+h[1])}`,t:pad(+h[4])+':'+h[5]};pend=null;continue}}
-    const fl=ln.match(/(?:\b(3\d{2}|35\w|33\w|32\w|77\w|73\w|78\w)\s+)?(\d{1,2})[:.;](\d{2})\)?\s+T\s?K\s*-?\s*(\d{1,4})\s+(\d{1,2})[:.;](\d{2})/i);
-    if(fl&&duty){/* meydanlar bir üstteki satırda: "— Ist ___US4#05 ~~ VKO" */
-      let dep='',arr='',us=0;for(let j=i-1;j>=Math.max(0,i-2);j--){const ap=(L[j].match(/\b[A-Za-z0-9]{3}\b/g)||[]).map(c=>fixCode(c.toUpperCase())).filter(c=>APT[c]||knownApt(c)||TR_APT.has(c));
-        if(ap.length>=2){dep=ap[0];arr=ap[ap.length-1];const u=L[j].match(/U\s*S\W{0,3}(\d{1,2})\W{1,2}(\d{2})/i);if(u)us=+u[1]*60+ +u[2];break}}
-      if(!dep&&lastArr)dep=lastArr;
+    const h=ln.match(hdr);if(h&&!/T\s?K\s*-?\s*\d/i.test(ln)){const mo=MON3[h[2].toUpperCase()];if(mo){duty={date:`20${h[3]}-${pad(mo)}-${pad(+h[1])}`,t:pad(+h[4])+':'+h[5],stay:''};
+      /* konaklama meydanı bir alttaki satırda: "US: 4:05 YI/YDS: VKO/24:00" */const y=(L[i+1]||'').toUpperCase().match(/Y\s*D\s*S\s*:?\s*([A-Z0-9]{3})\s*\//);if(y&&aptKnown(fixCode(y[1])))duty.stay=fixCode(y[1]);continue}}
+    const fl=digs2(ln).match(/(?:\b(3\d{2}|35\w|33\w|32\w|77\w|73\w|78\w)\s+)?(\d{1,2})[:.;](\d{2})\)?\s+T\s?K\s*-?\s*(\d{1,4})\s+(\d{1,2})[:.;](\d{2})/i);
+    if(fl&&duty){const flt='TK'+fl[4],hist=fltHist(normF({flt}).flt);
+      let cand=[],us=0;for(let j=i-1;j>=Math.max(0,i-2);j--){if(hdr.test(L[j]))break;const cs=codeCands(L[j]);if(cs.length>=1){cand=cs;const u=L[j].match(/U\s*S\W{0,3}(\d{1,2})\W{1,2}(\d{2})/i);if(u)us=+u[1]*60+ +u[2];if(cs.length>=2)break}}
+      cand.sort((a,b)=>a.pos-b.pos);let dep=cand[0]?cand[0].c:'',arr=cand.length>1?cand[cand.length-1].c:'';const firstOk=cand[0]&&cand[0].ok,lastOk=cand.length>1&&cand[cand.length-1].ok;
+      /* 1) sefer geçmişi */if(hist){if(!firstOk||near(dep,hist.dep)||!dep)dep=near(dep,hist.dep)||!firstOk?hist.dep:dep;if(!lastOk||near(arr,hist.arr)||!arr)arr=near(arr,hist.arr)||!lastOk?hist.arr:arr}
+      /* 2) önceki ayağın varışı = bu ayağın kalkışı */if(lastArr&&(!aptKnown(dep)||near(dep,lastArr)))dep=lastArr;
+      /* 3) konaklama meydanı = bu görevin varışı */if(duty.stay&&(!aptKnown(arr)||near(arr,duty.stay)))arr=duty.stay;
+      /* 4) üsse dönüş */if(!aptKnown(arr)&&dutyFirstDep&&dep!==dutyFirstDep)arr=dutyFirstDep;
       const loff=pad(+fl[2])+':'+fl[3],lon=pad(+fl[5])+':'+fl[6];let ldate=duty.date;if(loff<duty.t)ldate=isoD(Date.parse(duty.date)+864e5);
-      const reg=(L[i+1]||'').match(/\bT\s?C\s?-?\s?([A-Z]{3})\b/i),tcode=fl[1]||'';
-      pend={ldate,loff,lon,flt:'TK'+fl[4],dep,arr,us,reg:reg?'TC-'+reg[1].toUpperCase():'',tcode,warn:[]};
-      if(!dep||!arr)pend.warn.push('meydan');
-      out.push(pend);lastArr=arr;continue}}
+      const rg=(L[i+1]||'').toUpperCase().match(/\bT\s?C\s?-?\s?([A-Z]{3,4})\b/);let reg=rg?'TC-'+rg[1]:'';
+      if(reg){const regs=[...new Set(flights.map(f=>f.reg).filter(Boolean))];if(!regs.includes(reg)){const k=regs.find(r=>r.length===6&&(lev(r,reg)<=1));if(k)reg=k;else if(reg.length>6)reg=reg.slice(0,6)}}
+      const x={ldate,loff,lon,flt,dep,arr,us,reg,tcode:fl[1]||'',warn:[]};
+      if(reg&&!flights.some(f=>f.reg===reg))x.warn.push('tescil');
+      if(!aptKnown(dep)||!aptKnown(arr))x.warn.push('meydan');
+      out.push(x);lastArr=arr;if(!dutyFirstDep)dutyFirstDep=dep;continue}}
   return out.map(x=>{const r=toUtcRow(x);r.ac=acOfReg(x.reg,x.tcode);return r})}
+const dutiesUnsure=l=>l.some(r=>r.warn.includes('meydan'));
 /* tescilin geçmişteki tipi, yoksa ekrandaki tip kodu (330/350) */
 function acOfReg(reg,code){const f=reg&&flights.find(f=>f.reg===reg&&f.ac);if(f)return f.ac;
   const c=String(code||'');if(/^35/.test(c))return 'A350-900';if(/^33|^330/.test(c)){const l=flights.find(f=>/^A330/.test(f.ac||''));return l?l.ac:'A330-300'}return acFromCode(c)}
@@ -1872,7 +1929,7 @@ function renderSettings(){
       const old={f:flights.map(x=>x.id),p:pilots.map(x=>x.id),n:notes.map(x=>x.id)};
       flights=d.flights.map(normF);notes=Array.isArray(d.notes)?d.notes:notes;pilots=Array.isArray(d.pilots)?d.pilots:pilots;if(Array.isArray(d.planes))planes=d.planes;
       if(sync){for(const k in KINDS){const now=new Set(KINDS[k]().map(x=>x.id));KINDS[k]().forEach(r=>mark(k,r.id,r));(old[k]||[]).filter(id=>!now.has(id)).forEach(id=>mark(k,id))}}
-      sortF();await save();fillLists();toast(flights.length.toLocaleString('tr-TR')+' uçuş yüklendi');back()}
+      sortF();await save();shadowAll();undoStack=[];undoBtn();fillLists();toast(flights.length.toLocaleString('tr-TR')+' uçuş yüklendi');back()}
     catch{toast('Bu dosya bir logbook yedeği değil')}};
   $('#exp').onclick=()=>download(`logbook-yedek-${isoToday()}.json`,JSON.stringify({v:2,flights,notes,pilots,planes}),'application/json');
   $('#pdfGo').onclick=()=>{const a=$('#pdfFrom').value,b=$('#pdfTo').value;if(!a||!b||a>b){toast('Tarih aralığını kontrol et');return}printLogbook(a,b)};
@@ -1895,6 +1952,8 @@ async function takeShared(){try{const c=await caches.open('share-inbox');const r
   history.replaceState({v:'list'},'',location.pathname+(shareMode?'':location.search));render();
   if(shareMode){sharedFile=await takeShared();if(sharedFile)nav({v:'editFlight',id:null});else toast('Paylaşılan resim alınamadı. Uygulamada Resimden tarat ile seçebilirsin.')}setSync(sync?'ok':'off');
   if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
+  $('#undo').onclick=()=>undo();
+  document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()==='z'&&!e.target.closest('input,textarea,select,[contenteditable]')){e.preventDefault();undo()}});
   $('#sync').onclick=async()=>{const r=await runSync();if(r.ok)toast(r.got||r.sent?`${r.got} kayıt alındı, ${r.sent} gönderildi`:'Her şey güncel');else if(r.error)toast(r.error)};
   window.addEventListener('online',()=>runSync());
   window.addEventListener('offline',()=>{if(sync&&!syncing)setSync('offline')});
