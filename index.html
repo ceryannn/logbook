@@ -106,7 +106,7 @@ a.btn{display:inline-block;text-align:center;text-decoration:none}
 .datebtn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;pointer-events:none}
 .datebtn input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;padding:0;border:0;min-height:0}
 .row.hit{background:var(--chip);transition:background .3s}
-.mleft{display:flex;flex-wrap:wrap;gap:8px 16px;min-width:0}.mplan{padding-left:14px;border-left:1px dashed var(--line)}.mplan .v{color:var(--accent)}
+.mleft{display:flex;flex-wrap:wrap;gap:8px 16px;min-width:0}.mplan{align-self:stretch;margin-top:4px;padding:2px 0 2px 12px;border-left:1px dashed var(--line);white-space:nowrap}.mplan .v{color:var(--accent)}
 .mtile{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:start}
 .mright{display:flex;flex-direction:column;gap:8px;align-items:flex-end;min-width:0}
 .mxl{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
@@ -285,7 +285,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v82'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v83'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -921,11 +921,12 @@ const mxTypes={c:'pas',p:'pas'};let pmEdit=false; /* geçen ay kutusu: Düzenle'
 /* Ay kutusu: toplam, uçuş sayısı, elle eklenen süreler (silinebilir) ve ekleme alanı */
 function mTile(label,pre,fsum,n,ents,esum,k,pl){const pm=(pl||[]).reduce((s,f)=>s+(f.blk||0),0);
   const ed=k!=='p'||pmEdit;
-  return `<div class="tile mtile${ed?'':' mro'}"><div class="mleft"><div><div class="l">${esc(label)}</div><div class="v">${hm(fsum+esum)}</div><div class="s">${pre}${n} uçuş${esum?' · elle '+hm(esum):''}</div></div>${pl&&pl.length?`<div class="mplan"><div class="l">Gerçekleşen + planlı</div><div class="v">${hm(fsum+esum+pm)}</div><div class="s">+${pl.length} planlı uçuş · ${hm(pm)}</div></div>`:''}</div>
+  return `<div class="tile mtile${ed?'':' mro'}"><div class="mleft"><div><div class="l">${esc(label)}</div><div class="v">${hm(fsum+esum)}</div><div class="s">${pre}${n} uçuş${esum?' · elle '+hm(esum):''}</div></div></div>
     <div class="mright">${ents.length?`<div class="mxl">${ents.map(e=>`<span class="mx"><b class="num">${hm(e.m)}</b><small>${esc(e.t)}</small>${ed?`<button type="button" data-id="${esc(e.id)}" aria-label="Sil">×</button>`:''}</span>`).join('')}</div>`:''}
       ${k==='p'&&!ed?`<button type="button" class="btn ghost medit" id="pmEdit">Düzenle</button>`:''}
       ${ed?`<div class="mxadd"><input id="mxIn_${k}" placeholder="0:00" inputmode="decimal" autocomplete="off" aria-label="Süre"><div class="seg mxseg" data-k="${k}"><button type="button" data-t="pas">Pas</button><button type="button" data-t="sim">Sim</button></div><button type="button" class="btn" id="mxAdd_${k}">Ekle</button></div>`:''}
-      ${k==='p'&&ed?`<button type="button" class="btn ghost medit" id="pmEdit">Bitti</button>`:''}</div></div>`}
+      ${k==='p'&&ed?`<button type="button" class="btn ghost medit" id="pmEdit">Bitti</button>`:''}
+      ${pl&&pl.length?`<div class="mplan"><div class="l">Gerçekleşen + planlı</div><div class="v">${hm(fsum+esum+pm)}</div><div class="s">+${pl.length} planlı uçuş · ${hm(pm)}</div></div>`:''}</div></div>`}
 function parseDur(s){s=String(s||'').trim().replace(/[.,]/g,':');let h,m;
   if(/^\d{1,2}:\d{1,2}$/.test(s)){[h,m]=s.split(':').map(Number)}else if(/^\d{3,4}$/.test(s)){h=+s.slice(0,-2);m=+s.slice(-2)}else if(/^\d{1,2}$/.test(s)){h=+s;m=0}else return 0;
   if(m>59||h>23)return 0;return h*60+m}
