@@ -286,7 +286,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v85'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v86'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -875,15 +875,13 @@ function renderStats(){const flights=flownF();
   <div class="big"><div class="l">Toplam uçuş süresi</div><div class="v">${hm(tot)}</div><div class="l" style="opacity:.75;text-transform:none;letter-spacing:0">${real.length.toLocaleString('tr-TR')} uçuş${last?' · son uçuş '+trDate(last.date):''}</div></div>
   <div class="grid">
     <div class="tile"><div class="l">Kaptan</div><div class="v">${hm(cpt)}</div></div>
-    <div class="tile"><div class="l">F/O</div><div class="v">${hm(fo)}</div></div>
+    ${(()=>{const pfn=real.filter(f=>f.pf==='SELF').length;let ln=0;for(const f of real){if(f.pf!=='SELF')continue;const r=nightOf(f);if(r&&r.ln)ln++}
+      return `<div class="tile"><div class="l">PF iniş</div><div class="v">${pfn.toLocaleString('tr-TR')}</div><div class="s">Gece inişi: ${ln.toLocaleString('tr-TR')}</div></div>`})()}
     <div class="tile"><div class="l">A330/350 uçuş saati</div><div class="v">${hm(wide)}</div></div>
     <div class="tile"><div class="l">B737 uçuş saati</div><div class="v">${hm(b737)}</div></div>
-    ${(()=>{let nt=0,nk=0,lt=0,ln=0;for(const f of real){const r=nightOf(f);if(!r)continue;nk++;nt+=r.n;if(f.pf==='SELF'){lt++;if(r.ln)ln++}}
-      let km=0,lg=null;for(const f of real){const d=distKm(f.dep,f.arr);km+=d;if(!lg||d>lg.d)lg={d,f}}
+    ${(()=>{let km=0,lg=null;for(const f of real){const d=distKm(f.dep,f.arr);km+=d;if(!lg||d>lg.d)lg={d,f}}
       return `<div class="tile"><div class="l">Toplam mesafe</div><div class="v">${fmtInt(km)}<small> km</small></div><div class="s">${fmtInt(km/1.852)} nm${lg&&lg.d?' · en uzun: '+esc(lg.f.dep)+'–'+esc(lg.f.arr)+' '+fmtInt(lg.d)+' km':''}</div></div>
-      <div class="tile"><div class="l">Dünya turu / Ay</div><div class="v">${(km/EARTH_KM).toLocaleString('tr-TR',{maximumFractionDigits:1})}<small> tur</small></div><div class="s">Ay'a ${(km/MOON_KM).toLocaleString('tr-TR',{maximumFractionDigits:1})} kez · gidiş-dönüş ${(km/MOON_KM/2).toLocaleString('tr-TR',{maximumFractionDigits:1})} kez</div></div>
-      <div class="tile"><div class="l">Gece uçuşu</div><div class="v">${hm(nt)}</div><div class="s">${tot?Math.round(nt/tot*100):0}%${real.length-nk?' · '+(real.length-nk).toLocaleString('tr-TR')+' uçuşta hesaplanamadı':''}</div></div>
-      <div class="tile"><div class="l">Gece inişi (PF)</div><div class="v">${ln.toLocaleString('tr-TR')}</div><div class="s">${lt.toLocaleString('tr-TR')} PF inişinin içinde</div></div>`})()}
+      <div class="tile"><div class="l">Dünya turu / Ay</div><div class="v">${(km/EARTH_KM).toLocaleString('tr-TR',{maximumFractionDigits:1})}<small> tur</small></div><div class="s">Ay'a ${(km/MOON_KM).toLocaleString('tr-TR',{maximumFractionDigits:1})} kez · gidiş-dönüş ${(km/MOON_KM/2).toLocaleString('tr-TR',{maximumFractionDigits:1})} kez</div></div></div>`})()}
   </div>
   <h2>Limitler ve güncellik</h2>
   <div class="grid">
