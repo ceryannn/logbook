@@ -46,7 +46,8 @@ nav button.on{color:var(--accent)}
 .mapbox svg.mapsvg{display:block;width:100%;height:auto;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
 .mapbox path.c{fill:var(--landx);stroke:var(--sea);stroke-width:.6px;vector-effect:non-scaling-stroke}
 .mapbox path.c.v{fill:var(--accent);cursor:pointer}
-.mapbox .rts path{fill:none;stroke:#f5a524;vector-effect:non-scaling-stroke;stroke-linecap:round;cursor:pointer}
+.mapbox .rts path{fill:none;stroke:#f5a524;vector-effect:non-scaling-stroke;stroke-linecap:round;cursor:pointer}.rts path.rhit{stroke:transparent;stroke-width:16px!important;stroke-opacity:1!important}
+.maptip.wide{max-width:300px;min-width:230px}.maptip .tfl{display:flex;flex-direction:column;margin:6px 0 2px;border-top:1px solid var(--tline)}.maptip .tfl button{display:grid;grid-template-columns:auto 1fr auto auto;gap:8px;align-items:center;background:none;border:0;border-bottom:1px solid var(--tline);color:inherit;font:500 12px var(--sans);padding:6px 0;text-align:left;cursor:pointer}.maptip .tfl button b{font-family:var(--mono)}
 .mapzoom button.on{color:#f5a524;border-color:color-mix(in srgb,#f5a524 55%,var(--line))}
 .mapbox .aps circle{fill:#f5a524;stroke:#fff;cursor:pointer}
 .mapmsg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;color:var(--mute);font-size:14px}
@@ -197,6 +198,9 @@ a.btn{display:inline-block;text-align:center;text-decoration:none}
 .pinov.sheetov{align-items:flex-end;padding:0}.sheet{background:var(--card);border-radius:18px 18px 0 0;padding:18px 16px calc(16px + env(safe-area-inset-bottom,0px));width:100%;max-width:520px;display:flex;flex-direction:column;gap:8px;text-align:left}.sheet .meta{margin:0 0 6px}.sbt{display:flex;align-items:center;gap:10px;justify-content:flex-start;padding-left:16px}.sbt svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .rrep b{font-size:inherit;font-weight:700}.rf .rrep{display:flex;flex-direction:row;gap:8px;align-items:flex-start;margin-top:6px;padding:7px 8px;border-radius:8px;background:color-mix(in srgb,#d64545 12%,transparent);font-size:12px;color:var(--fg);text-transform:none;letter-spacing:0;grid-column:2}.rrep input{width:18px;height:18px;margin:0;flex:none}
 #lst{position:relative}#lst .row{position:relative;z-index:1;background-color:var(--card);touch-action:pan-y}.swdel{position:absolute;right:0;width:96px;z-index:0;border:0;background:#c62828;color:#fff;font:700 15px var(--sans);cursor:pointer}
+.chip.todo{background:color-mix(in srgb,var(--amber) 22%,transparent);color:var(--fg);border:1px solid color-mix(in srgb,var(--amber) 60%,transparent)}.curwarn.todo{background:color-mix(in srgb,var(--accent) 14%,var(--card));border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+.donenote{background:color-mix(in srgb,var(--amber) 14%,var(--card));border:1px solid color-mix(in srgb,var(--amber) 45%,var(--line));border-radius:10px;padding:10px 12px;margin:0 0 12px;font-size:14px;line-height:1.45}
+.fcs{margin-top:6px;padding-top:6px;border-top:1px dashed var(--line);font-size:12px;color:var(--mute)}.fcs b{color:var(--accent)}.fcs.bad,.fcs.bad b{color:var(--red)}
 .capbox{margin:12px 0 4px}.capbox .caphd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px}.capbox .caphd h3{margin:0}.capbox .capx{border:0;background:none;color:var(--mute);font:600 22px var(--sans);cursor:pointer;padding:0 6px;line-height:1}
 .omts{display:inline-block;vertical-align:middle;margin:-3px 0 0 7px;color:var(--okc)}.omts rect{fill:color-mix(in srgb,#2fa866 20%,transparent);stroke:color-mix(in srgb,#2fa866 45%,transparent)}.omts text{fill:currentColor;font-family:var(--sans);font-weight:700}
 .omts.no{color:var(--noc)}.omts.no rect{fill:color-mix(in srgb,#d64545 18%,transparent);stroke:color-mix(in srgb,#d64545 45%,transparent)}
@@ -286,7 +290,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v86'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v87'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -297,6 +301,7 @@ let flights=[], notes=[], pilots=[], settings=[], planes=[];
 async function load(){flights=(await dbGet('flights'))||[];notes=(await dbGet('notes'))||[];pilots=(await dbGet('pilots'))||[];settings=(await dbGet('settings'))||[];planes=(await dbGet('planes'))||[];flights.forEach(f=>{if(f.off)f.off=padT(f.off);if(f.on)f.on=padT(f.on)});
   sync=(await dbGet('sync'))||null;pending=(await dbGet('pending'))||{};
   flights.forEach(normF);sortF();if(flights.length&&(await dbGet('fmt'))!==2){await saveData();await dbPut('fmt',2)}
+  if(!(await dbGet('planMig'))){/* bugüne kadar eklenen planlı uçuşları işaretle */flights.filter(isPlanned).forEach(f=>{if(!f.plan){f.plan=1;mark('f',f.id,f)}});await saveData();await dbPut('planMig',1)}
   shadowAll();
   if(cleanupDupes())await saveData()}
 /* PDF'ten gelen kopyalar: aynı gün, aynı kalkış meydanı ve off-block saatinde Excel'den gelen bir kayıt varsa PDF kopyası silinir.
@@ -475,6 +480,21 @@ function pill(label,px,cls){const k=label+px+cls;if(pillCache[k])return pillCach
   const cap=m.actualBoundingBoxAscent-(m.actualBoundingBoxDescent>0?0:m.actualBoundingBoxDescent),H=Math.round(px*1.65),W=Math.ceil(m.width+px*1.3),y=(H+cap)/2-.35;
   return pillCache[k]=`<svg class="omts${cls?' '+cls:''}" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-label="${label}"><rect x=".5" y=".5" width="${W-1}" height="${H-1}" rx="${(H-1)/2}"/><text x="${W/2}" y="${y.toFixed(2)}" text-anchor="middle" font-size="${px}">${label}</text></svg>`}
 const omtsBadge=r=>{const s=omtsSt(r);return s==='1'?pill('OMTS',10,''):s==='0'?pill('OMTS',10,'no'):''};
+/* programdan gelen, saati geçmiş ama gerçek saatleri girilmemiş uçuş */
+const needsDone=f=>!!(f&&f.plan&&!isPlanned(f));
+/* Limit öngörüsü: her planlı uçuşun gününde 28 gün / 12 ay / takvim yılı toplamı (uçulmuş + o güne kadarki planlı) */
+const LIM={d28:100*60,y12:1000*60,yr:900*60};
+function limitForecast(){const pl=flights.filter(isPlanned);if(!pl.length)return null;const all=flights.filter(f=>!f.sim);
+  const back=(d,n)=>new Date(Date.parse(d)-n*864e5).toISOString().slice(0,10),res={};
+  for(const p of pl){const upto=f=>f.date<p.date||(f.date===p.date&&String(f.off||'')<=String(p.off||''));
+    const s=from=>all.reduce((t,f)=>t+(f.date>=from&&upto(f)?(f.blk||0):0),0);
+    const v={d28:s(back(p.date,27)),y12:s(back(p.date,364)),yr:s(p.date.slice(0,4)+'-01-01')};
+    for(const k in v){if(!res[k]||v[k]>res[k].m||(res[k].m<=LIM[k]&&v[k]>LIM[k]))res[k]={m:v[k],d:p.date,f:p}}}
+  /* aşılıyorsa: limiti ilk aşan planlı uçuş */
+  for(const k in res){const first=pl.slice().sort((a,b)=>a.date.localeCompare(b.date)||String(a.off).localeCompare(String(b.off))).find(p=>{const upto=f=>f.date<p.date||(f.date===p.date&&String(f.off||'')<=String(p.off||''));
+      const from=k==='d28'?back(p.date,27):k==='y12'?back(p.date,364):p.date.slice(0,4)+'-01-01';return all.reduce((t,f)=>t+(f.date>=from&&upto(f)?(f.blk||0):0),0)>LIM[k]});
+    res[k].first=first||null}
+  return res}
 const flownF=()=>flights.filter(f=>!isPlanned(f)); /* hesaplarda sadece uçulmuş uçuşlar */
 function padT(t){t=String(t||'').trim();return /^\d:\d\d$/.test(t)?'0'+t:t}
 function toMin(t){if(!t||!/^\d{1,2}:\d{2}/.test(t))return null;const[a,b]=t.split(':');return +a*60+ +b}
@@ -615,10 +635,15 @@ function renderList(){
   const cw=currency().filter(c=>c.active&&(c.left===null||c.left<=CUR_WARN)),dw=docList().filter(d=>d.left!==null&&d.left<=DOC_WARN);
   const wl=[...cw.map(c=>c.left===null?`<b>${c.t}</b>: son 90 günde yeterli PF uçuşu yok`:c.left<0?`<b>${c.t}</b> güncelliği ${trDate(c.exp)}'de düştü`:`<b>${c.t}</b> güncelliği ${trDate(c.exp)}'de düşüyor (${c.left} gün)`),
     ...dw.map(d=>d.left<0?`<b>${esc(d.name)}</b> süresi ${trDate(d.exp)}'de doldu`:`<b>${esc(d.name)}</b> ${trDate(d.exp)}'de bitiyor (${d.left} gün)`)];
+  {const fc=limitForecast(),nm={d28:'28 gün limiti (100 saat)',y12:'12 ay limiti (1000 saat)',yr:'Yıl limiti (900 saat)'};
+    if(fc)for(const k in fc)if(fc[k].first){const p=fc[k].first;wl.push(`<b>${nm[k]}</b> ${trDate(p.date)} ${esc(p.flt||'')} ${esc(p.dep)}→${esc(p.arr)} planlı uçuşuyla aşılıyor`)}}
+  const todo=flights.filter(needsDone).sort((a,b)=>a.date.localeCompare(b.date));
   const cwHtml=wl.length&&!warnSeen?`<button type="button" class="curwarn${cw.some(c=>c.left===null||c.left<0)||dw.some(d=>d.left<0)?' bad':''}" id="curwarn">⚠︎ <span>${wl.join('<br>')}</span></button>`:'';
-  main.innerHTML=cwHtml+`<div class="qbar"><input class="search" id="q" type="search" placeholder="Ara veya tarih yaz (7.11.2026)" value="${esc(query)}"><label class="datebtn" title="Tarihe git"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><input type="date" id="jd" aria-label="Tarihe git"></label><button type="button" class="datebtn" id="rosterb" title="Programdan planlı uçuş ekle" aria-label="Programdan planlı uçuş ekle"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4M12 13v5M9.5 15.5h5"/></svg></button><input type="file" id="rosterf" accept="image/*,application/pdf" hidden><input type="file" id="rosterg" accept="image/*" hidden><input type="file" id="rosterc" accept="image/*" capture="environment" hidden></div><div class="meta" id="cnt"></div><div class="list" id="lst"></div><button class="more" id="more" hidden>Daha fazla göster</button>`;
+  const todoHtml=todo.length?`<button type="button" class="curwarn todo" id="todowarn">✎ <span><b>${todo.length} uçuş tamamlanmayı bekliyor.</b> Programdan geldiler, saatleri tarifeli: gerçek off/on, tescil ve PF/PM'i gir ›</span></button>`:'';
+  main.innerHTML=cwHtml+todoHtml+`<div class="qbar"><input class="search" id="q" type="search" placeholder="Ara veya tarih yaz (7.11.2026)" value="${esc(query)}"><label class="datebtn" title="Tarihe git"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><input type="date" id="jd" aria-label="Tarihe git"></label><button type="button" class="datebtn" id="rosterb" title="Programdan planlı uçuş ekle" aria-label="Programdan planlı uçuş ekle"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4M12 13v5M9.5 15.5h5"/></svg></button><input type="file" id="rosterf" accept="image/*,application/pdf" hidden><input type="file" id="rosterg" accept="image/*" hidden><input type="file" id="rosterc" accept="image/*" capture="environment" hidden></div><div class="meta" id="cnt"></div><div class="list" id="lst"></div><button class="more" id="more" hidden>Daha fazla göster</button>`;
   const q=$('#q');q.oninput=()=>{query=q.value;shown=60;drawRows()};
   {const w=$('#curwarn');if(w)w.onclick=()=>{warnSeen=true;document.querySelector('nav button[data-v=stats]').click()}}
+  {const t=$('#todowarn');if(t)t.onclick=()=>{listScroll=window.scrollY;nav({v:'editFlight',id:todo[0].id})}}
   $('#more').onclick=()=>{shown+=100;drawRows()};
   const jd=$('#jd');jd.addEventListener('click',()=>{try{jd.showPicker()}catch{}});
   jd.onchange=()=>{if(jd.value)jumpTo(jd.value)};
@@ -670,7 +695,7 @@ function drawRows(){
   $('#lst').innerHTML=rows.slice(0,shown).map(f=>`<div class="row${isPlanned(f)?' planned':''}" data-id="${f.id}">
     <div class="route rt"><span class="st">${esc(f.dep||'---')}<small>${esc(f.off||'')}</small></span><span class="ar">→</span><span class="st">${esc(f.arr||'---')}<small>${esc(f.on||'')}</small></span></div><div class="blk">${hm(f.sim?f.simt:f.blk)}</div>
     <div class="sub">${[trDate(f.date),esc(f.flt),[esc(f.ac),esc(f.reg)].filter(Boolean).join(' ')].filter(Boolean).join(' · ')}</div>
-    <div class="badges">${isPlanned(f)?'<span class="chip plan">Planlı</span>':''}${f.sim?'<span class="chip sim">SIM</span>':f.pf==='SELF'?'<span class="chip cpt">PF</span>':''}${f.rem&&f.rem.trim()?'<span class="ndot" title="Bu uçuşta not var"></span>':''}</div></div>`).join('')||'<div class="empty">Sonuç yok</div>';
+    <div class="badges">${isPlanned(f)?'<span class="chip plan">Planlı</span>':''}${needsDone(f)?'<span class="chip todo">Tamamla</span>':''}${f.sim?'<span class="chip sim">SIM</span>':f.pf==='SELF'?'<span class="chip cpt">PF</span>':''}${f.rem&&f.rem.trim()?'<span class="ndot" title="Bu uçuşta not var"></span>':''}</div></div>`).join('')||'<div class="empty">Sonuç yok</div>';
   $('#more').hidden=rows.length<=shown;
   document.querySelectorAll('#lst .row').forEach(r=>r.onclick=()=>{if(r.dataset.sw){delete r.dataset.sw;return}if(swOpen){swClose();return}listScroll=window.scrollY;nav({v:'editFlight',id:r.dataset.id})});
   swipeBind($('#lst'));
@@ -691,6 +716,7 @@ function editFlight(id){
   const simOpts=['A330','A350'];if(!simOpts.includes(curSim))simOpts.push(curSim);
   let scanned={},scannedPhotos={};
   main.innerHTML=`<form id="frm" autocomplete="off">
+    ${needsDone(f)?`<div class="donenote"><b>Bu uçuş aylık programdan planlı olarak eklendi.</b> Saatler tarifeli. Gerçek off/on saatlerini, tescili ve PF/PM'i girip <b>Kaydet</b>'e bas; uçuş tamamlanmış olur.</div>`:''}
     <div class="scanbar"><input type="file" id="shot" accept="image/*,application/pdf" hidden><button type="button" class="btn ghost" id="scan">Resimden tarat</button></div>
     <details id="ocrraw" hidden style="font-size:13px;color:var(--mute)"><summary>Resimden okunan metin</summary><pre style="white-space:pre-wrap;font:12px var(--mono);margin:6px 0 0;max-height:220px;overflow:auto"></pre></details>
     <div class="f2">${inp('date','Tarih','type="date" required')}<span class="nosim">${inp('flt','Sefer no','class="code" inputmode="numeric"')}</span></div>
@@ -778,7 +804,7 @@ function editFlight(id){
     const wasSim=!!f.sim, b=blockOf(f.off,f.on);f.role=f.role||'CPT';
     if(isSim()){f.sim=true;f.ac=$('#f_simt').value;f.flt='';f.pf='';f.simt=b||(wasSim&&f.simt?f.simt:240);f.blk=0}
     else{f.sim=false;delete f.simt;f.ac=tSel.value;f.pfcm=pfcm;f.pmcm=pmcm;f.pf=pfcm&&fold(f[pfcm]||'')==='self'?'SELF':(f.role==='CPT'?'FO':'CPT');if(b||!ex||!f.blk)f.blk=b}
-    normF(f);
+    normF(f);if(isPlanned(f))f.plan=1;else if(f.plan)delete f.plan; /* kaydedilince planlı uçuş tamamlanmış sayılır */
     if(!f.date){toast('Tarih gerekli');return}
     /* Elle yazılan isim kayıtlı bir pilotla aynıysa sor: aynı kişi mi, yeni pilot mu? (listeden seçince sorulmaz) */
     const decide={};
@@ -887,9 +913,10 @@ function renderStats(){const flights=flownF();
   <div class="grid">
     ${mTile(moName+' ayı','',sum(mo),mo.length,mx,mxSum,'c',plannedIn(ym))}
     ${mTile(pmName+' ayı','geçen ay · ',sum(pmo),pmo.length,pmx,pmxSum,'p')}
-    <div class="tile${sum(d28)>100*60?' over':''}"><div class="l hl"><span>Son 28 gün</span><span class="lim">(limit: 100 saat)</span></div><div class="v">${hm(sum(d28))}</div><div class="s">${d28.length} uçuş</div></div>
-    <div class="tile"><div class="l">Son 12 ay</div><div class="v">${hm(sum(y12))}</div><div class="s">${y12.length} uçuş</div></div>
-    <div class="tile${sum(yr)>900*60?' over':''}"><div class="l hl"><span>${y} yılı</span><span class="lim">(limit: 900 saat)</span></div><div class="v">${hm(sum(yr))}</div><div class="s">${yr.length} uçuş</div></div>
+    ${(()=>{const fc=limitForecast(),fl=k=>fc&&fc[k]?`<div class="fcs${fc[k].m>LIM[k]?' bad':''}">Planlı dahil en yüksek: <b>${hm(fc[k].m)}</b> · ${trDate((fc[k].first||fc[k]).date||fc[k].d)}${fc[k].first?' · limit aşılıyor':''}</div>`:'';
+      return `<div class="tile${sum(d28)>LIM.d28?' over':''}"><div class="l hl"><span>Son 28 gün</span><span class="lim">(limit: 100 saat)</span></div><div class="v">${hm(sum(d28))}</div><div class="s">${d28.length} uçuş</div>${fl('d28')}</div>
+    <div class="tile${sum(y12)>LIM.y12?' over':''}"><div class="l hl"><span>Son 12 ay</span><span class="lim">(limit: 1000 saat)</span></div><div class="v">${hm(sum(y12))}</div><div class="s">${y12.length} uçuş</div>${fl('y12')}</div>
+    <div class="tile${sum(yr)>LIM.yr?' over':''}"><div class="l hl"><span>${y} yılı</span><span class="lim">(limit: 900 saat)</span></div><div class="v">${hm(sum(yr))}</div><div class="s">${yr.length} uçuş</div>${fl('yr')}</div>`})()}
     <div class="tile"><div class="l">Simülatör</div><div class="v">${hm(simT)}</div><div class="s">${sims.length} seans${sims[0]?' · son '+trDate(sims[0].date):''}</div></div>
     ${['A330','A350'].map(t=>{const c=currency().find(x=>x.t===t);if(!c)return `<div class="tile"><div class="l">${t} güncellik</div><div class="v">—</div><div class="s">Bu tipte uçuş yok</div></div>`;
       const st=c.left===null?'over':c.left<0?'over':c.left<=CUR_WARN?'warn':'';
@@ -1202,7 +1229,7 @@ async function addRosterFlights(pick,all){let n=0;removed=0;const last=flights.f
         if(!ex.reg&&x.reg)ex.reg=x.reg;if(!ex.ac&&x.ac)ex.ac=x.ac;mark('f',ex.id,ex);n++}continue}
     for(const id of x.repl||[]){const o=flights.find(f=>f.id===id);if(o&&isPlanned(o)){flights=flights.filter(f=>f.id!==id);mark('f',id);removed++}}
     const flt=normF({flt:x.flt}).flt,hist=fltHist(flt);
-    const f=normF({id:newId('f'),date:x.date,flt,dep:x.dep,arr:x.arr,off:x.off,on:x.on,blk:blockOf(x.off,x.on),ac:x.ac||(hist&&hist.ac)||last.ac||'',reg:x.reg||'',role:'CPT',pf:'FO',
+    const f=normF({id:newId('f'),plan:1,date:x.date,flt,dep:x.dep,arr:x.arr,off:x.off,on:x.on,blk:blockOf(x.off,x.on),ac:x.ac||(hist&&hist.ac)||last.ac||'',reg:x.reg||'',role:'CPT',pf:'FO',
       p1:crew[0]||'SELF',p2:crew[1]||'',p3:crew[2]||'',p4:crew[3]||'',js:'',ins:'',rem:extra.length?'Diğer ekip: '+extra.join(', '):''});
     mark('f',f.id,f);flights.push(f);n++}
   /* elle girilmiş ama sefer numarası boş kalmış uçuşa numarayı yaz */
@@ -1705,7 +1732,8 @@ function drawMap(world,S,G,cname){
   const g=svg.append('g');let hitAp=()=>false;
   const tip=$('#maptip');let tipFor=null;
   const hide=()=>{tip.hidden=true;tipFor=null};
-  const show=(ev,html,key)=>{tip.innerHTML=html;tip.hidden=false;tipFor=key;const isA=key&&key[0]==='a';tip.style.pointerEvents=isA?'auto':'none';tip.onclick=isA?(e=>{e.stopPropagation();if(document.body.classList.contains('mapfull-on'))setMapFull(false);nav({v:'apt',id:key.slice(1)})}):null;const r=box.getBoundingClientRect();
+  const show=(ev,html,key)=>{tip.innerHTML=html;tip.hidden=false;tipFor=key;const isA=key&&key[0]==='a',isR=key&&key[0]==='R';tip.style.pointerEvents=isA||isR?'auto':'none';tip.classList.toggle('wide',!!isR);
+    tip.onclick=isA?(e=>{e.stopPropagation();if(document.body.classList.contains('mapfull-on'))setMapFull(false);nav({v:'apt',id:key.slice(1)})}):isR?(e=>{e.stopPropagation();const b=e.target.closest('button[data-id]');if(!b)return;if(document.body.classList.contains('mapfull-on'))setMapFull(false);nav({v:'editFlight',id:b.dataset.id})}):null;const r=box.getBoundingClientRect();
     let x=ev.clientX-r.left+12,y=ev.clientY-r.top+12;const tw=tip.offsetWidth,th=tip.offsetHeight;
     if(x+tw>W-4)x=Math.max(4,ev.clientX-r.left-tw-12);if(y+th>H-4)y=Math.max(4,ev.clientY-r.top-th-12);tip.style.left=x+'px';tip.style.top=y+'px'};
   const cTip=f=>{const k=featKey(f),c=k&&S.co[k],nm=k&&CN_TR[k]||(f.properties&&f.properties.name)||'';
@@ -1723,8 +1751,22 @@ function drawMap(world,S,G,cname){
   const rTip=r=>`<b>${esc(r.a)} – ${esc(r.b)}</b><span>${esc(APT[r.a]||r.a)} – ${esc(APT[r.b]||r.b)}</span><span>${r.n.toLocaleString('tr-TR')} uçuş · Son: ${trDate(r.last)}</span>`;
   const rpaths=rg.selectAll('path').data(rts).join('path').attr('d',r=>path({type:'LineString',coordinates:[[G[r.a].lo,G[r.a].la],[G[r.b].lo,G[r.b].la]]}))
     .style('stroke-width',r=>rw(r.n)+'px').style('stroke-opacity',r=>.35+.5*Math.log(r.n+1)/Math.log(rmax+1))
-    .on('click',(ev,r)=>{ev.stopPropagation();if(hitAp(ev))return;show(ev,rTip(r),'r'+r.a+r.b)})
-    .on('mousemove',(ev,r)=>{if(matchMedia('(hover:none)').matches)return;ev.stopPropagation();show(ev,rTip(r),'r'+r.a+r.b)});
+    ;
+  /* Hatta tıklayınca: o hattaki uçuşlar (iki yön), toplam süre, son uçuşlar; satıra dokununca uçuş açılır */
+  const rInfo=r=>{const fl=flownF().filter(f=>!f.sim&&((f.dep===r.a&&f.arr===r.b)||(f.dep===r.b&&f.arr===r.a))).sort((x,y)=>y.date.localeCompare(x.date)||String(y.off).localeCompare(String(x.off)));
+    const ab=fl.filter(f=>f.dep===r.a).length,tot=fl.reduce((s,f)=>s+(f.blk||0),0),bl=fl.filter(f=>f.blk),pf=fl.filter(f=>f.pf==='SELF').length;
+    const avg=k=>{const x=bl.filter(f=>f.dep===k);return x.length?hm(Math.round(x.reduce((s,f)=>s+f.blk,0)/x.length)):''};
+    return `<b>${esc(r.a)} ⇄ ${esc(r.b)}</b><span>${esc(APT[r.a]||r.a)} – ${esc(APT[r.b]||r.b)}</span>
+      <span>${fl.length.toLocaleString('tr-TR')} uçuş (${ab} gidiş · ${fl.length-ab} dönüş) · ${hm(tot)} saat · ${pf} PF</span>
+      <span class="mt">Ort. blok: ${esc(r.a)}→${esc(r.b)} ${avg(r.a)||'–'} · ${esc(r.b)}→${esc(r.a)} ${avg(r.b)||'–'}${fl.length?' · ilk '+trDate(fl[fl.length-1].date):''}</span>
+      <div class="tfl">${fl.slice(0,6).map(f=>`<button type="button" data-id="${f.id}"><span>${trDate(f.date)}</span><span>${esc(f.dep)}→${esc(f.arr)} ${esc(f.flt||'')}</span><span>${esc(f.reg||'')}</span><b>${hm(f.blk)}</b></button>`).join('')}</div>
+      ${fl.length>6?`<span class="mt">+${fl.length-6} uçuş daha · listede "${esc(r.a)} ${esc(r.b)}" ara</span>`:''}`};
+  const rClick=(ev,r)=>{ev.stopPropagation();if(hitAp(ev))return;show(ev,rInfo(r),'R'+r.a+r.b)};
+  rpaths.on('click',rClick).on('mousemove',(ev,r)=>{if(matchMedia('(hover:none)').matches||(tipFor&&tipFor[0]==='R'))return;ev.stopPropagation();show(ev,rTip(r),'r'+r.a+r.b)});
+  /* ince çizgiye basmak zor: üstüne görünmez kalın bir dokunma çizgisi */
+  rg.selectAll('path.rhit').data(rts).join('path').attr('class','rhit').attr('d',r=>path({type:'LineString',coordinates:[[G[r.a].lo,G[r.a].la],[G[r.b].lo,G[r.b].la]]}))
+    .on('click',rClick).on('mousemove',(ev,r)=>{if(matchMedia('(hover:none)').matches||(tipFor&&tipFor[0]==='R'))return;ev.stopPropagation();show(ev,rTip(r),'r'+r.a+r.b)})
+    .on('mouseleave',()=>{if(!matchMedia('(hover:none)').matches&&tipFor&&tipFor[0]==='r')hide()});
   const rb=$('#mz_rt');if(rb){rb.classList.toggle('on',mapRoutesOn);rb.setAttribute('aria-pressed',mapRoutesOn);rb.onclick=()=>{mapRoutesOn=!mapRoutesOn;try{localStorage.setItem('mapRoutes',mapRoutesOn?'1':'0')}catch{};rg.style('display',mapRoutesOn?null:'none');rb.classList.toggle('on',mapRoutesOn);rb.setAttribute('aria-pressed',mapRoutesOn);hide()}}
   const pts=Object.values(S.ap).map(a=>{const gg=G[a.c];const p=proj([gg.lo,gg.la]);return p?{...a,x:p[0],y:p[1]}:null}).filter(Boolean).sort((a,b)=>a.n-b.n);
   const dg=g.append('g').attr('class','aps').style('display','none');
