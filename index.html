@@ -290,7 +290,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v90'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v91'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -1088,7 +1088,7 @@ async function rosterCanvas(file,target){
   /* koyu temalı ekran: tersine çevir (açık zeminde koyu yazı daha iyi okunur) */
   const t=document.createElement('canvas');t.width=32;t.height=32;const tc=t.getContext('2d');tc.drawImage(bmp,0,0,32,32);const d=tc.getImageData(0,0,32,32).data;let L=0;for(let i=0;i<d.length;i+=4)L+=d[i]*.3+d[i+1]*.59+d[i+2]*.11;
   const dark=L/(d.length/4)<110;
-  c.filter=`grayscale(1)${dark?' invert(1)':''} contrast(1.35)`;c.imageSmoothingQuality='high';c.drawImage(bmp,0,0,cv.width,cv.height);return cv}
+  c.filter=`grayscale(1)${dark?' invert(1)':''} contrast(1.35)`;c.imageSmoothingQuality='high';c.drawImage(bmp,0,0,cv.width,cv.height);cv._s=s;return cv}
 /* OCR kelimeleri (sürüme göre blocks ya da tsv) */
 function ocrWords(d){const W=[];
   (d.blocks||[]).forEach(b=>(b.paragraphs||[]).forEach(p=>(p.lines||[]).forEach(l=>(l.words||[]).forEach(w=>{if(w.text&&w.bbox)W.push({t:w.text,x0:+w.bbox.x0,y0:+w.bbox.y0,x1:+w.bbox.x1,y1:+w.bbox.y1})}))));
@@ -1231,25 +1231,38 @@ function rosterDialog(list){return new Promise(res=>{
     const bad=pick.find(x=>!x.date||!x.dep||!x.arr||!tmOf(x.off)||(x.on&&!tmOf(x.on)));if(bad){toast('Kontrol et: '+(bad.flt||'')+' — tarih, meydanlar ve saatler (SS:DD) doğru olmalı.');return}
     ov.remove();res(pick)};
 })}
-let removed=0,paxN=0;const rosterMsg=n=>([n?n+' uçuş eklendi/güncellendi':'',paxN?paxN+' pas uçuşu Özet\'e eklendi':''].filter(Boolean).join(' · ')||'Değişiklik yok')+(removed?` · ${removed} eski planlı uçuş kaldırıldı`:'')+'.';
-async function addRosterFlights(pick,all){let n=0;removed=0;paxN=0;const last=flights.find(x=>!x.sim)||{};
+/* ekran görüntüsündeki ekibi Pilotlar'a bağla: yoksa (sicille) ekle, fotoğrafı güncelle; koltuk → pilot id */
+let pilotAdd=0,photoAdd=0;
+function linkCrew(x){const pid={};if(!x.crewInfo)return pid;
+  for(const c of x.crewInfo){let p=null;
+    if(c.pid)p=pilotById(c.pid);
+    else if(c.isNew&&c.sicil){p=pilots.find(q=>q.sicil&&sic0(q.sicil)===c.sicil);if(!p){p={id:'p-sic-'+c.sicil,name:c.name,sicil:c.sicil,note:''};pilots=pilots.filter(q=>q.id!==p.id);pilots.push(p);mark('p',p.id,p);pilotAdd++}}
+    else{const cs=pilots.filter(q=>fold(q.name)===fold(c.name));if(cs.length===1)p=cs[0];else if(!cs.length&&fold(c.name)!=='self'){p={id:newId('p'),name:c.name,sicil:c.sicil||'',note:''};pilots.push(p);mark('p',p.id,p);pilotAdd++}}
+    if(!p)continue;if(c.fill&&!p.sicil){p.sicil=c.fill;mark('p',p.id,p)}
+    if(c.photo&&p.photo!==c.photo){p.photo=c.photo;mark('p',p.id,p);photoAdd++}
+    pid[fold(c.name)]=p.id}
+  return pid}
+const seatPid=(f,map)=>{const o={...(f.pid||{})};let any=false;for(const k of ['p1','p2','p3','p4']){const id=map[fold(f[k]||'')];if(id){o[k]=id;any=true}}if(any)f.pid=o};
+let removed=0,paxN=0;const rosterMsg=n=>([n?n+' uçuş eklendi/güncellendi':'',paxN?paxN+' pas uçuşu Özet\'e eklendi':''].filter(Boolean).join(' · ')||'Değişiklik yok')+(removed?` · ${removed} eski planlı uçuş kaldırıldı`:'')+(pilotAdd?` · ${pilotAdd} yeni pilot`:'')+(photoAdd?` · ${photoAdd} fotoğraf`:'')+'.';
+async function addRosterFlights(pick,all){let n=0;removed=0;paxN=0;pilotAdd=0;photoAdd=0;const last=flights.find(x=>!x.sim)||{};
   for(const x of pick){
     if(x.pass){/* yolcu uçuşu: ay kutusuna Pas girişi; yanlışlıkla planlı uçuş olarak eklenmişse o uçuş kaldırılır */
       const ex=rosterExists(x);if(ex&&isPlanned(ex)){flights=flights.filter(f=>f.id!==ex.id);mark('f',ex.id);removed++}
       const m=blockOf(x.off,x.on);if(m&&!paxHas(x)){const r={id:'mx'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),kind:'month',ym:x.date.slice(0,7),m,t:'Pas',ref:paxRef(x),n:`${normF({flt:x.flt}).flt} ${x.dep}→${x.arr} ${x.date.slice(8,10)}.${x.date.slice(5,7)}`};settings.push(r);mark('s',r.id,r);paxN++}
       continue}
     const crew=x.seats&&x.seats.length?[...x.seats]:x.crew.map((c,i)=>i===0?'SELF':matchPilot(c)),extra=crew.slice(4);
-    const ex=rosterExists(x);
+    const ex=rosterExists(x),pmap=linkCrew(x);
     if(ex){/* kayıtlı uçuş: koltuk sırası (ve PF/PM) bozulmaz; eksik isimler boş koltuklara eklenir, boşsa tescil/tip doldurulur */
       if(timesChanged(ex,x)){ex.date=x.date;ex.dep=x.dep;ex.arr=x.arr;ex.off=x.off;if(x.on)ex.on=x.on;ex.blk=blockOf(ex.off,ex.on);if(x.reg)ex.reg=x.reg;if(x.ac)ex.ac=x.ac;mark('f',ex.id,ex);n++}
       const ro=crewReorder(ex,x.seats);if(ro){['p1','p2','p3','p4'].forEach((k,i)=>ex[k]=ro[i]);mark('f',ex.id,ex);n++}
+      if(Object.keys(pmap).length){seatPid(ex,pmap);mark('f',ex.id,ex)}
       const add=crewMissing(ex,x.seats);if(add.length||(!ex.reg&&x.reg)){for(const nm of add){const k=['p1','p2','p3','p4'].find(k=>!String(ex[k]||'').trim());if(k)ex[k]=nm}
         if(!ex.reg&&x.reg)ex.reg=x.reg;if(!ex.ac&&x.ac)ex.ac=x.ac;mark('f',ex.id,ex);n++}continue}
     for(const id of x.repl||[]){const o=flights.find(f=>f.id===id);if(o&&isPlanned(o)){flights=flights.filter(f=>f.id!==id);mark('f',id);removed++}}
     const flt=normF({flt:x.flt}).flt,hist=fltHist(flt);
     const f=normF({id:newId('f'),plan:1,date:x.date,flt,dep:x.dep,arr:x.arr,off:x.off,on:x.on,blk:blockOf(x.off,x.on),ac:x.ac||(hist&&hist.ac)||last.ac||'',reg:x.reg||'',role:'CPT',pf:'FO',
       p1:crew[0]||'SELF',p2:crew[1]||'',p3:crew[2]||'',p4:crew[3]||'',js:'',ins:'',rem:extra.length?'Diğer ekip: '+extra.join(', '):''});
-    mark('f',f.id,f);flights.push(f);n++}
+    if(Object.keys(pmap).length)seatPid(f,pmap);mark('f',f.id,f);flights.push(f);n++}
   /* elle girilmiş ama sefer numarası boş kalmış uçuşa numarayı yaz */
   for(const x of (all||pick)){const e=rosterExists(x);if(e&&!e.flt){e.flt=normF({flt:x.flt}).flt;mark('f',e.id,e)}}
   sortF();await save();fillLists();return n}
@@ -1260,10 +1273,13 @@ async function importRoster(file,quiet){
   let list=[];
   try{let tok;if(isPdf(file)){tok=await pdfTokens(file,pct);tok.exact=tok.every(t=>!t.ocr)}
     else{/* önce ekranın ne olduğunu anla: aylık program mı, CrewApp/Check-In ekranı mı */
-      const o1=await ocrImage(await rosterCanvas(file,1600),pct,{psm:6});
+      const cv1=await rosterCanvas(file,1600),o1=await ocrImage(cv1,pct,{psm:6});
       if(!looksRoster(o1.text)){let l=looksEpsTable(o1.text)?parseEpsTable(o1.text,o1.words):looksCrewDuties(o1.text)?parseCrewDuties(o1.text):[];
         if(l.length&&dutiesUnsure(l)){/* meydan okunamadıysa ikinci okuma (farklı sayfa modu) */const o2=await ocrImage(await rosterCanvas(file,2000),pct,{psm:3});const l2=parseCrewDuties(o2.text);
-          if(l2.length&&l2.filter(r=>r.warn.includes('meydan')).length<l.filter(r=>r.warn.includes('meydan')).length)l=l2}if(!l.length){const r=parseCrewFlight(o1.text);if(r)l=[r]}
+          if(l2.length&&l2.filter(r=>r.warn.includes('meydan')).length<l.filter(r=>r.warn.includes('meydan')).length)l=l2}if(!l.length){const r=parseCrewFlight(o1.text);if(r){l=[r];
+          /* pilot fotoğrafları: ekran görüntüsünden kırpılır (OCR satırları büyütülmüş resimde, asıl resme ölçeklenir) */
+          if(r.crewInfo&&r.crewInfo.length){try{const s=cv1._s||1,lines=(o1.lines||[]).filter(x=>x.bbox).map(x=>({text:x.text,bbox:{x0:x.bbox.x0/s,y0:x.bbox.y0/s,x1:x.bbox.x1/s,y1:x.bbox.y1/s}}));
+            const faces=await cropFaces(file,lines,r.crewInfo.map(c=>c.raw));r.crewInfo.forEach(c=>{const ph=faces[c.raw.sicil];if(ph)c.photo=ph})}catch{}}}}
         ov.remove();if(!l.length){if(!quiet)toast('Bu resimde uçuş bulunamadı. Aylık program, CrewApp görev ekranı ya da Check-In uçuş ekranı yükle.');return false}
         const pick=await rosterDialog(l);if(pick&&pick.length){const n=await addRosterFlights(pick,l);toast(rosterMsg(n));if(view==='list')render();else if(view==='editFlight')back();else go('list')}
         return true}
@@ -1335,7 +1351,7 @@ function acOfReg(reg,code){const f=reg&&flights.find(f=>f.reg===reg&&f.ac);if(f)
   const c=String(code||'');if(/^35/.test(c))return 'A350-900';if(/^33|^330/.test(c)){const l=flights.find(f=>/^A330/.test(f.ac||''));return l?l.ac:'A330-300'}return acFromCode(c)}
 /* Ekip listesi olan tek uçuş ekranları (Check-In "Flight Info", CrewApp "Duty Info") */
 function parseCrewFlight(text){const r=parseCrewShot(text);if(!r.dep||!r.arr||!r.off)return null;
-  const seats=[];for(const c of r.crew){const m=mapCrew(c);if(m&&m.name&&!seats.includes(m.name))seats.push(m.name)}
+  const seats=[],info=[];for(const c of r.crew){const m=mapCrew(c);if(m&&m.name&&!seats.includes(m.name)){seats.push(m.name);info.push({...m,sicil:m.sicil||sic0(c.sicil),raw:c})}}
   /* koltuk sırası ekrandaki sıradır (CM1, CM2, …); SELF başa alınmaz */
   const x={ldate:r.date||'',loff:r.off,lon:r.on||'',flt:r.flt||'',dep:fixCode(r.dep),arr:fixCode(r.arr),us:0,seats:seats.slice(0,4),warn:[]};
   if(!x.ldate){/* tarih yok (Duty Info): aynı rotada, aynı saatte kayıtlı uçuşu bul */
@@ -1344,7 +1360,7 @@ function parseCrewFlight(text){const r=parseCrewShot(text);if(!r.dep||!r.arr||!r
       const u=Date.parse(f.date+'T'+x.loff+':00Z');let d=Math.abs(u-t);d=Math.min(d,Math.abs(d-864e5));if(d<=45*6e4&&(!best||Math.abs(t-now)<Math.abs(best.t-now)))best={f,t,ld:f.date}}
     if(best){x.ldate=best.ld;if(!x.flt)x.flt=best.f.flt}else{x.warn.push('tarih');x.warn.push('sefer no')}}
   const nod=!x.ldate;if(nod)x.ldate=new Date().toISOString().slice(0,10); /* tarih okunamadıysa: saatler yerinde, tarihi sen girersin */
-  const row=toUtcRow(x);if(nod)row.date='';return row}
+  const row=toUtcRow(x);if(nod)row.date='';row.crewInfo=info.slice(0,4);return row}
 /* Ekip planlama (web) tablosu: "Flight Departure Start Arrival End Aircraft Pass Layover Training"
    "TK625 IST 21/12/2026 12:20 LOS 21/12/2026 19:25 330 Y Y" — saatler UTC. Pass=Y: yolcu (pas) uçuşu, logbook'a uçuş olarak girmez. */
 const looksEpsTable=t=>/Duty\s*Start|Flight\s*Type|Layover/i.test(t||'')&&/\d{1,2}[\/.]\d{1,2}[\/.]20\d\d\s+\d{1,2}:\d{2}/.test(t||'');
