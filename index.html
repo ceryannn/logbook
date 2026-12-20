@@ -121,7 +121,7 @@ a.btn{display:inline-block;text-align:center;text-decoration:none}
 .mxseg{grid-template-columns:1fr 1fr}.mxseg button{padding:7px 10px;font-size:13px}
 .mxadd .btn{padding:8px 12px;font-size:14px}
 .mright .medit{width:auto;padding:7px 14px;font-size:13px;margin:0}.mro .mx{padding-right:9px}
-.crewin{position:relative;display:block}
+.crewin{position:relative;display:block}.crewin input:focus{padding-right:44px}.cclr{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:32px;height:32px;padding:0;border-radius:50%;border:0;background:color-mix(in srgb,var(--mute) 28%,transparent);color:var(--fg);font:500 20px/1 var(--sans);display:flex;align-items:center;justify-content:center;z-index:2;cursor:pointer}.cclr[hidden]{display:none}
 .crewin input{padding-left:48px}
 .cav{position:absolute;left:6px;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;background:var(--chip);overflow:hidden;display:flex;align-items:center;justify-content:center;font:700 12px var(--sans);color:var(--mute);text-transform:none;letter-spacing:0;z-index:1;cursor:pointer;border:0;padding:0}
 .lhd{display:flex;align-items:center;justify-content:space-between;gap:8px;height:20px}.crt{display:flex;gap:5px}.crt[hidden]{display:none}
@@ -290,7 +290,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v89'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v90'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -708,7 +708,7 @@ function editFlight(id){
   const f=ex?{...ex}:{id:newId('f'),date:isoToday(),flt:'',dep:last.arr||'',arr:'',off:'',on:'',ac:last.ac||'',reg:'',role:'CPT',pf:'FO',p1:'SELF',p2:'',p3:'',p4:'',js:'',ins:'',rem:''};
   setHeader(ex?'Uçuşu düzenle':'Yeni uçuş',true);
   const inp=(k,lab,extra='',after='')=>`<label>${lab}<input id="f_${k}" value="${esc(k==='off'||k==='on'?padT(f[k]):f[k])}" ${extra}>${after}</label>`;
-  const cinp=(k,lab)=>`<label><span class="lhd">${lab}${['p1','p2','p3','p4'].includes(k)?`<span class="crt" id="cr_${k}" hidden><button type="button" data-r="PF" aria-label="PF (uçuran)">PF</button><button type="button" data-r="PM" aria-label="PM (izleyen)">PM</button></span>`:''}</span><span class="crewin"><button type="button" class="cav" id="av_${k}" aria-label="Pilotun sayfasını aç"></button><input id="f_${k}" value="${esc(f[k])}" autocomplete="off"></span></label>`;
+  const cinp=(k,lab)=>`<label><span class="lhd">${lab}${['p1','p2','p3','p4'].includes(k)?`<span class="crt" id="cr_${k}" hidden><button type="button" data-r="PF" aria-label="PF (uçuran)">PF</button><button type="button" data-r="PM" aria-label="PM (izleyen)">PM</button></span>`:''}</span><span class="crewin"><button type="button" class="cav" id="av_${k}" aria-label="Pilotun sayfasını aç"></button><input id="f_${k}" value="${esc(f[k])}" autocomplete="off"><button type="button" class="cclr" data-k="${k}" aria-label="İsmi sil" hidden>×</button></span></label>`;
   const typeOpts=[...TYPE_ORDER];if(f.ac&&!f.sim&&!typeOpts.includes(f.ac))typeOpts.push(f.ac);
   const curType=f.sim?'SIM':(f.ac||'');
   const fam=a=>/^A35/.test(a||'')?'A350':/^A33/.test(a||'')?'A330':'';
@@ -789,6 +789,11 @@ function editFlight(id){
   const formSnap=()=>[...document.querySelectorAll('#frm input,#frm select,#frm textarea')].map(e=>e.type==='checkbox'?e.checked:e.value).join('\u0001')+'\u0001'+pfcm+'\u0001'+pmcm;
   const snap0=formSnap();
   ['p1','p2','p3','p4','js','ins'].forEach(k=>{const i=$('#f_'+k);if(f.pid&&f.pid[k])i.dataset.pid=f.pid[k];autoc(i,nameSource);crewAv(k);i.addEventListener('input',()=>crewAv(k));i.addEventListener('picked',()=>crewAv(k));
+    /* isme dokununca sağda ×: basınca isim (ve o koltuğun PF/PM'i) silinir */
+    {const cx=i.parentNode.querySelector('.cclr'),sh=()=>{cx.hidden=document.activeElement!==i||!i.value.trim()};
+      i.addEventListener('focus',sh);i.addEventListener('input',sh);i.addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement!==i)cx.hidden=true},120));
+      cx.addEventListener('pointerdown',e=>e.preventDefault());
+      cx.onclick=e=>{e.preventDefault();i.value='';delete i.dataset.pid;if(pfcm===k)pfcm='';if(pmcm===k)pmcm='';i.dispatchEvent(new Event('input',{bubbles:true}));try{pfUI()}catch{}cx.hidden=true;i.focus()}}
     $('#av_'+k).onclick=e=>{e.preventDefault();const v=i.value.trim();if(!v)return;const p=slotPilot(k);
       if(!p){toast(pilots.filter(x=>fold(x.name)===fold(v)).length>1?'Bu isimde birden fazla pilot var; listeden sicille seç.':'Bu isim Pilotlar\'da yok. Uçuşu kaydedince eklenir.');return}
       if(formSnap()!==snap0&&!confirm('Uçuşta kaydedilmemiş değişiklikler var. Pilotun sayfasına geçersen bu değişiklikler kaybolur. Devam edilsin mi?'))return;
@@ -1193,6 +1198,10 @@ const paxRef=x=>[normF({flt:x.flt}).flt,x.date,x.dep].join('|'),paxHas=x=>settin
 const rosterExists=x=>flights.find(f=>!f.sim&&f.date&&x.date&&Math.abs(Date.parse(f.date)-Date.parse(x.date))<=864e5&&
   ((f.flt&&f.flt===normF({flt:x.flt}).flt&&(!x.dep||!f.dep||f.dep===x.dep||f.arr===x.arr))||(f.date===x.date&&f.dep===x.dep&&f.arr===x.arr))); /* aynı sefer numarası birden çok ayakta olabilir (TK6425 LOS→MXP→IST): meydan da tutmalı */
 /* ekranda olup kayıtlı uçuşun koltuklarında olmayan isimler (boş koltuk varsa) */
+/* Ekrandaki sıra kayıttakinden farklıysa ve PF/PM henüz seçilmemişse koltuklar ekran sırasına göre yeniden dizilir */
+function crewReorder(f,seats){if(!seats||seats.length<2||f.pfcm||f.pmcm)return null;const cur=['p1','p2','p3','p4'].map(k=>String(f[k]||'').trim());
+  const want=[0,1,2,3].map(i=>seats[i]||''),fw=want.map(fold),fc=cur.map(fold);if(fw.join('|')===fc.join('|'))return null;
+  /* kayıttaki isimler ekranda da olmalı (sadece sıra/eksik farkı) */if(fc.filter(Boolean).some(n=>!fw.includes(n)))return null;return want}
 function crewMissing(f,seats){if(!seats||!seats.length)return [];const have=new Set(['p1','p2','p3','p4','js','ins'].map(k=>fold(f[k]||'')).filter(Boolean));
   const free=['p1','p2','p3','p4'].filter(k=>!String(f[k]||'').trim()).length;return seats.filter(n=>!have.has(fold(n))).slice(0,free)}
 /* Planlı uçuş değişikliği: aynı seferin saatleri/meydanları farklıysa güncelle; aynı zamana denk gelen eski planlı uçuşu kaldır */
@@ -1206,7 +1215,7 @@ function rosterDialog(list){return new Promise(res=>{
   ov.innerHTML=`<div class="pinbox rdlg" role="dialog" aria-modal="true"><b>Programdan ${list.length} uçuş okundu</b>
     <p class="meta">Eklenecekleri işaretle. Henüz uçulmamış olanlar <b>planlı</b> eklenir; kalkış saati geçince normal uçuşa döner. Okunanları kontrol et, yanlış olanı kutuda düzelt.</p>
     <div class="list">${list.map((x,i)=>{const ex=rosterExists(x),past=x.date&&Date.parse(x.date+'T'+(x.off||'00:00')+':00Z')<now,
-      upd=ex&&(crewMissing(ex,x.seats).length>0||timesChanged(ex,x)),chg=timesChanged(ex,x),cf=rosterConflicts(x,list);
+      upd=ex&&(crewMissing(ex,x.seats).length>0||!!crewReorder(ex,x.seats)||timesChanged(ex,x)),chg=timesChanged(ex,x),cf=rosterConflicts(x,list);
       return `<div class="rrow${ex&&!upd?' rex':''}" data-i="${i}"><label class="rchk"><input type="checkbox" ${x.pass?(paxHas(x)?'disabled':'checked'):ex?(upd?'checked':'disabled'):past?'':'checked'}></label>
       <div class="rf"><div class="rl"><input type="date" class="r_date" value="${esc(x.date)}"><input class="r_flt" value="${esc(x.flt)}" autocapitalize="characters" aria-label="Sefer no"></div>
       <div class="rl"><input class="r_dep code" value="${esc(x.dep)}" maxlength="4" autocapitalize="characters" aria-label="Kalkış"><input class="r_off" value="${esc(x.off)}" inputmode="numeric" maxlength="5" placeholder="SS:DD" aria-label="Kalkış saati"><span class="ar">→</span><input class="r_arr code" value="${esc(x.arr)}" maxlength="4" autocapitalize="characters" aria-label="Varış"><input class="r_on" value="${esc(x.on)}" inputmode="numeric" maxlength="5" placeholder="SS:DD" aria-label="Varış saati"></div>
@@ -1233,6 +1242,7 @@ async function addRosterFlights(pick,all){let n=0;removed=0;paxN=0;const last=fl
     const ex=rosterExists(x);
     if(ex){/* kayıtlı uçuş: koltuk sırası (ve PF/PM) bozulmaz; eksik isimler boş koltuklara eklenir, boşsa tescil/tip doldurulur */
       if(timesChanged(ex,x)){ex.date=x.date;ex.dep=x.dep;ex.arr=x.arr;ex.off=x.off;if(x.on)ex.on=x.on;ex.blk=blockOf(ex.off,ex.on);if(x.reg)ex.reg=x.reg;if(x.ac)ex.ac=x.ac;mark('f',ex.id,ex);n++}
+      const ro=crewReorder(ex,x.seats);if(ro){['p1','p2','p3','p4'].forEach((k,i)=>ex[k]=ro[i]);mark('f',ex.id,ex);n++}
       const add=crewMissing(ex,x.seats);if(add.length||(!ex.reg&&x.reg)){for(const nm of add){const k=['p1','p2','p3','p4'].find(k=>!String(ex[k]||'').trim());if(k)ex[k]=nm}
         if(!ex.reg&&x.reg)ex.reg=x.reg;if(!ex.ac&&x.ac)ex.ac=x.ac;mark('f',ex.id,ex);n++}continue}
     for(const id of x.repl||[]){const o=flights.find(f=>f.id===id);if(o&&isPlanned(o)){flights=flights.filter(f=>f.id!==id);mark('f',id);removed++}}
@@ -1326,7 +1336,7 @@ function acOfReg(reg,code){const f=reg&&flights.find(f=>f.reg===reg&&f.ac);if(f)
 /* Ekip listesi olan tek uçuş ekranları (Check-In "Flight Info", CrewApp "Duty Info") */
 function parseCrewFlight(text){const r=parseCrewShot(text);if(!r.dep||!r.arr||!r.off)return null;
   const seats=[];for(const c of r.crew){const m=mapCrew(c);if(m&&m.name&&!seats.includes(m.name))seats.push(m.name)}
-  if(seats.includes('SELF')){seats.splice(seats.indexOf('SELF'),1);seats.unshift('SELF')}
+  /* koltuk sırası ekrandaki sıradır (CM1, CM2, …); SELF başa alınmaz */
   const x={ldate:r.date||'',loff:r.off,lon:r.on||'',flt:r.flt||'',dep:fixCode(r.dep),arr:fixCode(r.arr),us:0,seats:seats.slice(0,4),warn:[]};
   if(!x.ldate){/* tarih yok (Duty Info): aynı rotada, aynı saatte kayıtlı uçuşu bul */
     const now=Date.now();let best=null;
