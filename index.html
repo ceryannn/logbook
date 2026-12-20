@@ -290,7 +290,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v92'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v93'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -302,6 +302,7 @@ async function load(){flights=(await dbGet('flights'))||[];notes=(await dbGet('n
   sync=(await dbGet('sync'))||null;pending=(await dbGet('pending'))||{};
   flights.forEach(normF);sortF();if(flights.length&&(await dbGet('fmt'))!==2){await saveData();await dbPut('fmt',2)}
   if(!(await dbGet('planMig'))){/* bugüne kadar eklenen planlı uçuşları işaretle */flights.filter(isPlanned).forEach(f=>{if(!f.plan){f.plan=1;mark('f',f.id,f)}});await saveData();await dbPut('planMig',1)}
+  if(syncPilotNames())await saveData(); /* Pilotlar'da düzeltilen isimler uçuşlara da yansısın */
   shadowAll();
   if(cleanupDupes())await saveData()}
 /* PDF'ten gelen kopyalar: aynı gün, aynı kalkış meydanı ve off-block saatinde Excel'den gelen bir kayıt varsa PDF kopyası silinir.
@@ -1469,6 +1470,20 @@ const getSort=(k,d)=>{try{return localStorage.getItem(k)||d}catch{return d}};
 const bindSort=(cls,k,set)=>document.querySelectorAll('.'+cls+' button').forEach(b=>b.onclick=()=>{try{localStorage.setItem(k,b.dataset.s)}catch{}set(b.dataset.s)});
 let pilotSort=(()=>{try{return localStorage.getItem('pilotSort')||'az'}catch{return 'az'}})();
 function pilotCount(p,idx){return ((idx.get(p.id)||{}).n||0)+((idx.get('n:'+fold(p.name))||{}).n||0)}
+/* Pilot adı değişince (ya da Türkçe harf düzeltilince) uçuşlardaki yazılı isim de güncellenir.
+   Bağlı koltuk (pid) ya da Türkçe harf/büyük-küçük farkı dışında aynı isim (tek pilot) eşleşir. */
+function renameInFlights(p,oldName){const ok=fold(oldName);if(!p.name||fold(p.name)==='self')return 0;let n=0;
+  const other=pilots.some(x=>x!==p&&fold(x.name)===ok); /* aynı eski isimde başka pilot varsa bağlanmamış koltuklara dokunma */
+  for(const f of flights){let ch=false;for(const s of SLOTS){const v=String(f[s]||'').trim();if(!v||v===p.name)continue;const id=f.pid&&f.pid[s];
+      if(id?id===p.id:(fold(v)===ok&&!other)){f[s]=p.name;ch=true}}
+    if(ch){mark('f',f.id,f);n++}}
+  return n}
+/* açılışta: uçuştaki isim, bağlı pilotun adından sadece Türkçe harf/büyük-küçük farkıyla ayrılıyorsa doğru yazımı al */
+function syncPilotNames(){let n=0;const byId=new Map(pilots.map(p=>[p.id,p])),byK=new Map();pilots.forEach(p=>{const k=fold(p.name);byK.set(k,byK.has(k)?null:p)});
+  for(const f of flights){let ch=false;for(const s of SLOTS){const v=String(f[s]||'').trim();if(!v)continue;const k=fold(v);if(k==='self')continue;
+      const p=(f.pid&&f.pid[s]&&byId.get(f.pid[s]))||byK.get(k);if(p&&fold(p.name)===k&&p.name!==v){f[s]=p.name;ch=true}}
+    if(ch){mark('f',f.id,f);n++}}
+  return n}
 function flightHasPilot(f,p){const k=fold(p.name);return SLOTS.some(s=>{const v=String(f[s]||'').trim();if(!v)return false;const id=f.pid&&f.pid[s];return id?id===p.id:fold(v)===k})}
 const SLOT_LABEL={p1:'CM1',p2:'CM2',p3:'CM3',p4:'CM4',js:'Jump seat',ins:'Instructor'};
 function samePersonDialog(slot,name,cs){return new Promise(res=>{
@@ -1613,8 +1628,8 @@ function editPilot(id){
   $('#pf').onsubmit=async e=>{e.preventDefault();
     const cur=ex?(pilots.find(x=>x.id===p.id)||p):p, nv={name:$('#p_name').value.trim(),sicil:$('#p_sicil').value.trim(),tel:$('#p_tel').value.trim()};if($('#p_note'))nv.note=$('#p_note').value.trim();
     const changed=!ex||Object.keys(nv).some(k=>String(cur[k]||'')!==nv[k]);
-    if(changed){Object.assign(cur,nv);if(!pilots.includes(cur))pilots.push(cur);mark('p',cur.id,cur);await save();fillLists()} /* değişmeyen kayıt gönderilmez: başka cihazdaki fotoğrafın üstüne yazmaz */
-    toast(changed?'Kaydedildi':'Değişiklik yok');back()};
+    let fn=0;if(changed){const old=cur.name;Object.assign(cur,nv);if(!pilots.includes(cur))pilots.push(cur);mark('p',cur.id,cur);if(ex&&old&&old!==cur.name)fn=renameInFlights(cur,old);await save();fillLists()} /* değişmeyen kayıt gönderilmez: başka cihazdaki fotoğrafın üstüne yazmaz */
+    toast(changed?'Kaydedildi'+(fn?` · ${fn} uçuşta isim güncellendi`:''):'Değişiklik yok');back()};
 }
 
 /* Cockpit rehber dosyası: var data=[{i:'sicil',n:'AD',p:'+90…',u:'rütbe'},…]; var img={"sicil":"base64",…} */
