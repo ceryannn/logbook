@@ -290,7 +290,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v91'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v92'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -648,15 +648,16 @@ function renderList(){
   const jd=$('#jd');jd.addEventListener('click',()=>{try{jd.showPicker()}catch{}});
   jd.onchange=()=>{if(jd.value)jumpTo(jd.value)};
   ['#rosterf','#rosterg','#rosterc'].forEach(s=>{const i=$(s);i.onchange=()=>{const f=i.files[0];i.value='';if(f)importRoster(f)}});
-  $('#rosterb').onclick=()=>{if(!matchMedia('(pointer:coarse)').matches){$('#rosterf').click();return}
-    /* telefonda: Galeri / Kamera / Dosyalar */
-    const ov=document.createElement('div');ov.className='pinov sheetov';
-    ov.innerHTML=`<div class="sheet" role="dialog" aria-label="Programdan planlı uçuş ekle"><b>Programdan planlı uçuş ekle</b><p class="meta">Aylık program (PDF ya da resim), CrewApp görev ekranı veya Check-In uçuş ekranı</p>
-      <button type="button" class="btn sbt" data-i="#rosterg"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.8"/><path d="M21 16l-5-5-9 9"/></svg>Galeri</button><button type="button" class="btn sbt ghost" data-i="#rosterc"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Kamera</button><button type="button" class="btn sbt ghost" data-i="#rosterf"><svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 13h6M9 17h6"/></svg>Dosyalar (PDF)</button>
-      <button type="button" class="btn ghost" data-x="1" style="margin-top:6px">Vazgeç</button></div>`;
-    document.body.appendChild(ov);ov.onclick=e=>{const b=e.target.closest('button');if(e.target===ov||b&&b.dataset.x){ov.remove();return}if(b&&b.dataset.i){ov.remove();$(b.dataset.i).click()}}};
+  $('#rosterb').onclick=()=>fileSheet('Programdan planlı uçuş ekle','Aylık program (PDF ya da resim), CrewApp görev ekranı veya Check-In uçuş ekranı','#rosterg','#rosterc','#rosterf');
   drawRows();
 }
+/* Telefonda dosya seçimi: Galeri / Kamera / Dosyalar alt penceresi (ids: galeri, kamera, dosya input'ları) */
+function fileSheet(title,desc,g,c,f){if(!matchMedia('(pointer:coarse)').matches){$(f).click();return}
+  const ov=document.createElement('div');ov.className='pinov sheetov';
+  ov.innerHTML=`<div class="sheet" role="dialog" aria-label="${esc(title)}"><b>${esc(title)}</b>${desc?`<p class="meta">${esc(desc)}</p>`:''}
+    <button type="button" class="btn sbt" data-i="${g}"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.8"/><path d="M21 16l-5-5-9 9"/></svg>Galeri (fotoğraf albümü)</button><button type="button" class="btn sbt ghost" data-i="${c}"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Kamera</button><button type="button" class="btn sbt ghost" data-i="${f}"><svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 13h6M9 17h6"/></svg>Dosyalar (PDF)</button>
+    <button type="button" class="btn ghost" data-x="1" style="margin-top:6px">Vazgeç</button></div>`;
+  document.body.appendChild(ov);ov.onclick=e=>{const b=e.target.closest('button');if(e.target===ov||b&&b.dataset.x){ov.remove();return}if(b&&b.dataset.i){ov.remove();$(b.dataset.i).click()}}}
 /* Listede uçuşu sola kaydır → Sil (Geri al ile geri getirilebilir) */
 let swOpen=null;
 function swClose(){if(!swOpen)return;const {row,btn}=swOpen;row.style.transition='transform .18s';row.style.transform='';btn.remove();swOpen=null}
@@ -717,7 +718,7 @@ function editFlight(id){
   let scanned={},scannedPhotos={};
   main.innerHTML=`<form id="frm" autocomplete="off">
     ${needsDone(f)?`<div class="donenote"><b>Bu uçuş aylık programdan planlı olarak eklendi.</b> Saatler tarifeli. Gerçek off/on saatlerini, tescili ve PF/PM'i girip <b>Kaydet</b>'e bas; uçuş tamamlanmış olur.</div>`:''}
-    <div class="scanbar"><input type="file" id="shot" accept="image/*,application/pdf" hidden><button type="button" class="btn ghost" id="scan">Resimden tarat</button></div>
+    <div class="scanbar"><input type="file" id="shot" accept="image/*,application/pdf" hidden><input type="file" id="shotg" accept="image/*" hidden><input type="file" id="shotc" accept="image/*" capture="environment" hidden><button type="button" class="btn ghost" id="scan">Resimden tarat</button></div>
     <details id="ocrraw" hidden style="font-size:13px;color:var(--mute)"><summary>Resimden okunan metin</summary><pre style="white-space:pre-wrap;font:12px var(--mono);margin:6px 0 0;max-height:220px;overflow:auto"></pre></details>
     <div class="f2">${inp('date','Tarih','type="date" required')}<span class="nosim">${inp('flt','Sefer no','class="code" inputmode="numeric"')}</span></div>
     <div class="f2">${inp('dep','Kalkış','class="code" maxlength="4" autocapitalize="characters" spellcheck="false"',`<span class="city" id="c_dep">${esc(city(f.dep))}</span>`)}${inp('arr','Varış','class="code" maxlength="4" autocapitalize="characters" spellcheck="false"',`<span class="city" id="c_arr">${esc(city(f.arr))}</span>`)}</div>
@@ -756,7 +757,7 @@ function editFlight(id){
   tSel.onchange=()=>{simUI();pfUI()};simUI();
   {const rl=$('#reglink'),ri=$('#f_reg'),ru=()=>{const v=ri.value.trim().toUpperCase();rl.hidden=!v||!flights.some(x=>x.reg===v&&x.id!==f.id);{const s=omtsSt(v),b=$('#regomts');b.hidden=s==='?';b.innerHTML=s==='?'?'':pill(s==='0'?'OMTS yok':'OMTS var',11,s==='0'?'no':'')}};ri.addEventListener('input',ru);ru();
     rl.onclick=()=>nav({v:'editPlane',id:ri.value.trim().toUpperCase()})}
-  const shot=$('#shot'),sb=$('#scan');sb.onclick=()=>shot.click();
+  const shot=$('#shot'),sb=$('#scan');sb.onclick=()=>fileSheet('Resimden tarat','Check-In / CrewApp ekran görüntüsü ya da görev ekranı','#shotg','#shotc','#shot');
   const runScan=async file=>{
     if(isPdf(file)){await importRoster(file);return}
     sb.disabled=true;sb.textContent='Resim okunuyor…';
@@ -779,7 +780,7 @@ function editFlight(id){
       toast((got.length?'Okundu: '+got.join(', ')+'.':'Resimden bilgi okunamadı.')+(dup?' Dikkat: '+trDate(r.date)+' '+dup.flt+' zaten kayıtlı.':got.length?' Kontrol edip kaydet.':''),6000)}
     catch(e){toast(e.message||'Resim okunamadı')}
     finally{const b=$('#scan');if(b){b.disabled=false;b.textContent='Resimden tarat'}}};
-  shot.onchange=()=>{const file=shot.files[0];shot.value='';if(file)runScan(file)};
+  [shot,$('#shotg'),$('#shotc')].forEach(i=>i.onchange=()=>{const file=i.files[0];i.value='';if(file)runScan(file)});
   if(sharedFile){const sf=sharedFile;sharedFile=null;setTimeout(()=>runScan(sf),0)} /* Paylaş menüsünden gelen resim */
   $('#f_off').oninput=upd;$('#f_on').oninput=upd;['#f_date','#f_dep','#f_arr'].forEach(s=>$(s)?.addEventListener('change',updNight));setTimeout(updNight,0);
   ['dep','arr'].forEach(k=>{const i=$('#f_'+k);autoc(i,aptSource);i.addEventListener('input',()=>{$('#c_'+k).textContent=city(i.value)})});
