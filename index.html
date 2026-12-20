@@ -201,6 +201,7 @@ a.btn{display:inline-block;text-align:center;text-decoration:none}
 .chip.todo{background:color-mix(in srgb,var(--amber) 22%,transparent);color:var(--fg);border:1px solid color-mix(in srgb,var(--amber) 60%,transparent)}.curwarn.todo{background:color-mix(in srgb,var(--accent) 14%,var(--card));border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
 .donenote{background:color-mix(in srgb,var(--amber) 14%,var(--card));border:1px solid color-mix(in srgb,var(--amber) 45%,var(--line));border-radius:10px;padding:10px 12px;margin:0 0 12px;font-size:14px;line-height:1.45}
 .fcs{margin-top:6px;padding-top:6px;border-top:1px dashed var(--line);font-size:12px;color:var(--mute)}.fcs b{color:var(--accent)}.fcs.bad,.fcs.bad b{color:var(--red)}
+.olist{display:flex;flex-direction:column;gap:10px}.orow{padding:12px 14px}.orow .on{display:flex;flex-direction:column;gap:2px;margin-bottom:10px}.orow .on b{font-size:16px}.osg{display:flex;flex-direction:column;gap:6px;margin-bottom:8px}.osg .btn{text-align:left;justify-content:flex-start}.oact{display:flex;gap:8px}.oact select{flex:1;min-width:0}
 .capbox{margin:12px 0 4px}.capbox .caphd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px}.capbox .caphd h3{margin:0}.capbox .capx{border:0;background:none;color:var(--mute);font:600 22px var(--sans);cursor:pointer;padding:0 6px;line-height:1}
 .omts{display:inline-block;vertical-align:middle;margin:-3px 0 0 7px;color:var(--okc)}.omts rect{fill:color-mix(in srgb,#2fa866 20%,transparent);stroke:color-mix(in srgb,#2fa866 45%,transparent)}.omts text{fill:currentColor;font-family:var(--sans);font-weight:700}
 .omts.no{color:var(--noc)}.omts.no rect{fill:color-mix(in srgb,#d64545 18%,transparent);stroke:color-mix(in srgb,#d64545 45%,transparent)}
@@ -290,7 +291,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v93'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v94'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -505,7 +506,7 @@ function isoToday(){const d=new Date();return `${d.getFullYear()}-${pad(d.getMon
 function isoMinus(days){const d=new Date();d.setDate(d.getDate()-days);return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`}
 const low=s=>String(s||'').toLocaleLowerCase('tr');
 /* Kısa onaylar kendiliğinden kaybolur; sonuç ve uyarı mesajları Tamam'a basılana kadar durur */
-const TOAST_AUTO=/^(Kaydedildi|Uçuş silindi|Pilot silindi|Not silindi|PIN kaydedildi|Değişiklik yok|Bağlantı kesildi|Her şey güncel|Bu cihaz zaten bağlı|Fotoğraf kaydedildi|OMTS (var|yok|bilinmiyor) olarak kaydedildi|\d+:\d\d \S+ eklendi)$/;
+const TOAST_AUTO=/^(Kaydedildi|Uçuş silindi|Pilot silindi|Not silindi|PIN kaydedildi|Değişiklik yok|Bağlantı kesildi|Her şey güncel|Bu cihaz zaten bağlı|Fotoğraf kaydedildi|OMTS (var|yok|bilinmiyor) olarak kaydedildi|kartına bağlandı|için kart açıldı|\d+:\d\d \S+ eklendi)$/;
 function toast(t,ms){const e=$('#toast');clearTimeout(e._t);e.innerHTML='';const s=document.createElement('span');s.textContent=t;e.append(s);
   const hide=()=>{clearTimeout(e._t);e.classList.remove('show')};
   if(TOAST_AUTO.test(t))e._t=setTimeout(hide,ms||2200);
@@ -612,7 +613,7 @@ let listScroll=null;
 function go(v){view=v;pmEdit=false;if(document.body.classList.contains('mapfull-on')){document.body.classList.remove('mapfull-on');if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));$('#fab').hidden=!(v==='list'||v==='notes'||v==='pilots');render();
   if(v==='list'&&listScroll!=null){const y=listScroll;listScroll=null;window.scrollTo(0,y)}else window.scrollTo(0,0)}
 /* Android geri tuşu: her ekran tarayıcı geçmişine yazılır, geri tuşu bir önceki ekrana döner */
-function show(st){st=st||{v:'list'};if(st.v==='editFlight')editFlight(st.id);else if(st.v==='editPilot')editPilot(st.id);else if(st.v==='editNote')editNote(st.id,st.apt);else if(st.v==='apt')aptCard(st.id);else if(st.v==='editPlane')editPlane(st.id);else go(TABS.includes(st.v)?st.v:'list')}
+function show(st){st=st||{v:'list'};if(st.v==='editFlight')editFlight(st.id);else if(st.v==='editPilot')editPilot(st.id);else if(st.v==='editNote')editNote(st.id,st.apt);else if(st.v==='apt')aptCard(st.id);else if(st.v==='editPlane')editPlane(st.id);else if(st.v==='orphans')renderOrphans(st.q||'');else go(TABS.includes(st.v)?st.v:'list')}
 /* Geçmiş derinliği state.d: 0 = Uçuşlar listesi. Alttaki sekmeye basınca, detay sayfasında olsan bile tek basışta o sekmeye gidilir. */
 const depth=()=>(history.state&&history.state.d)||0;
 function nav(st){history.pushState({...st,d:depth()+1},'');show(st)}
@@ -1524,6 +1525,40 @@ async function updatePhotos(files){
     toast((upd?'Fotoğrafı güncellendi: '+updN.join(', ')+'.':'Güncellenen fotoğraf yok.')+(missing?' Listende yok, atlandı: '+missN.join(', ')+'.':'')+(noface?' Fotoğrafı alınamadı: '+nofN.join(', ')+'.':'')+(same?' Zaten aynı: '+sameN.join(', ')+'.':''))}
   catch(e){toast(e.message||'Resim okunamadı')}
   finally{if(view==='pilots')renderPilots();else{const b=btn();if(b){b.disabled=false;b.textContent='Resim güncelle'}}}}
+/* ---------- Kartı olmayan isimler: uçuşa yazılmış ama Pilotlar'da kartı olmayan isimler ---------- */
+function orphanNames(){const K=new Set(pilots.map(p=>fold(p.name))),ids=new Set(pilots.map(p=>p.id)),m=new Map();
+  for(const f of flights){if(f.sim)continue;for(const s of SLOTS){const v=String(f[s]||'').trim();if(!v)continue;const k=fold(v);if(k==='self'||K.has(k))continue;
+      const id=f.pid&&f.pid[s];if(id&&ids.has(id))continue;
+      let o=m.get(k);if(!o){o={k,names:{},n:0,ids:[],first:f.date,last:f.date};m.set(k,o)}o.names[v]=(o.names[v]||0)+1;o.n++;o.ids.push(f.id);if(f.date<o.first)o.first=f.date;if(f.date>o.last)o.last=f.date}}
+  return [...m.values()].map(o=>({...o,name:Object.entries(o.names).sort((a,b)=>b[1]-a[1])[0][0]})).sort((a,b)=>b.n-a.n||a.name.localeCompare(b.name,'tr'))}
+/* benzer kayıtlı pilot önerisi: isim parçaları içeriyor mu, yazım farkı, aynı soyadı */
+function orphanSuggest(o){const ot=o.k.split(' '),out=[];
+  for(const p of pilots){const pk=fold(p.name);if(!pk||pk==='self')continue;const pt=pk.split(' ');let sc=0;
+    const sub=(a,b)=>a.every(t=>b.includes(t));
+    if(sub(ot,pt)||sub(pt,ot))sc=90;else if(lev(o.k,pk)<=2)sc=85;
+    else if(ot[ot.length-1]===pt[pt.length-1]){sc=lev(o.k,pk)<=4?65:ot.some(t=>pt.includes(t)&&t!==ot[ot.length-1])?60:25}
+    else if(lev(ot[ot.length-1],pt[pt.length-1])<=1&&ot[0]===pt[0])sc=55;
+    if(sc>=25)out.push({p,sc})}
+  return out.sort((a,b)=>b.sc-a.sc).slice(0,3)}
+async function orphanAssign(o,p){let n=0;
+  for(const f of flights){if(!o.ids.includes(f.id))continue;let ch=false;for(const s of SLOTS){const v=String(f[s]||'').trim();if(!v||fold(v)!==o.k)continue;f[s]=p.name;f.pid={...(f.pid||{}),[s]:p.id};ch=true}if(ch){mark('f',f.id,f);n++}}
+  await save();fillLists();return n}
+function renderOrphans(q){view='orphans';$('#fab').hidden=true;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v==='pilots'));
+  setHeader('Kartı olmayan isimler',true);const all=orphanNames(),list=q?all.filter(o=>o.k.includes(fold(q))):all;
+  const opts=pilots.filter(p=>fold(p.name)!=='self').sort((a,b)=>a.name.localeCompare(b.name,'tr')).map(p=>`<option value="${p.id}">${esc(p.name)}${p.sicil?' · '+esc(p.sicil):''}</option>`).join('');
+  main.innerHTML=`<p class="meta" style="margin:0 0 12px">Bu isimler uçuşlarda yazılı ama Pilotlar'da kartları yok. Aynı kişiyse <b>birleştir</b>: uçuşlar o pilotun kartına geçer. Başka biriyse <b>yeni kart</b> aç.</p>
+  ${q?`<p class="meta">"${esc(q)}" için ${list.length} isim · <a href="#" id="oall">hepsini göster</a></p>`:''}
+  ${list.length?'':'<div class="empty">Kartı olmayan isim kalmadı.</div>'}
+  <div class="olist">${list.map((o,i)=>{const sg=orphanSuggest(o);return `<div class="card orow" data-i="${i}">
+    <div class="on"><b>${esc(o.name)}</b><span class="meta">${o.n} uçuş · ${trDate(o.first)}${o.last!==o.first?' – '+trDate(o.last):''}${Object.keys(o.names).length>1?' · yazılışlar: '+Object.keys(o.names).map(esc).join(', '):''}</span></div>
+    ${sg.length?`<div class="osg">${sg.map(s=>`<button type="button" class="btn${s.sc>=80?'':' ghost'}" data-p="${s.p.id}">Birleştir: ${esc(s.p.name)}</button>`).join('')}</div>`:''}
+    <div class="oact"><select aria-label="Başka pilotla birleştir"><option value="">Başka pilotla birleştir…</option>${opts}</select><button type="button" class="btn ghost" data-new="1">Yeni kart aç</button></div></div>`}).join('')}</div>`;
+  const a=$('#oall');if(a)a.onclick=e=>{e.preventDefault();renderOrphans('')};
+  document.querySelectorAll('.orow').forEach(r=>{const o=list[+r.dataset.i];
+    const done=async p=>{const n=await orphanAssign(o,p);toast(`${n} uçuş ${p.name} kartına bağlandı`);renderOrphans(q)};
+    r.querySelectorAll('button[data-p]').forEach(b=>b.onclick=()=>done(pilotById(b.dataset.p)));
+    r.querySelector('select').onchange=e=>{const p=pilotById(e.target.value);if(p)done(p)};
+    r.querySelector('button[data-new]').onclick=async()=>{const p={id:newId('p'),name:o.name,sicil:'',note:''};pilots.push(p);mark('p',p.id,p);const n=await orphanAssign(o,p);toast(`${o.name} için kart açıldı · ${n} uçuş`);renderOrphans(q)}})}
 function renderPilots(){
   setHeader('Pilotlar',false,{label:showNotes?'Notları gizle':'Notları göster',fn:()=>toggleNotes(renderPilots)});
   const idx=crewIndex(), q=low(pilotQuery.trim());
@@ -1534,6 +1569,8 @@ function renderPilots(){
   if(pilotSort==='most'){for(let i=list.length-1;i>=0;i--)if(fold(list[i].name)==='self')list.splice(i,1);
     const C=new Map(list.map(p=>[p.id,pilotCount(p,idx)||0]));list.sort((a,b)=>C.get(b.id)-C.get(a.id))} /* sıralama sabit: aynı tarihte alfabetik kalır */
   main.innerHTML=`<div class="pqbar"><input class="search" id="pq" type="search" placeholder="Ara" value="${esc(pilotQuery)}"><button class="btn ghost" type="button" id="phup">Resim güncelle</button><input type="file" id="phshot" accept="image/*" multiple hidden></div>
+  ${(()=>{const or=orphanNames(),om=q?or.filter(o=>o.k.includes(fold(q))):or;if(!om.length)return '';
+    return `<button type="button" class="curwarn todo" id="orphb">👤 <span>${q?`Kartı olmayan isim: <b>${om.slice(0,3).map(o=>esc(o.name)+' ('+o.n+' uçuş)').join(', ')}</b>${om.length>3?' …':''}`:`<b>${or.length} isim</b> uçuşlarda yazılı ama kartı yok (${or.reduce((s,o)=>s+o.n,0)} uçuş)`} · eşleştir ›</span></button>`})()}
   <div class="pmeta"><div class="meta">${list.length.toLocaleString('tr-TR')} pilot · ${pilots.filter(p=>p.note).length} notlu</div>${sortSeg('pso',pilotSort)}</div><div class="list" id="pl"></div><button class="more" id="pmore" hidden>Daha fazla göster</button>`;
   const draw=()=>{
     $('#pl').innerHTML=list.slice(0,pilotShown).map(p=>{const cn=pilotCount(p,idx),e=cn?{n:cn}:null;return `<div class="row prow" data-id="${p.id}">${avatar(p)}
@@ -1546,6 +1583,7 @@ function renderPilots(){
   document.querySelectorAll('.psort button').forEach(b=>{b.classList.toggle('on',b.dataset.s===pilotSort);b.onclick=()=>{pilotSort=b.dataset.s;try{localStorage.setItem('pilotSort',pilotSort)}catch{}pilotShown=60;renderPilots();scrollTo(0,0)}});
   const hs=$('#phshot');$('#phup').onclick=()=>hs.click();
   hs.onchange=async()=>{const files=[...hs.files];hs.value='';if(files.length)await updatePhotos(files)};
+  {const ob=$('#orphb');if(ob)ob.onclick=()=>nav({v:'orphans',q:pilotQuery.trim()})}
   const pq=$('#pq');pq.oninput=()=>{pilotQuery=pq.value;pilotShown=60;renderPilots();const e=$('#pq');e.focus();e.setSelectionRange(e.value.length,e.value.length)};
   draw();
 }
