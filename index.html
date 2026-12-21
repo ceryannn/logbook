@@ -292,7 +292,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v95'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v96'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -1928,7 +1928,7 @@ function nightOf(f){if(!f||f.sim||!f.date)return null;const a=toMin(f.off),b=toM
   const key=f.date+f.off+f.on+f.dep+f.arr;if(nightCache.has(key))return nightCache.get(key);
   const dur=blockOf(f.off,f.on),t0=Date.parse(f.date+'T00:00:00Z')+a*6e4;if(!dur||isNaN(t0))return null;
   const STEP=2;let n=0;
-  for(let m=STEP/2;m<dur;m+=STEP){const pos=gcPoint(p,q,m/dur);if(sunElev(t0+m*6e4,pos.la,pos.lo)<NIGHT_EL)n+=Math.min(STEP,dur-m+STEP/2)}
+  for(let s=0;s<dur;s+=STEP){const len=Math.min(STEP,dur-s),m=s+len/2,pos=gcPoint(p,q,m/dur);if(sunElev(t0+m*6e4,pos.la,pos.lo)<NIGHT_EL)n+=len}
   const r={n:Math.round(Math.min(n,dur)),ln:sunElev(t0+dur*6e4,q.la,q.lo)<NIGHT_EL};nightCache.set(key,r);return r}
 /* ---------- Logbook çıktısı (EASA düzeni, yazdır → PDF olarak kaydet) ---------- */
 const PDF_ROWS=24;const PDF_COLS=[6.2,3.6,3.6,3.6,3.6,6.2,5.6,5.6,5.6,7.6,3.4,3.4,5.2,5.6,5.4,5.4,2.8,3,4.2,4.2,6];
