@@ -293,7 +293,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v98'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v99'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -1661,7 +1661,7 @@ function editPilot(id){
   <div class="sub">${[trDate(f.date),esc(f.flt),[esc(f.ac),esc(f.reg)].filter(Boolean).join(' ')].filter(Boolean).join(' · ')}</div><div></div></div>`).join('')||'<div class="empty">Kayıtlı uçuş yok</div>'}</div>`:''}`;
   {const fillF=()=>{const t={name:$('#p_name').value.trim(),sicil:$('#p_sicil').value.trim()};const r=senFind(t);if(!r)return;
       if(!t.sicil)$('#p_sicil').value=r.s;if(!$('#p_sen').value)$('#p_sen').value=r.sen;if(!$('#p_dob').value&&r.dob)$('#p_dob').value=r.dob};
-    $('#p_sicil').addEventListener('change',()=>{const r=senFind({sicil:$('#p_sicil').value.trim()});if(r){$('#p_sen').value=r.sen;if(r.dob)$('#p_dob').value=r.dob}});
+    $('#p_sicil').addEventListener('change',()=>{const r=senFind({sicil:$('#p_sicil').value.trim()});if(r){$('#p_sen').value=r.sen;if(r.dob)$('#p_dob').value=r.dob;if(!$('#p_name').value.trim()&&r.n)$('#p_name').value=senName(r.n)}});
     $('#p_name').addEventListener('change',fillF)}
   {const vb=$('#vcf');if(vb)vb.onclick=()=>saveContact(ex)}
   {const pb=$('#pphoto'),pi=$('#pphotof');if(pb){pb.onclick=()=>pi.click();pi.onchange=async()=>{const f=pi.files[0];pi.value='';if(!f)return;
@@ -1704,6 +1704,10 @@ function senFind(p){const D=senLoad();if(!D.list.length)return null;
   if(!c.length){const w=n.split(' ');if(w.length<2)return null;const last=w[w.length-1];
     c=D.list.filter(r=>{const rw=r.n.split(' ');return rw[rw.length-1]===last&&w.every(x=>rw.includes(x))})}
   return c.length===1?c[0]:null}
+/* Listedeki isimler büyük harf ve Türkçe karaktersiz: kayıtlı pilot/uçuş isimlerinden kelimelerin doğru yazılışını bul */
+function senName(n){const dict=new Map();const add=s=>String(s||'').split(/\s+/).forEach(w=>{if(w.length<2||w===w.toUpperCase())return;const k=fold(w);const m=dict.get(k)||new Map();m.set(w,(m.get(w)||0)+1);dict.set(k,m)});
+  pilots.forEach(p=>add(p.name));flights.forEach(f=>SLOTS.forEach(s=>add(f[s])));
+  return n.split(' ').filter(Boolean).map(w=>{const m=dict.get(w);if(m)return[...m].sort((a,b)=>b[1]-a[1])[0][0];return w.charAt(0).toUpperCase()+w.slice(1)}).join(' ')}
 function senFill(p){if(p.sen&&p.dob&&p.sicil)return false;const r=senFind(p);if(!r)return false;let ch=false;
   if(!p.sicil){p.sicil=r.s;ch=true}if(!p.sen){p.sen=r.sen;p.senR=r.role;p.senY=senLoad().yr;ch=true}if(!p.dob&&r.dob){p.dob=r.dob;ch=true}return ch}
 async function importSeniority(file,onPct){
