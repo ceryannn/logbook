@@ -208,6 +208,7 @@ a.btn{display:inline-block;text-align:center;text-decoration:none}
 .seg.omtsseg{display:grid;grid-template-columns:1fr 1fr 1.4fr;max-width:340px}.regomts{position:absolute;right:10px;bottom:10px;z-index:2;pointer-events:none;line-height:0}.regomts .omts{margin:0}
 .apchips{display:flex;flex-wrap:wrap;gap:6px}.apchips button{display:flex;gap:6px;align-items:baseline;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:999px;padding:6px 11px;font:600 13px var(--mono);cursor:pointer}.apchips button span{color:var(--mute);font:500 12px var(--sans)}
 .row.nolink{cursor:default}
+.lsm{font-size:11px;text-transform:none;letter-spacing:0;opacity:.75;font-weight:400}
 .curwarn .wx{margin-left:auto;align-self:flex-start;font-style:normal;font-size:22px;line-height:1;padding:0 4px 4px 12px;opacity:.6}.curwarn .wx:hover{opacity:1}.curwarn>span{flex:1;min-width:0}
 .curwarn{display:flex;gap:10px;align-items:center;background:color-mix(in srgb,var(--amber) 14%,var(--card));border:1px solid color-mix(in srgb,var(--amber) 45%,var(--line));color:var(--fg);border-radius:10px;padding:10px 12px;margin:0 0 10px;font-size:14px;cursor:pointer;width:100%;text-align:left;font-family:inherit}.curwarn.bad{background:color-mix(in srgb,var(--red) 14%,var(--card));border-color:color-mix(in srgb,var(--red) 50%,var(--line))}.curwarn b{font-weight:700}
 .tile .v{font:700 22px var(--mono);margin-top:2px}
@@ -292,7 +293,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v96'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v97'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -1651,6 +1652,7 @@ function editPilot(id){
   main.innerHTML=`<form id="pf">${ex?`<div class="phead"><b>${esc(p.name)}</b><div class="pbody">${p.photo?`<img src="${p.photo}" alt="" id="pimg">`:''}<div class="pn">${p.tel?`<a class="btn ghost" href="tel:${esc(telClean)}" style="padding:9px 14px">Ara · ${esc(p.tel)}</a><button class="btn ghost" type="button" id="vcf" style="padding:9px 14px">Rehbere kaydet</button>`:''}<button class="btn ghost" type="button" id="pphoto" style="padding:9px 14px">Resim kaydet</button><input type="file" id="pphotof" accept="image/*" hidden></div></div></div>`:''}
   <label>İsim<input id="p_name" value="${esc(p.name)}" required></label>
   <div class="f2"><label>Sicil no<input id="p_sicil" value="${esc(p.sicil)}" inputmode="numeric"></label><label>Telefon<input id="p_tel" type="tel" value="${esc(p.tel||'')}"></label></div>
+  <div class="f2"><label><span>Kıdem sırası${p.senY?` <small class="lsm">${esc(p.senY)}${p.senR?' · '+(p.senR==='C'?'Kpt':'F/O'):''}</small>`:''}</span><input id="p_sen" value="${esc(p.sen||'')}" inputmode="numeric"></label><label><span>Doğum tarihi${p.dob?` <small class="lsm">${ageOf(p.dob)} yaş</small>`:''}</span><input id="p_dob" type="date" value="${esc(p.dob||'')}"></label></div>
   ${hideNote?`<label>Notlar<div class="card" style="margin:0;display:flex;align-items:center;justify-content:space-between;gap:10px;text-transform:none;letter-spacing:0"><span class="mask">••••••••••••</span></div></label>`
     :`<label>Notlar<textarea id="p_note" style="min-height:160px">${esc(p.note)}</textarea></label>`}
   <button class="btn" type="submit">Kaydet</button>${ex&&same.length&&unN?`<button class="btn ghost" type="button" id="plink">Bu isimdeki ${unN} eski uçuşu bu pilota bağla</button>`:''}${ex?'<button class="btn danger" type="button" id="pdel">Pilotu sil</button>':''}</form>
@@ -1668,12 +1670,30 @@ function editPilot(id){
   if(ex){const d=$('#pdel');d.onclick=async()=>{if(!d.classList.contains('arm')){d.classList.add('arm');d.textContent='Emin misin? Silmek için tekrar dokun';return}
     pilots=pilots.filter(x=>x.id!==p.id);mark('p',p.id);await save();toast('Pilot silindi');back()}}
   $('#pf').onsubmit=async e=>{e.preventDefault();
-    const cur=ex?(pilots.find(x=>x.id===p.id)||p):p, nv={name:$('#p_name').value.trim(),sicil:$('#p_sicil').value.trim(),tel:$('#p_tel').value.trim()};if($('#p_note'))nv.note=$('#p_note').value.trim();
+    const cur=ex?(pilots.find(x=>x.id===p.id)||p):p, nv={name:$('#p_name').value.trim(),sicil:$('#p_sicil').value.trim(),tel:$('#p_tel').value.trim(),sen:$('#p_sen').value.replace(/\D/g,''),dob:$('#p_dob').value};if($('#p_note'))nv.note=$('#p_note').value.trim();
     const changed=!ex||Object.keys(nv).some(k=>String(cur[k]||'')!==nv[k]);
     let fn=0;if(changed){const old=cur.name;Object.assign(cur,nv);if(!pilots.includes(cur))pilots.push(cur);mark('p',cur.id,cur);if(ex&&old&&old!==cur.name)fn=renameInFlights(cur,old);await save();fillLists()} /* değişmeyen kayıt gönderilmez: başka cihazdaki fotoğrafın üstüne yazmaz */
     toast(changed?'Kaydedildi'+(fn?` · ${fn} uçuşta isim güncellendi`:''):'Değişiklik yok');back()};
 }
 
+/* Şirketin yıllık Kıdem Listesi (PDF): Sicil No · Sıra · Adı · Soyadı · Tip · Görev · İşe giriş · Doğum … → pilot kartına kıdem sırası ve doğum tarihi */
+function ageOf(d){const b=new Date(d+'T00:00:00'),n=new Date();if(isNaN(b))return'';let a=n.getFullYear()-b.getFullYear();if(n.getMonth()<b.getMonth()||(n.getMonth()===b.getMonth()&&n.getDate()<b.getDate()))a--;return a}
+const dmy2iso=s=>{const m=/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/.exec(s);return m?`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`:''};
+function parseSeniority(lines){const out=new Map();let yr='';
+  for(const ln of lines){if(!yr){const y=/Kıdem Listesi[^\d]*(20\d\d)|(20\d\d)\s+Kıdem|Seniority List of (20\d\d)/i.exec(ln);if(y)yr=y[1]||y[2]||y[3]}
+    const m=/^\s*(\d{4,6})\s+(\d{1,5})\s+(.+?)\s+([CP])\s+(\d{1,2}\.\d{1,2}\.\d{4})\s+(\d{1,2}\.\d{1,2}\.\d{4})/.exec(ln);
+    if(m)out.set(sic0(m[1]),{sen:m[2],role:m[4],dob:dmy2iso(m[6])})}
+  return {yr,rows:out}}
+function tokLines(toks){const L=[];[...toks].sort((a,b)=>(a.y0+a.y1)-(b.y0+b.y1)||a.x0-b.x0).forEach(t=>{const y=(t.y0+t.y1)/2,l=L[L.length-1];if(l&&Math.abs(l.y-y)<3)l.t.push(t);else L.push({y,t:[t]})});
+  return L.map(l=>l.t.sort((a,b)=>a.x0-b.x0).map(t=>t.t).join(' '))}
+async function importSeniority(file,onPct){
+  const {yr,rows}=parseSeniority(tokLines(await pdfTokens(file,onPct)));
+  if(rows.size<50)throw new Error('Bu PDF kıdem listesine benzemiyor');
+  let updated=0,missing=0;
+  for(const p of pilots){const r=p.sicil&&rows.get(sic0(p.sicil));if(!r){if(fold(p.name)!=='self')missing++;continue}
+    const nv={sen:r.sen,dob:r.dob||p.dob||'',senY:yr||p.senY||'',senR:r.role};
+    if(Object.keys(nv).some(k=>String(p[k]||'')!==String(nv[k]))){Object.assign(p,nv);mark('p',p.id,p);updated++}}
+  await save();return {updated,missing,total:rows.size,yr}}
 /* Cockpit rehber dosyası: var data=[{i:'sicil',n:'AD',p:'+90…',u:'rütbe'},…]; var img={"sicil":"base64",…} */
 const sic0=s=>String(s||'').replace(/\D/g,'').replace(/^0+/,'');
 async function importCockpit(file){
@@ -2062,6 +2082,8 @@ function renderSettings(){
   ${pinRec()?`<div class="card"><p><b>Not PIN'i</b></p><p class="meta" style="margin:0 0 10px">Pilot notlarını açan 4 haneli PIN. Değiştirmek için önce mevcut PIN'i girmen gerekir.</p><button class="btn ghost" id="pinch" style="width:100%">PIN'i değiştir</button></div>`:''}
   <div class="card"><p><b>Pilot rehberinden fotoğraf ve telefon</b></p><p class="meta" style="margin:0 0 10px">Şirketin Cockpit rehber dosyasını (.html) seç. Pilotlar listende olan isimlere fotoğraf, telefon ve eksikse sicil eklenir; yeni kişi eklenmez. Dosya büyük olduğu için bilgisayarda yapman daha hızlı olur.</p>
   <input type="file" id="ckf" accept=".html,.htm,text/html" hidden><button class="btn ghost" id="ckBtn" style="width:100%">Rehber dosyasını seç</button><p class="meta" id="ckRes" style="margin:10px 0 0" hidden></p></div>
+  <div class="card"><p><b>Kıdem listesinden sıra ve doğum tarihi</b></p><p class="meta" style="margin:0 0 10px">Şirketin yıllık Kıdem Listesi PDF'ini seç. Pilotlar listende sicili olan herkesin kartına kıdem sırası ve doğum tarihi yazılır; yeni kişi eklenmez. Liste her yıl yenilenince tekrar yükleyebilirsin.</p>
+  <input type="file" id="snf" accept=".pdf,application/pdf" hidden><button class="btn ghost" id="snBtn" style="width:100%">Kıdem listesi PDF'ini seç</button><p class="meta" id="snRes" style="margin:10px 0 0" hidden></p></div>
   <div class="card"><p><b>Excel'e aktar</b></p><button class="btn ghost" id="csv" style="width:100%">Tablo indir (.csv)</button></div>
   <div class="card"><p><b>Logbook çıktısı (PDF)</b></p><p class="meta" style="margin-top:-4px">Resmi logbook düzeninde, sayfa toplamlarıyla. Yazdır ekranında "PDF olarak kaydet"i seç.</p>
     <div class="pdfr"><label>Başlangıç<input type="date" id="pdfFrom" value="${new Date().getFullYear()}-01-01"></label><label>Bitiş<input type="date" id="pdfTo" value="${isoToday()}"></label></div>
@@ -2081,6 +2103,12 @@ function renderSettings(){
       toast(r.updated.toLocaleString('tr-TR')+' pilot güncellendi')}
     catch(e){toast(e.message||'Dosya okunamadı')}
     finally{const b=$('#ckBtn');if(b){b.disabled=false;b.textContent='Rehber dosyasını seç'}}};
+  {const snf=$('#snf'),snb=$('#snBtn');snb.onclick=()=>snf.click();
+  snf.onchange=async()=>{const file=snf.files[0];snf.value='';if(!file)return;snb.disabled=true;snb.textContent='Okunuyor…';
+    try{const r=await importSeniority(file);const el=$('#snRes');if(el){el.hidden=false;el.textContent=`${r.yr?r.yr+' listesi · ':''}${r.total.toLocaleString('tr-TR')} pilot okundu. ${r.updated.toLocaleString('tr-TR')} kart güncellendi, ${r.missing.toLocaleString('tr-TR')} pilot listede bulunamadı (sicili yok ya da artık şirkette değil).`}
+      toast(r.updated.toLocaleString('tr-TR')+' pilota kıdem sırası ve doğum tarihi eklendi')}
+    catch(e){toast(e.message||'Dosya okunamadı')}
+    finally{const b=$('#snBtn');if(b){b.disabled=false;b.textContent="Kıdem listesi PDF'ini seç"}}}}
   const imp=$('#imp');$('#impBtn').onclick=()=>imp.click();
   imp.onchange=async()=>{const file=imp.files[0];imp.value='';if(!file)return;
     try{const d=JSON.parse(await file.text());if(!Array.isArray(d.flights))throw 0;
