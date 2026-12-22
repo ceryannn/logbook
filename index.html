@@ -86,8 +86,8 @@ h3.sec{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--
 .av{width:44px;height:44px;border-radius:50%;object-fit:cover;object-position:center 20%;background:var(--chip);display:flex;align-items:center;justify-content:center;font:700 15px var(--sans);color:var(--mute)}
 .phead{display:flex;flex-direction:column;gap:12px;margin-bottom:6px}
 .phead .pbody{display:flex;gap:22px;align-items:center}
-@media (min-width:600px){.phead .pbody .pn{margin:0 auto}.phead .pbody img{width:112px;height:140px}} /* geniş ekran: düğmeler resmin sağında, kalan alanın ortasında; resim biraz büyük */
-.phead img{width:96px;height:120px;border-radius:12px;object-fit:cover;background:var(--chip);flex:none}
+@media (min-width:600px){.phead .pbody .pn{margin:0 auto}.phead .pbody img{width:112px;height:140px}.phead .pbody.zoom img{width:240px;height:300px}} /* geniş ekran: düğmeler resmin sağında, kalan alanın ortasında; resim biraz büyük */
+.phead img{cursor:zoom-in;transition:width .2s,height .2s;width:96px;height:120px;border-radius:12px;object-fit:cover;background:var(--chip);flex:none}
 .phead .pn{display:flex;flex-direction:column;gap:8px;min-width:0;flex:1;max-width:300px}
 .crop{position:fixed;inset:0;z-index:40;background:rgba(4,10,20,.75);display:flex;align-items:center;justify-content:center;padding:16px max(16px,env(safe-area-inset-right,0px)) 16px max(16px,env(safe-area-inset-left,0px))}
 .crop-box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;width:100%;max-width:520px;display:flex;flex-direction:column;gap:12px;box-shadow:0 14px 40px rgba(0,0,0,.4)}
@@ -212,6 +212,7 @@ a.btn{display:inline-block;text-align:center;text-decoration:none}
 .psug{display:flex;flex-direction:column;gap:4px;margin:-6px 0 12px}.psug button img{width:44px;height:56px;object-fit:cover;border-radius:8px;flex:none;background:var(--chip);opacity:0;transition:opacity .15s}.psug button img.on{opacity:1}.psug button img.none{opacity:.35}.psug button>div{display:flex;flex-direction:column;gap:2px;min-width:0}
 .psug button{display:flex;flex-direction:row;align-items:center;gap:12px;gap:2px;text-align:left;padding:9px 12px;border-radius:10px;border:1px solid var(--line,#2a3442);background:var(--card,#161e29);color:inherit;font:inherit;cursor:pointer}.psug button span{font-size:12px;opacity:.7}.psug button i{color:var(--accent);font-style:normal}.psug .meta{margin:4px 2px 0;font-size:12px}
 .dirb{width:100%;margin:8px 0 4px}.dird{margin:0 0 6px;padding:12px}.dird .pbody{display:flex;gap:16px;align-items:center}.dird .pn{display:flex;flex-direction:column;gap:6px;min-width:0;flex:1}.dird .pbody img{flex:none;width:110px;height:140px;object-fit:cover;border-radius:12px}.dirl{margin:0}
+.phead .pbody.zoom{flex-wrap:wrap}.phead .pbody.zoom img{width:200px;height:250px;cursor:zoom-out}
 .lsm{font-size:11px;text-transform:none;letter-spacing:0;opacity:.75;font-weight:400}
 .curwarn .wx{margin-left:auto;align-self:flex-start;font-style:normal;font-size:22px;line-height:1;padding:0 4px 4px 12px;opacity:.6}.curwarn .wx:hover{opacity:1}.curwarn>span{flex:1;min-width:0}
 .curwarn{display:flex;gap:10px;align-items:center;background:color-mix(in srgb,var(--amber) 14%,var(--card));border:1px solid color-mix(in srgb,var(--amber) 45%,var(--line));color:var(--fg);border-radius:10px;padding:10px 12px;margin:0 0 10px;font-size:14px;cursor:pointer;width:100%;text-align:left;font-family:inherit}.curwarn.bad{background:color-mix(in srgb,var(--red) 14%,var(--card));border-color:color-mix(in srgb,var(--red) 50%,var(--line))}.curwarn b{font-weight:700}
@@ -297,7 +298,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v104'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v105'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -1724,6 +1725,7 @@ function editPilot(id){pendPhoto='';
         let pv=$('#ckprev');if(!r||!r.photo){pendPhoto='';if(pv)pv.remove()}else{pendPhoto=r.photo;if(!pv){pv=document.createElement('img');pv.id='ckprev';pv.alt='';$('#pf').prepend(pv)}pv.src=r.photo}
         if(r&&r.tel&&!$('#p_tel').value)$('#p_tel').value=r.tel;if(r&&r.n&&!$('#p_name').value.trim())$('#p_name').value=senName(r.n);if(r&&r.sicil&&!$('#p_sicil').value)$('#p_sicil').value=r.sicil};
       $('#p_sicil').addEventListener('change',ckF);$('#p_name').addEventListener('change',()=>setTimeout(ckF,0))}}
+  {const pb=$('.phead .pbody');if(pb)pb.addEventListener('click',e=>{if(e.target.id==='pimg')pb.classList.toggle('zoom')})}
   {const vb=$('#vcf');if(vb)vb.onclick=()=>saveContact(ex)}
   {const pb=$('#pphoto'),pi=$('#pphotof');if(pb){pb.onclick=()=>pi.click();pi.onchange=async()=>{const f=pi.files[0];pi.value='';if(!f)return;
     const url=await photoFromImage(f);if(!url)return;const cur=pilots.find(x=>x.id===p.id);if(!cur)return;
