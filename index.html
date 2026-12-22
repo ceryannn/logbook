@@ -208,6 +208,7 @@ a.btn{display:inline-block;text-align:center;text-decoration:none}
 .seg.omtsseg{display:grid;grid-template-columns:1fr 1fr 1.4fr;max-width:340px}.regomts{position:absolute;right:10px;bottom:10px;z-index:2;pointer-events:none;line-height:0}.regomts .omts{margin:0}
 .apchips{display:flex;flex-wrap:wrap;gap:6px}.apchips button{display:flex;gap:6px;align-items:baseline;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:999px;padding:6px 11px;font:600 13px var(--mono);cursor:pointer}.apchips button span{color:var(--mute);font:500 12px var(--sans)}
 .row.nolink{cursor:default}
+#ckprev{width:96px;height:120px;object-fit:cover;border-radius:12px;display:block;margin:0 0 12px}
 .lsm{font-size:11px;text-transform:none;letter-spacing:0;opacity:.75;font-weight:400}
 .curwarn .wx{margin-left:auto;align-self:flex-start;font-style:normal;font-size:22px;line-height:1;padding:0 4px 4px 12px;opacity:.6}.curwarn .wx:hover{opacity:1}.curwarn>span{flex:1;min-width:0}
 .curwarn{display:flex;gap:10px;align-items:center;background:color-mix(in srgb,var(--amber) 14%,var(--card));border:1px solid color-mix(in srgb,var(--amber) 45%,var(--line));color:var(--fg);border-radius:10px;padding:10px 12px;margin:0 0 10px;font-size:14px;cursor:pointer;width:100%;text-align:left;font-family:inherit}.curwarn.bad{background:color-mix(in srgb,var(--red) 14%,var(--card));border-color:color-mix(in srgb,var(--red) 50%,var(--line))}.curwarn b{font-weight:700}
@@ -293,7 +294,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v99'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v100'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -330,7 +331,7 @@ let sync=null, pending={}, syncing=false, syncAgain=false, syncState='off', sync
 const KINDS={f:()=>flights,p:()=>pilots,n:()=>notes,s:()=>settings,a:()=>planes};
 function setArr(k,a){if(k==='f')flights=a;else if(k==='p')pilots=a;else if(k==='s')settings=a;else if(k==='a')planes=a;else notes=a}
 const newId=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-function mark(k,id,rec){if(k==='p'&&rec)try{senFill(rec)}catch{}const t=Date.now();if(rec)rec.u=t;if(sync)pending[k+':'+id]=t;dirty.add(k+':'+id)}
+function mark(k,id,rec){if(k==='p'&&rec){try{senFill(rec)}catch{}if(!rec.photo||!rec.tel)setTimeout(()=>ckFill(rec),0)}const t=Date.now();if(rec)rec.u=t;if(sync)pending[k+':'+id]=t;dirty.add(k+':'+id)}
 /* ---------- Geri al: her kayıttan önceki hâl saklanır; üstteki ↶ düğmesi son işlemi geri alır ---------- */
 const shadow=new Map(),dirty=new Set();let undoStack=[],redoStack=[],undoing=false;
 const recOf=key=>{const i=key.indexOf(':'),k=key.slice(0,i),id=key.slice(i+1);return KINDS[k]?KINDS[k]().find(r=>r.id===id):null};
@@ -1640,7 +1641,8 @@ function cropDialog(img,init){return new Promise(done=>{
   ov.querySelectorAll('.crop-b button').forEach(b=>b.onclick=()=>{if(b.dataset.a!=='1')return close(null);
     const c=document.createElement('canvas');c.width=c.height=160;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,160,160);g.drawImage(img,x,y,s,s,0,0,160,160);close(c.toDataURL('image/jpeg',.88))});
   draw()})}
-function editPilot(id){
+let pendPhoto='';
+function editPilot(id){pendPhoto='';
   view='editPilot';$('#fab').hidden=true;window.scrollTo(0,0);
   const ex=pilots.find(p=>p.id===id), p=ex?{...ex}:{id:newId('p'),name:'',sicil:'',note:''};
   setHeader(ex?p.name:'Yeni pilot',true,ex&&p.note?{label:showNotes?'Notları gizle':'Notları göster',fn:()=>toggleNotes(()=>editPilot(id))}:null);
@@ -1662,7 +1664,11 @@ function editPilot(id){
   {const fillF=()=>{const t={name:$('#p_name').value.trim(),sicil:$('#p_sicil').value.trim()};const r=senFind(t);if(!r)return;
       if(!t.sicil)$('#p_sicil').value=r.s;if(!$('#p_sen').value)$('#p_sen').value=r.sen;if(!$('#p_dob').value&&r.dob)$('#p_dob').value=r.dob};
     $('#p_sicil').addEventListener('change',()=>{const r=senFind({sicil:$('#p_sicil').value.trim()});if(r){$('#p_sen').value=r.sen;if(r.dob)$('#p_dob').value=r.dob;if(!$('#p_name').value.trim()&&r.n)$('#p_name').value=senName(r.n)}});
-    $('#p_name').addEventListener('change',fillF)}
+    $('#p_name').addEventListener('change',fillF);
+    if(!ex){let tok=0;const ckF=async()=>{const my=++tok;const r=await ckLookup({name:$('#p_name').value.trim(),sicil:$('#p_sicil').value.trim()});if(my!==tok)return;
+        let pv=$('#ckprev');if(!r||!r.photo){pendPhoto='';if(pv)pv.remove()}else{pendPhoto=r.photo;if(!pv){pv=document.createElement('img');pv.id='ckprev';pv.alt='';$('#pf').prepend(pv)}pv.src=r.photo}
+        if(r&&r.tel&&!$('#p_tel').value)$('#p_tel').value=r.tel;if(r&&r.n&&!$('#p_name').value.trim())$('#p_name').value=senName(r.n);if(r&&r.sicil&&!$('#p_sicil').value)$('#p_sicil').value=r.sicil};
+      $('#p_sicil').addEventListener('change',ckF);$('#p_name').addEventListener('change',()=>setTimeout(ckF,0))}}
   {const vb=$('#vcf');if(vb)vb.onclick=()=>saveContact(ex)}
   {const pb=$('#pphoto'),pi=$('#pphotof');if(pb){pb.onclick=()=>pi.click();pi.onchange=async()=>{const f=pi.files[0];pi.value='';if(!f)return;
     const url=await photoFromImage(f);if(!url)return;const cur=pilots.find(x=>x.id===p.id);if(!cur)return;
@@ -1674,7 +1680,7 @@ function editPilot(id){
   if(ex){const d=$('#pdel');d.onclick=async()=>{if(!d.classList.contains('arm')){d.classList.add('arm');d.textContent='Emin misin? Silmek için tekrar dokun';return}
     pilots=pilots.filter(x=>x.id!==p.id);mark('p',p.id);await save();toast('Pilot silindi');back()}}
   $('#pf').onsubmit=async e=>{e.preventDefault();
-    const cur=ex?(pilots.find(x=>x.id===p.id)||p):p, nv={name:$('#p_name').value.trim(),sicil:$('#p_sicil').value.trim(),tel:$('#p_tel').value.trim(),sen:$('#p_sen').value.replace(/\D/g,''),dob:$('#p_dob').value};{const r=nv.sen&&senFind({sicil:nv.sicil});if(r&&r.sen===nv.sen){nv.senR=r.role;nv.senY=senLoad().yr}}if($('#p_note'))nv.note=$('#p_note').value.trim();
+    const cur=ex?(pilots.find(x=>x.id===p.id)||p):p, nv={name:$('#p_name').value.trim(),sicil:$('#p_sicil').value.trim(),tel:$('#p_tel').value.trim(),sen:$('#p_sen').value.replace(/\D/g,''),dob:$('#p_dob').value};{const r=nv.sen&&senFind({sicil:nv.sicil});if(r&&r.sen===nv.sen){nv.senR=r.role;nv.senY=senLoad().yr}}if($('#p_note'))nv.note=$('#p_note').value.trim();if(!ex&&pendPhoto&&!cur.photo)nv.photo=pendPhoto;
     const changed=!ex||Object.keys(nv).some(k=>String(cur[k]||'')!==nv[k]);
     let fn=0;if(changed){const old=cur.name;Object.assign(cur,nv);if(!pilots.includes(cur))pilots.push(cur);mark('p',cur.id,cur);if(ex&&old&&old!==cur.name)fn=renameInFlights(cur,old);await save();fillLists()} /* değişmeyen kayıt gönderilmez: başka cihazdaki fotoğrafın üstüne yazmaz */
     toast(changed?'Kaydedildi'+(fn?` · ${fn} uçuşta isim güncellendi`:''):'Değişiklik yok');back()};
@@ -1722,6 +1728,31 @@ async function importSeniority(file,onPct){
     if(!p.sen&&fold(p.name)!=='self')missing++;
     if(JSON.stringify([p.sicil,p.sen,p.dob,p.senY,p.senR])!==before){mark('p',p.id,p);updated++}}
   await save();return {updated,missing,total:rows.size,yr}}
+/* Rehber bu cihazda saklanır (fotoğraflar sıkıştırılmış Blob olarak): yeni pilot kartına sicilden/isimden fotoğraf ve telefon */
+const b64blob=b=>{const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return new Blob([u],{type:b.startsWith('iVBOR')?'image/png':'image/jpeg'})};
+async function ckStore(recs,img){const ph={};for(const r of recs){const b=img[r.raw];if(b&&b.length>100)try{ph[r.s]=b64blob(b)}catch{}}
+  await dbPut('ckDir',{t:Date.now(),r:recs.map(r=>[r.s,fold(r.name),r.p])});await dbPut('ckImg',ph);ckDB=null}
+let ckDB=null,ckLoading=null;
+async function ckLoad(){if(ckDB)return ckDB;if(ckLoading)return ckLoading;
+  ckLoading=(async()=>{const d=await dbGet('ckDir');if(!d||!d.r){ckDB={list:[],bySic:new Map(),byName:new Map(),img:null};return ckDB}
+    const list=d.r.map(a=>({s:a[0],n:a[1],p:a[2]})),byName=new Map();list.forEach(r=>byName.set(r.n,(byName.get(r.n)||[]).concat(r)));
+    ckDB={list,bySic:new Map(list.map(r=>[r.s,r])),byName,img:null};return ckDB})();
+  try{return await ckLoading}finally{ckLoading=null}}
+function ckFindIn(D,p){if(!D.list.length)return null;if(p.sicil)return D.bySic.get(sic0(p.sicil))||null;
+  const n=fold(p.name);if(!n||n==='self')return null;let c=D.byName.get(n)||[];
+  if(!c.length){const w=n.split(' ');if(w.length<2)return null;const last=w[w.length-1];c=D.list.filter(r=>{const rw=r.n.split(' ');return rw[rw.length-1]===last&&w.every(x=>rw.includes(x))})}
+  return c.length===1?c[0]:null}
+const blobURL=b=>new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.onerror=()=>res('');fr.readAsDataURL(b)});
+async function ckPhoto(s){const D=await ckLoad();if(!D.img)D.img=(await dbGet('ckImg'))||{};const b=D.img[s];return b?await blobURL(b):''}
+/* {photo,tel,sicil} — bulunamazsa null */
+async function ckLookup(p){const D=await ckLoad();const r=ckFindIn(D,p);if(!r)return null;
+  return {sicil:r.s,n:r.n,tel:/^\+\d{6,}$/.test(r.p)?r.p:'',photo:await ckPhoto(r.s)}}
+const ckBusy=new Set();
+async function ckFill(rec){if(ckBusy.has(rec.id)||fold(rec.name)==='self')return;ckBusy.add(rec.id);
+  try{const r=await ckLookup(rec);if(!r)return;const p=pilots.find(x=>x.id===rec.id);if(!p)return;let ch=false;
+    if(!p.photo&&r.photo){p.photo=r.photo;ch=true}if(!p.tel&&r.tel){p.tel=r.tel;ch=true}if(!p.sicil&&r.sicil){p.sicil=r.sicil;ch=true}
+    if(ch){mark('p',p.id,p);await save();if(view==='pilots')renderPilots()}}
+  catch(e){console.warn(e)}finally{ckBusy.delete(rec.id)}}
 /* Cockpit rehber dosyası: var data=[{i:'sicil',n:'AD',p:'+90…',u:'rütbe'},…]; var img={"sicil":"base64",…} */
 const sic0=s=>String(s||'').replace(/\D/g,'').replace(/^0+/,'');
 async function importCockpit(file){
@@ -1732,6 +1763,7 @@ async function importCockpit(file){
   if(!recs.length)throw new Error('Rehberde kişi bulunamadı');
   let img={};const ii=txt.indexOf('var img=');if(ii>=0){const end=txt.indexOf('}',ii);try{img=JSON.parse(txt.slice(ii+8,end+1))}catch{img={}}}
   const bySic=new Map(recs.map(r=>[r.s,r])), byName=new Map();recs.forEach(r=>{const k=fold(r.name);byName.set(k,(byName.get(k)||[]).concat(r))});
+  try{await ckStore(recs,img)}catch(e){console.warn('rehber saklanamadı',e)}
   let updated=0,photos=0,tels=0,ambiguous=0,missing=0;
   for(const p of pilots){
     const isSelf=fold(p.name)==='self';
@@ -2108,7 +2140,7 @@ function renderSettings(){
   <div class="card"><p><b>Yedek al</b></p><p class="meta" style="margin:0 0 10px">${sync?'Kayıtların Google tablosunda da duruyor; yine de ara sıra yedek almak iyi olur.':'Kayıtlar yalnızca bu cihazda duruyor. Ara sıra yedek alıp Drive’a ya da bilgisayarına koy.'}</p>
   <button class="btn ghost" id="exp" style="width:100%">Yedek indir (.json)</button></div>
   ${pinRec()?`<div class="card"><p><b>Not PIN'i</b></p><p class="meta" style="margin:0 0 10px">Pilot notlarını açan 4 haneli PIN. Değiştirmek için önce mevcut PIN'i girmen gerekir.</p><button class="btn ghost" id="pinch" style="width:100%">PIN'i değiştir</button></div>`:''}
-  <div class="card"><p><b>Pilot rehberinden fotoğraf ve telefon</b></p><p class="meta" style="margin:0 0 10px">Şirketin Cockpit rehber dosyasını (.html) seç. Pilotlar listende olan isimlere fotoğraf, telefon ve eksikse sicil eklenir; yeni kişi eklenmez. Dosya büyük olduğu için bilgisayarda yapman daha hızlı olur.</p>
+  <div class="card"><p><b>Pilot rehberinden fotoğraf ve telefon</b></p><p class="meta" style="margin:0 0 10px">Şirketin Cockpit rehber dosyasını (.html) seç. Pilotlar listende olan isimlere fotoğraf, telefon ve eksikse sicil eklenir. Rehber bu cihazda saklanır (yaklaşık 20 MB): sonradan eklediğin pilotların fotoğrafı ve telefonu da sicilden ya da isimden kendiliğinden gelir. Her cihazda bir kez yükle.</p>
   <input type="file" id="ckf" accept=".html,.htm,text/html" hidden><button class="btn ghost" id="ckBtn" style="width:100%">Rehber dosyasını seç</button><p class="meta" id="ckRes" style="margin:10px 0 0" hidden></p></div>
   <div class="card"><p><b>Kıdem listesinden sıra ve doğum tarihi</b></p><p class="meta" style="margin:0 0 10px">Şirketin yıllık Kıdem Listesi PDF'ini seç. Pilotlar listendeki herkesin kartına kıdem sırası ve doğum tarihi yazılır (sicili yoksa isimden bulunup sicil de eklenir). Liste bu cihazda saklanır: sonradan eklediğin pilotlar da kendiliğinden dolar. Her cihazda bir kez yükle; yeni yılın listesi çıkınca tekrar yükle.</p>
   <input type="file" id="snf" accept=".pdf,application/pdf" hidden><button class="btn ghost" id="snBtn" style="width:100%">Kıdem listesi PDF'ini seç</button><p class="meta" id="snRes" style="margin:10px 0 0" hidden></p></div>
