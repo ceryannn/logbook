@@ -209,6 +209,9 @@ a.btn{display:inline-block;text-align:center;text-decoration:none}
 .apchips{display:flex;flex-wrap:wrap;gap:6px}.apchips button{display:flex;gap:6px;align-items:baseline;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:999px;padding:6px 11px;font:600 13px var(--mono);cursor:pointer}.apchips button span{color:var(--mute);font:500 12px var(--sans)}
 .row.nolink{cursor:default}
 #ckprev{width:96px;height:120px;object-fit:cover;border-radius:12px;display:block;margin:0 0 12px}
+.psug{display:flex;flex-direction:column;gap:4px;margin:-6px 0 12px}.psug button img{width:44px;height:56px;object-fit:cover;border-radius:8px;flex:none;background:var(--chip);opacity:0;transition:opacity .15s}.psug button img.on{opacity:1}.psug button img.none{opacity:.35}.psug button>div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.psug button{display:flex;flex-direction:row;align-items:center;gap:12px;gap:2px;text-align:left;padding:9px 12px;border-radius:10px;border:1px solid var(--line,#2a3442);background:var(--card,#161e29);color:inherit;font:inherit;cursor:pointer}.psug button span{font-size:12px;opacity:.7}.psug button i{color:var(--accent);font-style:normal}.psug .meta{margin:4px 2px 0;font-size:12px}
+.dirb{width:100%;margin:8px 0 4px}.dird{margin:0 0 6px;padding:12px}.dird .pbody{display:flex;gap:16px;align-items:center}.dird .pn{display:flex;flex-direction:column;gap:6px;min-width:0;flex:1}.dird .pbody img{flex:none;width:110px;height:140px;object-fit:cover;border-radius:12px}.dirl{margin:0}
 .lsm{font-size:11px;text-transform:none;letter-spacing:0;opacity:.75;font-weight:400}
 .curwarn .wx{margin-left:auto;align-self:flex-start;font-style:normal;font-size:22px;line-height:1;padding:0 4px 4px 12px;opacity:.6}.curwarn .wx:hover{opacity:1}.curwarn>span{flex:1;min-width:0}
 .curwarn{display:flex;gap:10px;align-items:center;background:color-mix(in srgb,var(--amber) 14%,var(--card));border:1px solid color-mix(in srgb,var(--amber) 45%,var(--line));color:var(--fg);border-radius:10px;padding:10px 12px;margin:0 0 10px;font-size:14px;cursor:pointer;width:100%;text-align:left;font-family:inherit}.curwarn.bad{background:color-mix(in srgb,var(--red) 14%,var(--card));border-color:color-mix(in srgb,var(--red) 50%,var(--line))}.curwarn b{font-weight:700}
@@ -294,7 +297,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v100'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v104'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -619,7 +622,7 @@ let listScroll=null;
 function go(v){view=v;pmEdit=false;if(document.body.classList.contains('mapfull-on')){document.body.classList.remove('mapfull-on');if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));$('#fab').hidden=!(v==='list'||v==='notes'||v==='pilots');render();
   if(v==='list'&&listScroll!=null){const y=listScroll;listScroll=null;window.scrollTo(0,y)}else window.scrollTo(0,0)}
 /* Android geri tuşu: her ekran tarayıcı geçmişine yazılır, geri tuşu bir önceki ekrana döner */
-function show(st){st=st||{v:'list'};if(st.v==='editFlight')editFlight(st.id);else if(st.v==='editPilot')editPilot(st.id);else if(st.v==='editNote')editNote(st.id,st.apt);else if(st.v==='apt')aptCard(st.id);else if(st.v==='editPlane')editPlane(st.id);else if(st.v==='orphans')renderOrphans(st.q||'');else go(TABS.includes(st.v)?st.v:'list')}
+function show(st){st=st||{v:'list'};if(st.v==='editFlight')editFlight(st.id);else if(st.v==='editPilot')editPilot(st.id);else if(st.v==='editNote')editNote(st.id,st.apt);else if(st.v==='apt')aptCard(st.id);else if(st.v==='editPlane')editPlane(st.id);else if(st.v==='orphans')renderOrphans(st.q||'');else if(st.v==='dir')renderDir(st.q||'');else go(TABS.includes(st.v)?st.v:'list')}
 /* Geçmiş derinliği state.d: 0 = Uçuşlar listesi. Alttaki sekmeye basınca, detay sayfasında olsan bile tek basışta o sekmeye gidilir. */
 const depth=()=>(history.state&&history.state.d)||0;
 function nav(st){history.pushState({...st,d:depth()+1},'');show(st)}
@@ -1549,6 +1552,43 @@ function orphanSuggest(o){const ot=o.k.split(' '),out=[];
 async function orphanAssign(o,p){let n=0;
   for(const f of flights){if(!o.ids.includes(f.id))continue;let ch=false;for(const s of SLOTS){const v=String(f[s]||'').trim();if(!v||fold(v)!==o.k)continue;f[s]=p.name;f.pid={...(f.pid||{}),[s]:p.id};ch=true}if(ch){mark('f',f.id,f);n++}}
   await save();fillLists();return n}
+/* Rehber: kıdem listesi + Cockpit rehberi birleşik, sadece göz atmak için */
+function dirSearch(qs,CK){const q=fold(qs).split(' ').filter(Boolean);if(!q.length)return[];const num=/^\d+$/.test(q.join(''))?q.join(''):'';
+  const hit=r=>num?r.s.startsWith(num):(w=>q.every(x=>w.some(y=>y.startsWith(x))))(r.n.split(' '));
+  const m=new Map();senLoad().list.forEach(r=>{if(hit(r))m.set(r.s,{s:r.s,n:r.n,sen:r.sen,role:r.role,dob:r.dob})});
+  if(CK)CK.list.forEach(r=>{const tel=/^\+\d{6,}$/.test(r.p)?r.p:'';const e=m.get(r.s);if(e){e.tel=tel}else if(hit(r))m.set(r.s,{s:r.s,n:r.n,tel,old:1})});
+  return [...m.values()].sort((a,b)=>(a.old||0)-(b.old||0)||(+a.sen||1e9)-(+b.sen||1e9))}
+let dirQuery='',dirShown=40;
+async function renderDir(q){view='dir';$('#fab').hidden=true;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v==='pilots'));
+  setHeader('Rehber',true);dirQuery=q||dirQuery;dirShown=40;
+  const CK=await ckLoad().catch(()=>null),S=senLoad();
+  const hasSen=S.list.length,hasCk=CK&&CK.list.length;
+  main.innerHTML=`<input class="search" id="dq" type="search" placeholder="İsim, soyisim ya da sicil" value="${esc(dirQuery)}" autocomplete="off">
+  <p class="meta" id="dinfo" style="margin:8px 2px 12px">${hasSen||hasCk?`${hasSen?S.list.length.toLocaleString('tr-TR')+' pilot (kıdem listesi '+esc(S.yr)+')':''}${hasSen&&hasCk?' · ':''}${hasCk?'fotoğraflar rehberden':''}`:'Rehber boş: Ayarlar\'dan kıdem listesi PDF\'ini ve Cockpit rehber dosyasını bir kez yükle.'}</p>
+  <div class="psug dirl" id="dl"></div><button class="btn ghost" id="dmore" style="width:100%;margin-top:8px" hidden>Daha fazla göster</button>`;
+  const have=new Map(pilots.filter(p=>p.sicil).map(p=>[sic0(p.sicil),p]));let tok=0,arr=[];
+  const draw=()=>{const my=++tok;const dl=$('#dl');const qv=$('#dq').value.trim();dirQuery=qv;
+    arr=qv.replace(/\s/g,'').length>=2?dirSearch(qv,CK):[];
+    if(!qv){dl.innerHTML='<p class="meta">Yazmaya başla: soyadının ilk harfleri yeter. Daraltmak için adın baş harflerini de ekle.</p>';$('#dmore').hidden=true;return}
+    dl.innerHTML=arr.slice(0,dirShown).map(r=>{const p=have.get(r.s);return `<button type="button" data-s="${r.s}"><img alt="" data-ph="${r.s}"><div><b>${esc(p?p.name:senName(r.n))}</b><span>${r.s}${r.role?' · '+(r.role==='C'?'Kpt':'F/O'):''}${r.sen?' · kıdem '+r.sen:''}${r.dob?' · '+ageOf(r.dob)+' yaş':''}${r.old?' · rehber 2024':''}${p?' · <i>kartı var</i>':''}</span></div></button>`}).join('')||'<p class="meta">Sonuç yok</p>';
+    $('#dmore').hidden=arr.length<=dirShown;if(arr.length)$('#dinfo').textContent=arr.length.toLocaleString('tr-TR')+' kişi';
+    dl.querySelectorAll('img[data-ph]').forEach(async im=>{const u=await ckPhoto(im.dataset.ph).catch(()=>'');if(my!==tok)return;if(u){im.src=u;im.classList.add('on')}else im.classList.add('none')});
+    dl.querySelectorAll('button[data-s]').forEach(b=>b.onclick=()=>dirOpen(arr.find(r=>r.s===b.dataset.s),b))};
+  $('#dq').oninput=()=>{dirShown=40;draw()};$('#dmore').onclick=()=>{dirShown+=40;draw()};draw();if(!dirQuery)$('#dq').focus()}
+async function dirOpen(r,btn){const ex=btn.nextElementSibling;if(ex&&ex.classList.contains('dird')){ex.remove();return}
+  document.querySelectorAll('.dird').forEach(e=>e.remove());
+  const p=pilots.find(x=>x.sicil&&sic0(x.sicil)===r.s);const ph=p&&p.photo||await ckPhoto(r.s).catch(()=>'');const tel=p&&p.tel||r.tel||'';
+  const d=document.createElement('div');d.className='card dird';
+  d.innerHTML=`<div class="pbody">${ph?`<img src="${ph}" alt="">`:''}<div class="pn">
+    <div><b style="font-size:17px">${esc(p?p.name:senName(r.n))}</b></div>
+    <div class="meta">Sicil ${r.s}${r.role?' · '+(r.role==='C'?'Kaptan':'F/O'):''}${r.sen?' · kıdem '+r.sen:''}</div>
+    ${r.dob?`<div class="meta">Doğum ${trDate(r.dob)} · ${ageOf(r.dob)} yaş</div>`:''}
+    ${tel?`<a class="btn ghost" href="tel:${esc(tel.replace(/[^\d+]/g,''))}" style="padding:9px 14px">Ara · ${esc(tel)}</a>`:''}
+    ${p?`<button class="btn ghost" type="button" data-go="${p.id}" style="padding:9px 14px">Kartına git${(()=>{const n=flights.filter(f=>flightHasPilot(f,p)).length;return n?' · '+n+' uçuş':''})()}</button>`:`<button class="btn ghost" type="button" data-new="1" style="padding:9px 14px">Kart aç</button>`}
+  </div></div>`;
+  btn.after(d);
+  const g=d.querySelector('[data-go]');if(g)g.onclick=()=>nav({v:'editPilot',id:g.dataset.go});
+  const nb=d.querySelector('[data-new]');if(nb)nb.onclick=async()=>{const np={id:newId('p'),name:senName(r.n),sicil:r.s,note:'',tel};if(ph)np.photo=ph;pilots.push(np);mark('p',np.id,np);await save();toast(np.name+' için kart açıldı');nav({v:'editPilot',id:np.id})}}
 function renderOrphans(q){view='orphans';$('#fab').hidden=true;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v==='pilots'));
   setHeader('Kartı olmayan isimler',true);const all=orphanNames(),list=q?all.filter(o=>o.k.includes(fold(q))):all;
   const opts=pilots.filter(p=>fold(p.name)!=='self').sort((a,b)=>a.name.localeCompare(b.name,'tr')).map(p=>`<option value="${p.id}">${esc(p.name)}${p.sicil?' · '+esc(p.sicil):''}</option>`).join('');
@@ -1574,7 +1614,7 @@ function renderPilots(){
     const L=new Map(list.map(p=>[p.id,pilotLast(p,idx)]));list.sort((a,b)=>(L.get(b.id)||'').localeCompare(L.get(a.id)||''))}
   if(pilotSort==='most'){for(let i=list.length-1;i>=0;i--)if(fold(list[i].name)==='self')list.splice(i,1);
     const C=new Map(list.map(p=>[p.id,pilotCount(p,idx)||0]));list.sort((a,b)=>C.get(b.id)-C.get(a.id))} /* sıralama sabit: aynı tarihte alfabetik kalır */
-  main.innerHTML=`<div class="pqbar"><input class="search" id="pq" type="search" placeholder="Ara" value="${esc(pilotQuery)}"><button class="btn ghost" type="button" id="phup">Resim güncelle</button><input type="file" id="phshot" accept="image/*" multiple hidden></div>
+  main.innerHTML=`<div class="pqbar"><input class="search" id="pq" type="search" placeholder="Ara" value="${esc(pilotQuery)}"><button class="btn ghost" type="button" id="phup">Resim güncelle</button><input type="file" id="phshot" accept="image/*" multiple hidden></div><button type="button" class="btn ghost dirb" id="dirb">Rehber · şirketteki tüm pilotlarda ara</button>
   ${(()=>{const or=orphanNames(),om=q?or.filter(o=>o.k.includes(fold(q))):or;if(!om.length)return '';
     return `<button type="button" class="curwarn todo" id="orphb">👤 <span>${q?`Kartı olmayan isim: <b>${om.slice(0,3).map(o=>esc(o.name)+' ('+o.n+' uçuş)').join(', ')}</b>${om.length>3?' …':''}`:`<b>${or.length} isim</b> uçuşlarda yazılı ama kartı yok (${or.reduce((s,o)=>s+o.n,0)} uçuş)`} · eşleştir ›</span></button>`})()}
   <div class="pmeta"><div class="meta">${list.length.toLocaleString('tr-TR')} pilot · ${pilots.filter(p=>p.note).length} notlu</div>${sortSeg('pso',pilotSort)}</div><div class="list" id="pl"></div><button class="more" id="pmore" hidden>Daha fazla göster</button>`;
@@ -1590,6 +1630,7 @@ function renderPilots(){
   const hs=$('#phshot');$('#phup').onclick=()=>hs.click();
   hs.onchange=async()=>{const files=[...hs.files];hs.value='';if(files.length)await updatePhotos(files)};
   {const ob=$('#orphb');if(ob)ob.onclick=()=>nav({v:'orphans',q:pilotQuery.trim()})}
+  $('#dirb').onclick=()=>nav({v:'dir',q:pilotQuery.trim()});
   const pq=$('#pq');pq.oninput=()=>{pilotQuery=pq.value;pilotShown=60;renderPilots();const e=$('#pq');e.focus();e.setSelectionRange(e.value.length,e.value.length)};
   draw();
 }
@@ -1652,7 +1693,7 @@ function editPilot(id){pendPhoto='';
   const tot=fl.reduce((s,f)=>s+(f.blk||0),0);
   const telClean=String(p.tel||'').replace(/[^\d+]/g,'');
   main.innerHTML=`<form id="pf">${ex?`<div class="phead"><b>${esc(p.name)}</b><div class="pbody">${p.photo?`<img src="${p.photo}" alt="" id="pimg">`:''}<div class="pn">${p.tel?`<a class="btn ghost" href="tel:${esc(telClean)}" style="padding:9px 14px">Ara · ${esc(p.tel)}</a><button class="btn ghost" type="button" id="vcf" style="padding:9px 14px">Rehbere kaydet</button>`:''}<button class="btn ghost" type="button" id="pphoto" style="padding:9px 14px">Resim kaydet</button><input type="file" id="pphotof" accept="image/*" hidden></div></div></div>`:''}
-  <label>İsim<input id="p_name" value="${esc(p.name)}" required></label>
+  <label>İsim<input id="p_name" value="${esc(p.name)}" required autocomplete="off"></label>${ex?'':'<div id="psug" class="psug" hidden></div>'}
   <div class="f2"><label>Sicil no<input id="p_sicil" value="${esc(p.sicil)}" inputmode="numeric"></label><label>Telefon<input id="p_tel" type="tel" value="${esc(p.tel||'')}"></label></div>
   <div class="f2"><label><span>Kıdem sırası${p.senY?` <small class="lsm">${esc(p.senY)}${p.senR?' · '+(p.senR==='C'?'Kpt':'F/O'):''}</small>`:''}</span><input id="p_sen" value="${esc(p.sen||'')}" inputmode="numeric"></label><label><span>Doğum tarihi${p.dob?` <small class="lsm">${ageOf(p.dob)} yaş</small>`:''}</span><input id="p_dob" type="date" value="${esc(p.dob||'')}"></label></div>
   ${hideNote?`<label>Notlar<div class="card" style="margin:0;display:flex;align-items:center;justify-content:space-between;gap:10px;text-transform:none;letter-spacing:0"><span class="mask">••••••••••••</span></div></label>`
@@ -1665,7 +1706,21 @@ function editPilot(id){pendPhoto='';
       if(!t.sicil)$('#p_sicil').value=r.s;if(!$('#p_sen').value)$('#p_sen').value=r.sen;if(!$('#p_dob').value&&r.dob)$('#p_dob').value=r.dob};
     $('#p_sicil').addEventListener('change',()=>{const r=senFind({sicil:$('#p_sicil').value.trim()});if(r){$('#p_sen').value=r.sen;if(r.dob)$('#p_dob').value=r.dob;if(!$('#p_name').value.trim()&&r.n)$('#p_name').value=senName(r.n)}});
     $('#p_name').addEventListener('change',fillF);
-    if(!ex){let tok=0;const ckF=async()=>{const my=++tok;const r=await ckLookup({name:$('#p_name').value.trim(),sicil:$('#p_sicil').value.trim()});if(my!==tok)return;
+    if(!ex){/* isimden/soyisimden öneri: kıdem listesi + rehber, yazılan her kelime bir isim kelimesinin başı olmalı */
+      let CK=null,sugTok=0;ckLoad().then(D=>CK=D).catch(()=>{});const box=$('#psug'),ni=$('#p_name');
+      const sug=()=>{const q=fold(ni.value).split(' ').filter(Boolean);if(!q.length||q.join('').length<2){box.hidden=true;return}
+        const S=senLoad(),m=new Map();const hit=n=>{const w=n.split(' ');return q.every(x=>w.some(y=>y.startsWith(x)))};
+        S.list.forEach(r=>{if(hit(r.n))m.set(r.s,{s:r.s,n:r.n,sen:r.sen,role:r.role,dob:r.dob})});
+        if(CK)CK.list.forEach(r=>{if(!m.has(r.s)&&hit(r.n))m.set(r.s,{s:r.s,n:r.n,old:1})});
+        const have=new Set(pilots.map(p=>sic0(p.sicil)));
+        const arr=[...m.values()].sort((a,b)=>(a.old||0)-(b.old||0)||(+a.sen||1e9)-(+b.sen||1e9));
+        if(!arr.length){box.hidden=true;return}
+        box.innerHTML=arr.slice(0,8).map(r=>`<button type="button" data-s="${r.s}"><img alt="" data-ph="${r.s}"><div><b>${esc(senName(r.n))}</b><span>${r.s}${r.role?' · '+(r.role==='C'?'Kpt':'F/O'):''}${r.sen?' · kıdem '+r.sen:''}${r.dob?' · '+ageOf(r.dob)+' yaş':''}${r.old?' · rehber 2024':''}${have.has(r.s)?' · <i>kartı var</i>':''}</span></div></button>`).join('')+(arr.length>8?`<p class="meta">${arr.length-8} kişi daha · daraltmak için adını da yaz</p>`:'');
+        box.hidden=false;const my=++sugTok;
+        box.querySelectorAll('img[data-ph]').forEach(async im=>{const u=await ckPhoto(im.dataset.ph).catch(()=>'');if(my!==sugTok)return;if(u){im.src=u;im.classList.add('on')}else im.classList.add('none')});
+        box.querySelectorAll('button').forEach(b=>b.onclick=()=>{const r=m.get(b.dataset.s);ni.value=senName(r.n);$('#p_sicil').value=r.s;box.hidden=true;$('#p_sicil').dispatchEvent(new Event('change'))})};
+      ni.addEventListener('input',sug);ni.addEventListener('focus',sug);
+      let tok=0;const ckF=async()=>{const my=++tok;const r=await ckLookup({name:$('#p_name').value.trim(),sicil:$('#p_sicil').value.trim()});if(my!==tok)return;
         let pv=$('#ckprev');if(!r||!r.photo){pendPhoto='';if(pv)pv.remove()}else{pendPhoto=r.photo;if(!pv){pv=document.createElement('img');pv.id='ckprev';pv.alt='';$('#pf').prepend(pv)}pv.src=r.photo}
         if(r&&r.tel&&!$('#p_tel').value)$('#p_tel').value=r.tel;if(r&&r.n&&!$('#p_name').value.trim())$('#p_name').value=senName(r.n);if(r&&r.sicil&&!$('#p_sicil').value)$('#p_sicil').value=r.sicil};
       $('#p_sicil').addEventListener('change',ckF);$('#p_name').addEventListener('change',()=>setTimeout(ckF,0))}}
@@ -1772,8 +1827,8 @@ async function importCockpit(file){
     if(!r&&p.sicil){missing++;continue} /* sicili olan kayıt sadece sicilden eşleşir (aynı isimli farklı kişiler) */
     if(!r){const c=byName.get(fold(p.name))||[];if(c.length===1)r=c[0];else{if(c.length>1)ambiguous++;else missing++;continue}}
     let ch=false;const b=img[r.raw];
-    if(b&&b.length>100){const ph=(b.startsWith('iVBOR')?'data:image/png;base64,':'data:image/jpeg;base64,')+b;if(p.photo!==ph){p.photo=ph;photos++;ch=true}}
-    if(/^\+\d{6,}$/.test(r.p)&&p.tel!==r.p){p.tel=r.p;tels++;ch=true}
+    if(b&&b.length>100&&!p.photo){const ph=(b.startsWith('iVBOR')?'data:image/png;base64,':'data:image/jpeg;base64,')+b;if(p.photo!==ph){p.photo=ph;photos++;ch=true}}
+    if(/^\+\d{6,}$/.test(r.p)&&!p.tel){p.tel=r.p;tels++;ch=true}
     if(!p.sicil&&r.s){p.sicil=r.s;ch=true}
     if(ch){mark('p',p.id,p);updated++}}
   await save();fillLists();
@@ -2140,7 +2195,7 @@ function renderSettings(){
   <div class="card"><p><b>Yedek al</b></p><p class="meta" style="margin:0 0 10px">${sync?'Kayıtların Google tablosunda da duruyor; yine de ara sıra yedek almak iyi olur.':'Kayıtlar yalnızca bu cihazda duruyor. Ara sıra yedek alıp Drive’a ya da bilgisayarına koy.'}</p>
   <button class="btn ghost" id="exp" style="width:100%">Yedek indir (.json)</button></div>
   ${pinRec()?`<div class="card"><p><b>Not PIN'i</b></p><p class="meta" style="margin:0 0 10px">Pilot notlarını açan 4 haneli PIN. Değiştirmek için önce mevcut PIN'i girmen gerekir.</p><button class="btn ghost" id="pinch" style="width:100%">PIN'i değiştir</button></div>`:''}
-  <div class="card"><p><b>Pilot rehberinden fotoğraf ve telefon</b></p><p class="meta" style="margin:0 0 10px">Şirketin Cockpit rehber dosyasını (.html) seç. Pilotlar listende olan isimlere fotoğraf, telefon ve eksikse sicil eklenir. Rehber bu cihazda saklanır (yaklaşık 20 MB): sonradan eklediğin pilotların fotoğrafı ve telefonu da sicilden ya da isimden kendiliğinden gelir. Her cihazda bir kez yükle.</p>
+  <div class="card"><p><b>Pilot rehberinden fotoğraf ve telefon</b></p><p class="meta" style="margin:0 0 10px">Şirketin Cockpit rehber dosyasını (.html) seç. Pilotlar listende olan isimlerin eksik fotoğraf, telefon ve sicili tamamlanır; var olanlar değiştirilmez. Rehber bu cihazda saklanır (yaklaşık 20 MB): sonradan eklediğin pilotların fotoğrafı ve telefonu da sicilden ya da isimden kendiliğinden gelir. Her cihazda bir kez yükle.</p>
   <input type="file" id="ckf" accept=".html,.htm,text/html" hidden><button class="btn ghost" id="ckBtn" style="width:100%">Rehber dosyasını seç</button><p class="meta" id="ckRes" style="margin:10px 0 0" hidden></p></div>
   <div class="card"><p><b>Kıdem listesinden sıra ve doğum tarihi</b></p><p class="meta" style="margin:0 0 10px">Şirketin yıllık Kıdem Listesi PDF'ini seç. Pilotlar listendeki herkesin kartına kıdem sırası ve doğum tarihi yazılır (sicili yoksa isimden bulunup sicil de eklenir). Liste bu cihazda saklanır: sonradan eklediğin pilotlar da kendiliğinden dolar. Her cihazda bir kez yükle; yeni yılın listesi çıkınca tekrar yükle.</p>
   <input type="file" id="snf" accept=".pdf,application/pdf" hidden><button class="btn ghost" id="snBtn" style="width:100%">Kıdem listesi PDF'ini seç</button><p class="meta" id="snRes" style="margin:10px 0 0" hidden></p></div>
