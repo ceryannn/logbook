@@ -345,7 +345,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v129'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v130'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -1841,7 +1841,7 @@ function editPilot(id){pendPhoto='';
   const tot=fl.reduce((s,f)=>s+(f.blk||0),0);
   const telClean=String(p.tel||'').replace(/[^\d+]/g,'');
   main.innerHTML=`<form id="pf">${ex?`<div class="phead"><b>${esc(p.name)}</b><div class="pbody">${p.photo?`<img src="${p.photo}" alt="" id="pimg">`:''}<div class="pn">${p.tel?`<a class="btn ghost" href="tel:${esc(telClean)}" style="padding:9px 14px">Ara · ${esc(p.tel)}</a><button class="btn ghost" type="button" id="vcf" style="padding:9px 14px">Rehbere kaydet</button>`:''}<button class="btn ghost" type="button" id="pphoto" style="padding:9px 14px">Resim kaydet</button><input type="file" id="pphotof" accept="image/*" hidden></div></div></div>`:''}
-  <label>İsim<input id="p_name" value="${esc(p.name)}" required autocomplete="off"></label>${ex?'':'<div id="psug" class="psug" hidden></div>'}
+  <label>İsim<input id="p_name" value="${esc(p.name)}" required autocomplete="off"></label><div id="psug" class="psug" hidden></div>
   <div class="f2"><label>Sicil no<input id="p_sicil" value="${esc(p.sicil)}" inputmode="numeric"></label><label>Telefon<input id="p_tel" type="tel" value="${esc(p.tel||'')}"></label></div>
   <div class="f2"><label><span>Kıdem sırası${p.senY?` <small class="lsm">${esc(p.senY)}${p.senR?' · '+(p.senR==='C'?'Kpt':'F/O'):''}</small>`:''}</span><input id="p_sen" value="${esc(p.sen||'')}" inputmode="numeric"></label><label><span>Doğum tarihi${p.dob?` <small class="lsm">${ageOf(p.dob)} yaş</small>`:''}</span><input id="p_dob" type="date" value="${esc(p.dob||'')}"></label></div>
   ${hideNote?`<label>Notlar<div class="card" style="margin:0;display:flex;align-items:center;justify-content:space-between;gap:10px;text-transform:none;letter-spacing:0"><span class="mask">••••••••••••</span></div></label>`
@@ -1854,24 +1854,29 @@ function editPilot(id){pendPhoto='';
       if(!t.sicil)$('#p_sicil').value=r.s;if(!$('#p_sen').value)$('#p_sen').value=r.sen;if(!$('#p_dob').value&&r.dob)$('#p_dob').value=r.dob};
     $('#p_sicil').addEventListener('change',()=>{const r=senFind({sicil:$('#p_sicil').value.trim()});if(r){$('#p_sen').value=r.sen;if(r.dob)$('#p_dob').value=r.dob;if(!$('#p_name').value.trim()&&r.n)$('#p_name').value=senName(r.n)}});
     $('#p_name').addEventListener('change',fillF);
-    if(!ex){/* isimden/soyisimden öneri: kıdem listesi + rehber, yazılan her kelime bir isim kelimesinin başı olmalı */
+    {/* isimden/soyisimden öneri (yeni kartta da, var olan kartta ismi düzeltirken de): kıdem listesi + rehber, yazılan her kelime bir isim kelimesinin başı olmalı */
       let CK=null,sugTok=0;ckLoad().then(D=>CK=D).catch(()=>{});const box=$('#psug'),ni=$('#p_name');
       const sug=()=>{const q=fold(ni.value).split(' ').filter(Boolean);if(!q.length||q.join('').length<2){box.hidden=true;return}
         const S=senLoad(),m=new Map();const hit=n=>{const w=n.split(' ');return q.every(x=>w.some(y=>y.startsWith(x)))};
         S.list.forEach(r=>{if(hit(r.n))m.set(r.s,{s:r.s,n:r.n,sen:r.sen,role:r.role,dob:r.dob})});
         if(CK)CK.list.forEach(r=>{if(!m.has(r.s)&&hit(r.n))m.set(r.s,{s:r.s,n:r.n,old:1})});
-        const have=new Set(pilots.map(p=>sic0(p.sicil)));
+        const have=new Set(pilots.filter(p=>!ex||p.id!==ex.id).map(p=>sic0(p.sicil))),mine=ex&&ex.sicil?sic0(ex.sicil):'';
         const arr=[...m.values()].sort((a,b)=>(a.old||0)-(b.old||0)||(+a.sen||1e9)-(+b.sen||1e9));
         if(!arr.length){box.hidden=true;return}
-        box.innerHTML=arr.slice(0,8).map(r=>`<button type="button" data-s="${r.s}"><img alt="" data-ph="${r.s}"><div><b>${esc(senName(r.n))}</b><span>${r.s}${r.role?' · '+(r.role==='C'?'Kpt':'F/O'):''}${r.sen?' · kıdem '+r.sen:''}${r.dob?' · '+ageOf(r.dob)+' yaş':''}${r.old?' · rehber 2024':''}${have.has(r.s)?' · <i>kartı var</i>':''}</span></div></button>`).join('')+(arr.length>8?`<p class="meta">${arr.length-8} kişi daha · daraltmak için adını da yaz</p>`:'');
+        box.innerHTML=arr.slice(0,8).map(r=>`<button type="button" data-s="${r.s}"><img alt="" data-ph="${r.s}"><div><b>${esc(senName(r.n))}</b><span>${r.s}${r.role?' · '+(r.role==='C'?'Kpt':'F/O'):''}${r.sen?' · kıdem '+r.sen:''}${r.dob?' · '+ageOf(r.dob)+' yaş':''}${r.old?' · rehber 2024':''}${r.s===mine?' · <i>bu kart</i>':have.has(r.s)?' · <i>başka kartı var</i>':''}</span></div></button>`).join('')+(arr.length>8?`<p class="meta">${arr.length-8} kişi daha · daraltmak için adını da yaz</p>`:'');
         box.hidden=false;const my=++sugTok;
         box.querySelectorAll('img[data-ph]').forEach(async im=>{const u=await ckPhoto(im.dataset.ph).catch(()=>'');if(my!==sugTok)return;if(u){im.src=u;im.classList.add('on')}else im.classList.add('none')});
-        box.querySelectorAll('button').forEach(b=>b.onclick=()=>{const r=m.get(b.dataset.s);ni.value=senName(r.n);$('#p_sicil').value=r.s;box.hidden=true;$('#p_sicil').dispatchEvent(new Event('change'))})};
-      ni.addEventListener('input',sug);ni.addEventListener('focus',sug);
-      let tok=0;const ckF=async()=>{const my=++tok;const r=await ckLookup({name:$('#p_name').value.trim(),sicil:$('#p_sicil').value.trim()});if(my!==tok)return;
+        box.querySelectorAll('button').forEach(b=>b.onclick=async()=>{const r=m.get(b.dataset.s);ni.value=senName(r.n);box.hidden=true;
+          if(!ex){$('#p_sicil').value=r.s;$('#p_sicil').dispatchEvent(new Event('change'));return}
+          /* var olan kart: tam ismi yaz; boş olan sicil, kıdem, doğum, telefon, fotoğrafı doldur, dolu olana dokunma */
+          const si=$('#p_sicil');if(!si.value.trim())si.value=r.s;else if(sic0(si.value)!==r.s)toast('Not: kartta başka sicil yazılı ('+si.value.trim()+'); değiştirmedim');
+          if(sic0(si.value)===r.s){if(!$('#p_sen').value&&r.sen)$('#p_sen').value=r.sen;if(!$('#p_dob').value&&r.dob)$('#p_dob').value=r.dob;
+            const c=await ckLookup({sicil:r.s}).catch(()=>null);if(c){if(c.tel&&!$('#p_tel').value)$('#p_tel').value=c.tel;if(c.photo&&!ex.photo)pendPhoto=c.photo}}})};
+      ni.addEventListener('input',sug);if(!ex)ni.addEventListener('focus',sug);
+      if(!ex){let tok=0;const ckF=async()=>{const my=++tok;const r=await ckLookup({name:$('#p_name').value.trim(),sicil:$('#p_sicil').value.trim()});if(my!==tok)return;
         let pv=$('#ckprev');if(!r||!r.photo){pendPhoto='';if(pv)pv.remove()}else{pendPhoto=r.photo;if(!pv){pv=document.createElement('img');pv.id='ckprev';pv.alt='';$('#pf').prepend(pv)}pv.src=r.photo}
         if(r&&r.tel&&!$('#p_tel').value)$('#p_tel').value=r.tel;if(r&&r.n&&!$('#p_name').value.trim())$('#p_name').value=senName(r.n);if(r&&r.sicil&&!$('#p_sicil').value)$('#p_sicil').value=r.sicil};
-      $('#p_sicil').addEventListener('change',ckF);$('#p_name').addEventListener('change',()=>setTimeout(ckF,0))}}
+      $('#p_sicil').addEventListener('change',ckF);$('#p_name').addEventListener('change',()=>setTimeout(ckF,0))}}}
   {const pb=$('.phead .pbody');if(pb)pb.addEventListener('click',e=>{if(e.target.id==='pimg')pb.classList.toggle('zoom')})}
   {const vb=$('#vcf');if(vb)vb.onclick=()=>saveContact(ex)}
   {const pb=$('#pphoto'),pi=$('#pphotof');if(pb){pb.onclick=()=>pi.click();pi.onchange=async()=>{const f=pi.files[0];pi.value='';if(!f)return;
@@ -1884,7 +1889,7 @@ function editPilot(id){pendPhoto='';
   if(ex){const d=$('#pdel');d.onclick=async()=>{if(!d.classList.contains('arm')){d.classList.add('arm');d.textContent='Emin misin? Silmek için tekrar dokun';return}
     pilots=pilots.filter(x=>x.id!==p.id);mark('p',p.id);await save();toast('Pilot silindi');back()}}
   $('#pf').onsubmit=async e=>{e.preventDefault();
-    const cur=ex?(pilots.find(x=>x.id===p.id)||p):p, nv={name:$('#p_name').value.trim(),sicil:$('#p_sicil').value.trim(),tel:$('#p_tel').value.trim(),sen:$('#p_sen').value.replace(/\D/g,''),dob:$('#p_dob').value};{const r=nv.sen&&senFind({sicil:nv.sicil});if(r&&r.sen===nv.sen){nv.senR=r.role;nv.senY=senLoad().yr}}if($('#p_note'))nv.note=$('#p_note').value.trim();if(!ex&&pendPhoto&&!cur.photo)nv.photo=pendPhoto;
+    const cur=ex?(pilots.find(x=>x.id===p.id)||p):p, nv={name:$('#p_name').value.trim(),sicil:$('#p_sicil').value.trim(),tel:$('#p_tel').value.trim(),sen:$('#p_sen').value.replace(/\D/g,''),dob:$('#p_dob').value};{const r=nv.sen&&senFind({sicil:nv.sicil});if(r&&r.sen===nv.sen){nv.senR=r.role;nv.senY=senLoad().yr}}if($('#p_note'))nv.note=$('#p_note').value.trim();if(pendPhoto&&!cur.photo)nv.photo=pendPhoto;
     const changed=!ex||Object.keys(nv).some(k=>String(cur[k]||'')!==nv[k]);
     let fn=0;if(changed){const old=cur.name;Object.assign(cur,nv);if(!pilots.includes(cur))pilots.push(cur);mark('p',cur.id,cur);if(ex&&old&&old!==cur.name)fn=renameInFlights(cur,old);await save();fillLists()} /* değişmeyen kayıt gönderilmez: başka cihazdaki fotoğrafın üstüne yazmaz */
     toast(changed?'Kaydedildi'+(fn?` · ${fn} uçuşta isim güncellendi`:''):'Değişiklik yok');back()};
