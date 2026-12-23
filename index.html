@@ -235,6 +235,15 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;appeara
 @media (prefers-color-scheme:dark){input[type=search]::-webkit-search-cancel-button{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='1' y='1' width='22' height='22' rx='7' fill='%2324364a'/%3E%3Cpath d='M8 8l8 8M16 8l-8 8' stroke='%235aa2ef' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E")}}
 input[type=search]::-webkit-search-cancel-button:hover{opacity:1}
 @media (pointer:coarse){input[type=search]::-webkit-search-cancel-button{width:26px;height:26px;margin-left:8px}}
+.f2.f2s{grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);align-items:end}
+.scanic{position:relative;width:46px;height:46px;border-radius:12px;border:0;background:var(--accent);color:var(--accent-fg);display:flex;align-items:center;justify-content:center;cursor:pointer;align-self:end;margin-bottom:0}
+.scanic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.scanic.busy svg{opacity:.35}
+.scanic .pct{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 11px var(--mono)}.scanic:disabled{cursor:progress}
+.rcard{margin-top:4px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}.rcard[hidden]{display:none}
+.rmap svg{display:block;width:100%;height:auto}.rsea{fill:var(--bg)}.rland{fill:var(--chip);stroke:var(--line);stroke-width:.6}
+.rline{fill:none;stroke:#f2c14e;stroke-width:2.6;stroke-linecap:round}.rpt{fill:#f2c14e;stroke:var(--card);stroke-width:1.5}.rtx{fill:var(--fg);font:700 12px var(--mono);paint-order:stroke;stroke:var(--bg);stroke-width:3px}
+.rnomap{padding:22px;text-align:center;font:700 15px var(--mono);color:var(--mute)}
+.rdist{display:flex;justify-content:space-between;align-items:baseline;padding:10px 14px;border-top:1px solid var(--line);font-size:14px}.rdist .l{color:var(--mute)}.rdist b{color:var(--accent);font:700 16px var(--mono)}.rdist span span{color:var(--mute)}
 .lsm{font-size:11px;text-transform:none;letter-spacing:0;opacity:.75;font-weight:400}
 .curwarn .wx{margin-left:auto;align-self:flex-start;font-style:normal;font-size:22px;line-height:1;padding:0 4px 4px 12px;opacity:.6}.curwarn .wx:hover{opacity:1}.curwarn>span{flex:1;min-width:0}
 .curwarn{display:flex;gap:10px;align-items:center;background:color-mix(in srgb,var(--amber) 14%,var(--card));border:1px solid color-mix(in srgb,var(--amber) 45%,var(--line));color:var(--fg);border-radius:10px;padding:10px 12px;margin:0 0 10px;font-size:14px;cursor:pointer;width:100%;text-align:left;font-family:inherit}.curwarn.bad{background:color-mix(in srgb,var(--red) 14%,var(--card));border-color:color-mix(in srgb,var(--red) 50%,var(--line))}.curwarn b{font-weight:700}
@@ -320,7 +329,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v118'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v119'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -785,9 +794,9 @@ function editFlight(id){
   let scanned={},scannedPhotos={};
   main.innerHTML=`<form id="frm" autocomplete="off">
     ${needsDone(f)?`<div class="donenote"><b>Bu uçuş aylık programdan planlı olarak eklendi.</b> Saatler tarifeli. Gerçek off/on saatlerini, tescili ve PF/PM'i girip <b>Kaydet</b>'e bas; uçuş tamamlanmış olur.</div>`:''}
-    <div class="scanbar"><input type="file" id="shot" accept="image/*,application/pdf" hidden><input type="file" id="shotg" accept="image/*" hidden><input type="file" id="shotc" accept="image/*" capture="environment" hidden><button type="button" class="btn ghost" id="scan">Resimden tarat</button></div>
+    <input type="file" id="shot" accept="image/*,application/pdf" hidden><input type="file" id="shotg" accept="image/*" hidden><input type="file" id="shotc" accept="image/*" capture="environment" hidden>
     <details id="ocrraw" hidden style="font-size:13px;color:var(--mute)"><summary>Resimden okunan metin</summary><pre style="white-space:pre-wrap;font:12px var(--mono);margin:6px 0 0;max-height:220px;overflow:auto"></pre></details>
-    <div class="f2">${inp('date','Tarih','type="date" required')}<span class="nosim">${inp('flt','Sefer no','class="code" inputmode="numeric"')}</span></div>
+    <div class="f2 f2s"><button type="button" class="scanic" id="scan" title="Resimden tarat" aria-label="Resimden tarat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M7 12h10"/></svg><span class="pct"></span></button>${inp('date','Tarih','type="date" required')}<span class="nosim">${inp('flt','Sefer no','class="code" inputmode="numeric"')}</span></div>
     <div class="f2">${inp('dep','Kalkış','class="code" maxlength="4" autocapitalize="characters" spellcheck="false"',`<span class="city" id="c_dep">${esc(city(f.dep))}</span>`)}${inp('arr','Varış','class="code" maxlength="4" autocapitalize="characters" spellcheck="false"',`<span class="city" id="c_arr">${esc(city(f.arr))}</span>`)}</div>
     <div class="f2">${inp('off','Off-block (UTC)','type="time"')}${inp('on','On-block (UTC)','type="time"')}</div>
     <div><span id="blkl">${f.sim?'Simülatör süresi':'Blok süre'}</span>: <span class="blkout" id="blk">${hm(blockOf(f.off,f.on)||(f.sim?(f.simt||240):f.blk))}</span><span class="nightl" id="nightl"></span></div>
@@ -801,6 +810,7 @@ function editFlight(id){
     <label>Açıklama<textarea id="f_rem">${esc(f.rem)}</textarea></label>
     <button class="btn" type="submit">Kaydet</button>
     ${ex?'<button class="btn danger" type="button" id="del">Uçuşu sil</button>':''}
+    <div class="rcard" id="rcard" hidden><div class="rmap" id="rmap"></div><div class="rdist"><span class="l">Mesafe</span><span id="rdv"></span></div></div>
   </form>`;
   const tSel=$('#f_type'), isSim=()=>tSel.value==='SIM';
   const updNight=()=>{const el=$('#nightl');if(!el)return;const r=isSim()?null:nightOf({date:$('#f_date').value,off:$('#f_off').value,on:$('#f_on').value,dep:$('#f_dep').value,arr:$('#f_arr').value});
@@ -824,12 +834,18 @@ function editFlight(id){
   tSel.onchange=()=>{simUI();pfUI()};simUI();
   {const rl=$('#reglink'),ri=$('#f_reg'),ru=()=>{const v=ri.value.trim().toUpperCase();rl.hidden=!v||!flights.some(x=>x.reg===v&&x.id!==f.id);{const s=omtsSt(v),b=$('#regomts');b.hidden=s==='?';b.innerHTML=s==='?'?'':pill(s==='0'?'OMTS yok':'OMTS var',11,s==='0'?'no':'')}};ri.addEventListener('input',ru);ru();
     rl.onclick=()=>nav({v:'editPlane',id:ri.value.trim().toUpperCase()})}
+  /* Rota kartı: iki meydan arasındaki büyük daire, küçük bölge haritası; mesafe deniz mili ve km */
+  {let tok=0;const upd=async()=>{const my=++tok,G=apGeoMap(),a=($('#f_dep').value||'').trim().toUpperCase(),b=($('#f_arr').value||'').trim().toUpperCase(),card=$('#rcard');
+      if(!card)return;if(!G[a]||!G[b]||a===b){card.hidden=true;return}
+      const km=gcKm(G[a],G[b]);$('#rdv').innerHTML=`<b class="num">${Math.round(km/1.852).toLocaleString('tr-TR')} nm</b> <span>· ${Math.round(km).toLocaleString('tr-TR')} km</span>`;card.hidden=false;
+      const box=$('#rmap');try{const world=await loadWorld();if(my!==tok)return;drawRoute(box,world,a,b,G)}catch{if(my===tok)box.innerHTML=`<div class="rnomap">${esc(a)} → ${esc(b)}</div>`}};
+    ['#f_dep','#f_arr'].forEach(s=>$(s).addEventListener('input',()=>setTimeout(upd,0)));upd()}
   const shot=$('#shot'),sb=$('#scan');sb.onclick=()=>fileSheet('Resimden tarat','Check-In / CrewApp ekran görüntüsü ya da görev ekranı','#shotg','#shotc','#shot');
   const runScan=async file=>{
     if(isPdf(file)){await importRoster(file);return}
-    sb.disabled=true;sb.textContent='Resim okunuyor…';
-    try{const o=await ocrImage(file,pct=>{const b=$('#scan');if(b)b.textContent='Resim okunuyor… %'+pct});
-      if(looksRoster(o.text)){sb.disabled=false;sb.textContent='Resimden tarat';if(await importRoster(file,true))return}
+    sb.disabled=true;sb.classList.add('busy');sb.querySelector('.pct').textContent='…';
+    try{const o=await ocrImage(file,pct=>{const b=$('#scan');if(b)b.querySelector('.pct').textContent=pct+'%'});
+      if(looksRoster(o.text)){sb.disabled=false;sb.classList.remove('busy');if(await importRoster(file,true))return}
       const duty=parseDutyShot(o.text);
       if(duty.length){const pick=await dutyDialog(duty);if(pick&&pick.length){const n=await addDutyFlights(pick);toast(n+' uçuş eklendi. Ekip ve tescili uçuşa girip ekleyebilirsin.',5000);back()}return}
       const r=parseCrewShot(o.text);const got=[];
@@ -846,7 +862,7 @@ function editFlight(id){
       const dup=r.date&&r.flt&&flights.find(x=>x.id!==f.id&&x.date===r.date&&x.flt===normF({flt:r.flt}).flt);
       toast((got.length?'Okundu: '+got.join(', ')+'.':'Resimden bilgi okunamadı.')+(dup?' Dikkat: '+trDate(r.date)+' '+dup.flt+' zaten kayıtlı.':got.length?' Kontrol edip kaydet.':''),6000)}
     catch(e){toast(e.message||'Resim okunamadı')}
-    finally{const b=$('#scan');if(b){b.disabled=false;b.textContent='Resimden tarat'}}};
+    finally{const b=$('#scan');if(b){b.disabled=false;b.classList.remove('busy');b.querySelector('.pct').textContent=''}}};
   [shot,$('#shotg'),$('#shotc')].forEach(i=>i.onchange=()=>{const file=i.files[0];i.value='';if(file)runScan(file)});
   if(sharedFile){const sf=sharedFile;sharedFile=null;setTimeout(()=>runScan(sf),0)} /* Paylaş menüsünden gelen resim */
   $('#f_off').oninput=upd;$('#f_on').oninput=upd;['#f_date','#f_dep','#f_arr'].forEach(s=>$(s)?.addEventListener('change',updNight));setTimeout(updNight,0);
@@ -2034,6 +2050,23 @@ function loadWorld(){if(worldP)return worldP;
     throw new Error('world')})();
   worldP.catch(()=>{worldP=null});return worldP}
 let apGeo=null;
+function gcKm(p,q){const r=Math.PI/180,a=Math.sin((q.la-p.la)*r/2)**2+Math.cos(p.la*r)*Math.cos(q.la*r)*Math.sin((q.lo-p.lo)*r/2)**2;return 2*6371*Math.asin(Math.sqrt(a))}
+let rmFeats=null;
+function drawRoute(box,world,a,b,G){const W=box.clientWidth||340,H=Math.round(Math.min(220,Math.max(150,W*.5)));
+  if(!rmFeats)rmFeats=topojson.feature(world,world.objects.countries).features.filter(f=>f.id!=='010');
+  const A=[G[a].lo,G[a].la],B=[G[b].lo,G[b].la],line={type:'LineString',coordinates:[A,B]};
+  /* hattın etrafına pay bırakarak yakınlaştır: kısa hatta bölge, uzun hatta kıta görünür */
+  const km=gcKm(G[a],G[b]),pad=Math.max(4,Math.min(25,km/320));
+  const ip=d3.geoInterpolate(A,B),pts=[0,.25,.5,.75,1].map(t=>ip(t));
+  const lo=pts.map(p=>p[0]),la=pts.map(p=>p[1]);
+  const bbox={type:'MultiPoint',coordinates:[[Math.min(...lo)-pad,Math.min(...la)-pad*.7],[Math.max(...lo)+pad,Math.max(...la)+pad*.7],[Math.min(...lo)-pad,Math.max(...la)+pad*.7],[Math.max(...lo)+pad,Math.min(...la)-pad*.7]]};
+  const proj=d3.geoMercator().fitExtent([[8,8],[W-8,H-8]],bbox),path=d3.geoPath(proj);
+  box.innerHTML='';const svg=d3.select(box).append('svg').attr('viewBox',`0 0 ${W} ${H}`).attr('role','img').attr('aria-label',`${a} – ${b} rota haritası`);
+  svg.append('rect').attr('width',W).attr('height',H).attr('class','rsea');
+  svg.append('g').selectAll('path').data(rmFeats).join('path').attr('class','rland').attr('d',path);
+  svg.append('path').datum(line).attr('class','rline').attr('d',path);
+  for(const [c,p] of [[a,A],[b,B]]){const [x,y]=proj(p);svg.append('circle').attr('class','rpt').attr('cx',x).attr('cy',y).attr('r',4.5);
+    const left=x>W*.75;svg.append('text').attr('class','rtx').attr('x',x+(left?-9:9)).attr('y',y+4).attr('text-anchor',left?'end':'start').text(c)}}
 function apGeoMap(){if(apGeo)return apGeo;apGeo={};AP_GEO.split(';').forEach(s=>{const[c,la,lo,cc]=s.split(',');apGeo[c]={la:+la,lo:+lo,cc}});return apGeo}
 /* Harita şeklindeki ülke anahtarı: ISO sayısal kod; kodu olmayanlar adla */
 function featKey(f){const n=f.properties&&f.properties.name;return n==='N. Cyprus'?'K':n==='Kosovo'?'X':f.id||({France:'250',Norway:'578'})[n]||null}
