@@ -225,7 +225,8 @@ a.btn{display:inline-block;text-align:center;text-decoration:none}
 .jpop form{display:flex;gap:8px}.jpop input#jtx{flex:1;min-width:0;font-size:20px;letter-spacing:.04em;text-align:center;padding:10px}.jpop .btn{padding:10px 16px}
 .jrow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px}.jcal{position:relative;color:var(--accent);font-size:13px;cursor:pointer;white-space:nowrap}.jcal input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
 /* arama kutularındaki silme (×) düğmesi: dokunmatik ekranda daha büyük */
-input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none;width:18px;height:18px;margin-left:6px;cursor:pointer;opacity:.8;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='11' fill='%238a97a8'/%3E%3Cpath d='M8 8l8 8M16 8l-8 8' stroke='%23fff' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat}
+input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none;width:18px;height:18px;margin-left:6px;cursor:pointer;opacity:.9;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='1' y='1' width='22' height='22' rx='7' fill='%23dde9f6'/%3E%3Cpath d='M8 8l8 8M16 8l-8 8' stroke='%232f6fb5' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat}
+@media (prefers-color-scheme:dark){input[type=search]::-webkit-search-cancel-button{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='1' y='1' width='22' height='22' rx='7' fill='%2324364a'/%3E%3Cpath d='M8 8l8 8M16 8l-8 8' stroke='%235aa2ef' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E")}}
 input[type=search]::-webkit-search-cancel-button:hover{opacity:1}
 @media (pointer:coarse){input[type=search]::-webkit-search-cancel-button{width:26px;height:26px;margin-left:8px}}
 .lsm{font-size:11px;text-transform:none;letter-spacing:0;opacity:.75;font-weight:400}
@@ -313,7 +314,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v113'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v114'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
