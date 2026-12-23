@@ -148,6 +148,8 @@ label:has(>.lhd .crt){position:relative}
 .lhd .crt button{height:22px;min-width:38px;padding:0 10px;border-radius:999px;border:1.4px solid var(--line);background:var(--bg);color:color-mix(in srgb,var(--mute) 50%,var(--bg));opacity:1;font:800 11px var(--sans)}
 .lhd .crt button.on.pf{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
 .lhd .crt button.on.pm{background:var(--bg);border-color:var(--accent);color:var(--accent);box-shadow:none}
+/* telefonda isim, fotoğraf ve PF/PM hapları sıkışmasın: kutu biraz daha yüksek, fotoğraf kenardan içeride */
+.crewin input{min-height:56px;padding-top:10px;padding-bottom:6px;padding-left:58px}.crewin .cav{left:11px;width:36px;height:36px;top:calc(50% + 2px)}
 .crewin input.roled{border-color:var(--accent);box-shadow:0 0 0 .5px var(--accent)}
 .crole{position:absolute;right:6px;top:50%;transform:translateY(-50%);font:800 12px var(--sans);letter-spacing:.04em;padding:0 9px;height:28px;min-width:34px;border-radius:7px;border:0;cursor:pointer;background:transparent;color:var(--mute)}.crole.none{border:1px dashed var(--line);font-size:15px;font-weight:600}.crole.pf{background:var(--accent);color:var(--accent-fg)}.crole.pm{background:transparent;color:var(--accent);box-shadow:inset 0 0 0 1.5px var(--accent)}
 .crewin input.hasrole{padding-right:48px}
@@ -337,7 +339,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v121'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v122'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
