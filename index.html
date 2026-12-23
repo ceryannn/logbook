@@ -298,7 +298,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v105'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v107'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -1095,6 +1095,52 @@ async function pdfTokens(file,onPct){
     off+=vp.height+40}
   return out}
 /* Ekran görüntüsünü OCR için büyüt ve griye çevir (küçük yazılar daha iyi okunur) */
+/* Aylık program ekran görüntüsü: varış hücresi iki satır (tarih üstte, saat altta) ve küçük yazı; tüm sayfa birlikte okununca karışıyor.
+   Sefer+kalkış sütunu ve varış sütunu ayrı ayrı, büyütülüp siyah-beyaza çevrilerek yeniden okunur; o bölgedeki ilk okuma kelimeleri değiştirilir. */
+async function epsRefine(file,tok,s,onPct){
+  const U=w=>String(w.t).toUpperCase();
+  const F=tok.filter(w=>/^[T7I1][KX]-?[0-9A-Z]{2,5}$/.test(U(w)));if(F.length<2)return tok;
+  const hs=F.map(w=>w.y1-w.y0).sort((a,b)=>a-b),h=hs[hs.length>>1]||20;
+  const fx0=F.map(w=>w.x0).sort((a,b)=>a-b)[F.length>>1];
+  const D=tok.filter(w=>w.x0>fx0&&/(20\d\d|[A-Z]{3}\d{4}|\/\d{1,2}[A-Z0-9]{3}20)/.test(U(w))&&w.t.length>=8);if(D.length<2)return tok;
+  const med=a=>{a=[...a].sort((x,y)=>x-y);return a[a.length>>1]};
+  const ax0=med(D.map(w=>w.x0)),aw=med(D.map(w=>w.x1-w.x0));
+  const DP=tok.filter(w=>w.x0>fx0&&w.x1<ax0+h&&/^[A-Z0-9$€]{2,4}\/\d{1,2}[:.]?\d{2}/.test(U(w)));
+  const gapL=DP.length?Math.max(...DP.map(w=>w.x1)):ax0-h;
+  /* bloklar arasında birkaç piksel kayma olabiliyor: sınır her satırın kendi tarih kelimesinden alınır */
+  const dX1=D.map(w=>w.x1),aL=Math.max(gapL+h*.15,ax0-h*.6),aR=Math.max(...dX1)+h*.35,cL=Math.min(...dX1)+h*.2;
+  const lim=w=>{const yc=(w.y0+w.y1)/2;let b=null,bd=1e9;for(const d of D){const dd=Math.abs((d.y0+d.y1)/2-yc);if(dd<bd){bd=dd;b=d}}return (b&&bd<h*3?b.x1:med(dX1))+h*.3};
+  const yT=Math.min(...F.map(w=>w.y0))-h*1.6,yB=Math.max(...F.map(w=>w.y1))+h*2.2;
+  const bmp=await createImageBitmap(file);
+  const crop=async(x0,x1)=>{/* asıl resimde ~48 px yazı yüksekliği, siyah-beyaz, kenar boşluklu */
+    const ox=Math.max(0,x0/s),oy=Math.max(0,yT/s),ow=Math.min(bmp.width,x1/s)-ox,oh=Math.min(bmp.height,yB/s)-oy;if(ow<10||oh<10)return [];
+    const k=Math.max(2,Math.min(6,48/((h/s)||1))),pad=40,cv=document.createElement('canvas');cv.width=Math.round(ow*k)+pad*2;cv.height=Math.round(oh*k)+pad*2;
+    const c=cv.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,cv.width,cv.height);c.imageSmoothingQuality='high';c.drawImage(bmp,ox,oy,ow,oh,pad,pad,ow*k,oh*k);
+    const id=c.getImageData(0,0,cv.width,cv.height),d=id.data;let L=0;for(let i=0;i<d.length;i+=16)L+=d[i]*.3+d[i+1]*.59+d[i+2]*.11;const dark=L/(d.length/16)<110;
+    for(let i=0;i<d.length;i+=4){let v=d[i]*.3+d[i+1]*.59+d[i+2]*.11;if(dark)v=255-v;v=v>170?255:0;d[i]=d[i+1]=d[i+2]=v}c.putImageData(id,0,0);
+    const o=await ocrImage(cv,onPct,{roster:true});
+    return (o.words||[]).map(w=>({t:w.t,x0:(ox+(w.x0-pad)/k)*s,x1:(ox+(w.x1-pad)/k)*s,y0:(oy+(w.y0-pad)/k)*s,y1:(oy+(w.y1-pad)/k)*s}))
+      .filter(w=>!/^[|I1_\-.,;:¢§(\[]$/.test(w.t))
+      .map(w=>/^[3-9]\d[:.]\d\d$/.test(w.t)?{...w,t:'0'+w.t.slice(1)}:w)}; /* Courier "0" kenar çizgisiyle 3/8/9 okunabiliyor: 39:40 → 09:40 */
+  const left=Math.min(...F.map(w=>w.x0))-h*.8;
+  const right=Math.max(...tok.map(w=>w.x1))+h;
+  const A=(await crop(aL,aR)).filter(w=>w.x0<lim(w)),B=await crop(left,aL),C=(await crop(cL,right)).filter(w=>w.x0>=lim(w)-h*.3); /* ekip sütunu da: ilk okumada varışa yakın isimler bozuluyor */
+  const inA=w=>(w.x0+w.x1)/2>=aL&&(w.x0+w.x1)/2<lim(w),inB=w=>(w.x0+w.x1)/2>=left&&(w.x0+w.x1)/2<aL,inC=w=>(w.x0+w.x1)/2>=lim(w),inY=w=>(w.y0+w.y1)/2>=yT&&(w.y0+w.y1)/2<=yB;
+  /* yeniden okuma ancak ilk okumadan daha iyiyse kullanılır (çok küçük yazıda büyütme bazen bozuyor) */
+  const dg=t=>t.replace(/[OQD]/g,'0').replace(/[IL]/g,'1').replace(/S/g,'5').replace(/B/g,'8');
+  const scA=W=>W.filter(w=>/^[A-Z]{3}\/[0-9OIL]{2}(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)[0-9OIL]{4}$/.test(U(w))).length+W.filter(w=>{const m=/^(\d\d)[:.](\d\d)$/.exec(w.t);return m&&+m[1]<24&&+m[2]<60}).length;
+  const scB=W=>W.filter(w=>/^TK\d{2,4}$/.test('TK'+dg(U(w).replace(/^[T7I1][KX]-?/,'')))&&/^[T7I1][KX]/.test(U(w))).length+W.filter(w=>/^[A-Z]{3}\/\d{1,2}:\d\d$/.test(U(w))).length;
+  const old=tok.filter(inY),okA=scA(A)>=Math.max(F.length,scA(old.filter(inA))),okB=scB(B)>=Math.max(F.length*.8,scB(old.filter(inB)));
+  const scC=W=>W.filter(w=>/^\(?[CP][0-9]\)?,?$/i.test(w.t)).length,okC=scC(C)>=Math.max(F.length,scC(old.filter(inC))*.85); /* isimler için ayrı okuma genelde daha iyi; koltuk kodu sayısı yaklaşık tutsun yeter */
+  let out=tok.filter(w=>!(inY(w)&&((okA&&inA(w))||(okB&&inB(w))||(okC&&inC(w))))).concat(okA?A:[],okB?B:[],okC?C:[]);
+  /* pas işareti: sefer ile kalkış arasındaki kırmızı "P" (siyah-beyaz okumada "2" çıkabiliyor) → renkten bulunur */
+  try{const ow=bmp.width,oh=bmp.height,cv=document.createElement('canvas');cv.width=ow;cv.height=oh;const c=cv.getContext('2d');c.drawImage(bmp,0,0);
+    const FL=out.filter(w=>/^[T7I1][KX]-?[0-9A-Z]{2,5}$/.test(U(w)));
+    for(const f of FL){const yc=(f.y0+f.y1)/2,dp=out.filter(w=>w.x0>f.x1&&Math.abs((w.y0+w.y1)/2-yc)<h*.7&&/\//.test(w.t)).sort((a,b)=>a.x0-b.x0)[0];if(!dp)continue;
+      const x0=Math.round(f.x1/s)+1,x1=Math.round(dp.x0/s)-1,y0=Math.round(f.y0/s),y1=Math.round(f.y1/s);if(x1-x0<3||y1-y0<3)continue;
+      const d=c.getImageData(x0,y0,x1-x0,y1-y0).data;let red=0;for(let i=0;i<d.length;i+=4)if(d[i]>150&&d[i+1]<110&&d[i+2]<110)red++;
+      if(red>=Math.max(4,(y1-y0)*.6)){out=out.filter(w=>!(w.x0>=f.x1&&w.x1<=dp.x0&&Math.abs((w.y0+w.y1)/2-yc)<h*.7));out.push({t:'P',x0:dp.x0-h*1.2,x1:dp.x0-h*.6,y0:f.y0,y1:f.y1})}}}catch(e){}
+  return out}
 async function rosterCanvas(file,target){
   const bmp=await createImageBitmap(file),s=Math.max(1,Math.min(4,(target||4200)/bmp.width)),cv=document.createElement('canvas');
   cv.width=Math.round(bmp.width*s);cv.height=Math.round(bmp.height*s);const c=cv.getContext('2d');
@@ -1165,6 +1211,8 @@ function parseRoster(tokens,exact){
     if(!atm&&dep)atm=band.filter(t=>tmOf(t.t)&&t.x0>dep.x1&&t.yc>dep.yc).sort((a,b)=>a.x0-b.x0)[0];
     if(exact&&!ad)return; /* PDF'te varış tarihi olmayan satır uçuş satırı değil */
     const r={flt:fx.flt,dep:'',off:'',arr:'',on:'',date:'',crew:[],warn};
+    /* "TK626 P LOS/21:00 …": sefer ile kalkış arasındaki tek başına P = pas (yolcu) uçuşu */
+    if(band.some(t=>/^[P]$/.test(t.t)&&(!dep||t.x1<=dep.x0+2)&&t.x0-w.x1<h*7)||/^[T7I1][KX]-?\d{2,5}P$/.test(w.t))r.pass=true;
     const hist=fltHist(normF({flt:fx.flt}).flt);
     if(dep){const m=dep.t.match(depRe);r.dep=aptFix(m[1],hist&&hist.dep);r.off=tmOf(m[2])}
     let A=null;
@@ -1174,7 +1222,7 @@ function parseRoster(tokens,exact){
     if(!r.dep&&hist)r.dep=hist.dep;if(!r.arr&&hist)r.arr=hist.arr;
     /* tahmini blok: o seferin geçmişi, yoksa mesafeden (~780 km/sa + 25 dk) */
     const km=r.dep&&r.arr?distKm(r.dep,r.arr):0,est=(hist&&hist.blk)||(km?Math.round(km/780*60+25):0);
-    if(r.off&&r.on&&est&&Math.abs(blockOf(r.off,r.on)-est)>Math.max(60,est*.25))r.on='';
+    if(r.off&&r.on&&est&&Math.abs(blockOf(r.off,r.on)-est)>Math.max(60,est*.25)){const z='0'+r.on.slice(1);r.on=!exact&&Math.abs(blockOf(r.off,z)-est)<=Math.max(60,est*.25)?z:''} /* OCR: 09:40 → 19:40 okunabiliyor */
     if(r.off&&!r.on&&est){r.on=pad(Math.floor((toMin(r.off)+est)%1440/60))+':'+pad((toMin(r.off)+est)%60);r.estOn=true}
     /* kalkış tarihi */
     if(A&&r.off){const base=Date.UTC(A.y,A.mo-1,A.d),offM=toMin(r.off);let D=base+offM*6e4;
@@ -1185,12 +1233,12 @@ function parseRoster(tokens,exact){
     else if(r.off&&out.length&&out[out.length-1].date){const p=out[out.length-1];const pa=Date.parse(p.date+'T'+p.off+':00Z')+(blockOf(p.off,p.on)||(hist&&hist.blk)||0)*6e4;
       let D=Date.parse(p.date+'T00:00:00Z')+toMin(r.off)*6e4;while(D<pa)D+=864e5;r.date=new Date(D).toISOString().slice(0,10)}
     /* ekip: varış tarihinin sağındaki yazılar, alt satıra taşanlar dahil */
-    const cx=ad?ad.x1+h*.5:dep?dep.x1+h*6:w.x1+h*12,top=w.yc-h*1.3,bot=nx?nx.yc-h*.9:w.yc+h*4;
+    const cx=ad?ad.x1+h*.15:dep?dep.x1+h*6:w.x1+h*12,top=w.yc-h*1.3,bot=nx?nx.yc-h*.9:w.yc+h*4;
     const cl=M.filter(t=>t.x0>=cx&&t.yc>=top&&t.yc<bot).sort((a,b)=>a.yc-b.yc||a.x0-b.x0);
     const rows=[];for(const t of cl){const L=rows[rows.length-1];if(L&&Math.abs(L.yc-t.yc)<h*.6)L.t.push(t);else{if(L&&t.yc-L.yc>h*2)break;rows.push({yc:t.yc,t:[t]})}}
-    const ct=rows.map(L=>L.t.sort((a,b)=>a.x0-b.x0).map(t=>t.t).join(' ')).join(' ');
+    const ct=rows.map(L=>L.t.sort((a,b)=>a.x0-b.x0).map(t=>t.t).join(' ')).join(' ').replace(/(\d)([A-ZÇĞİÖŞÜ])/g,'$1 $2'); /* "14:30IBRAHIM" yapışık okunabilir */
     const names=[...ct.matchAll(/([A-ZÇĞİÖŞÜ][A-ZÇĞİÖŞÜ.\- ]{3,}?)\s*[)\]]?\s*\(\s*([A-Z0-9]{1,3})\s*\)?/g)].map(m=>m[1].replace(/[^A-ZÇĞİÖŞÜ ]/g,' ').replace(/\s+/g,' ').trim()).filter(n=>n.split(' ').length>=2);
-    if(names.length){r.crew=names;prevCrew=names}else if(/^_|^-/.test(ct.trim())||!ct.trim())r.crew=prevCrew;
+    if(names.length){r.crew=names;prevCrew=names}else if(/^_|^-/.test(ct.trim())||!/[A-ZÇĞİÖŞÜ]{2}/.test(ct))r.crew=prevCrew; /* "-" ya da boş = aynı ekip */
     const okA=c=>c&&(APT[c]||knownApt(c));
 if(exact?!(/^[A-Z]{3}$/.test(r.dep)&&/^[A-Z]{3}$/.test(r.arr)):(!okA(r.dep)||!okA(r.arr)))warn.push('meydan');if(!r.off)warn.push('kalkış saati');if(!r.on)warn.push('varış saati');else if(r.estOn)warn.push('varış saati tahmini');if(!r.date)warn.push('tarih');
     out.push(r)});
@@ -1200,6 +1248,12 @@ if(exact?!(/^[A-Z]{3}$/.test(r.dep)&&/^[A-Z]{3}$/.test(r.arr)):(!okA(r.dep)||!ok
   for(let i=0;i<out.length;i++){const r=out[i];if(okA(r.arr))continue;let j=i;while(j>0&&out[j-1].crew===r.crew&&r.crew.length)j--;
     if(j<i&&okA(out[j].dep)&&(!out[i+1]||out[i+1].crew!==r.crew)){r.arr=out[j].dep;r.warn=r.warn.filter(w=>w!=='meydan');
       const km=distKm(r.dep,r.arr);if(!r.on&&r.off&&km){const e=Math.round(km/780*60+25);r.on=pad(Math.floor((toMin(r.off)+e)%1440/60))+':'+pad((toMin(r.off)+e)%60);r.estOn=true;r.warn=r.warn.map(w=>w==='varış saati'?'varış saati tahmini':w)}}}
+  /* programın sahibi: ekip yazılı her uçuşta geçen isim (her zaman ilk sırada değil: TK023'te kaptan LEVENT OKCU, sahip ikinci) */
+  {const wc=out.filter(r=>r.crew.length);if(wc.length>=2){const cnt=new Map();wc.forEach(r=>new Set(r.crew.map(fold)).forEach(n=>cnt.set(n,(cnt.get(n)||0)+1)));
+    /* okuma hatalarına dayanıklı: en sık geçen isim (benzer yazılışlar birlikte sayılır), uçuşların çoğunda geçiyorsa sahip odur */
+    const near=(a,b)=>a===b||lev(a,b)<=Math.max(2,Math.floor(Math.min(a.length,b.length)*.15));
+    let best='',bc=0;for(const n of cnt.keys()){const c=wc.filter(r=>r.crew.some(x=>near(fold(x),n))).length;if(c>bc||(c===bc&&n.length>best.length)){bc=c;best=n}}
+    if(best&&bc>=Math.max(2,Math.ceil(wc.length*.6)))out.forEach(r=>{const i=r.crew.findIndex(c=>near(fold(c),best));if(i>=0)r.self=i})}}
   const seen=new Set();return out.filter(r=>{const k=r.date+r.flt+r.dep;if(seen.has(k))return false;seen.add(k);return true})}
 /* İsim eşleştirme: kayıtlı pilotlara (Türkçe harf ve küçük okuma hataları farketmez) */
 function matchPilot(n){const k=fold(n);if(!k)return '';let best=null,bd=99;
@@ -1232,7 +1286,7 @@ function rosterDialog(list){return new Promise(res=>{
       return `<div class="rrow${ex&&!upd?' rex':''}" data-i="${i}"><label class="rchk"><input type="checkbox" ${x.pass?(paxHas(x)?'disabled':'checked'):ex?(upd?'checked':'disabled'):past?'':'checked'}></label>
       <div class="rf"><div class="rl"><input type="date" class="r_date" value="${esc(x.date)}"><input class="r_flt" value="${esc(x.flt)}" autocapitalize="characters" aria-label="Sefer no"></div>
       <div class="rl"><input class="r_dep code" value="${esc(x.dep)}" maxlength="4" autocapitalize="characters" aria-label="Kalkış"><input class="r_off" value="${esc(x.off)}" inputmode="numeric" maxlength="5" placeholder="SS:DD" aria-label="Kalkış saati"><span class="ar">→</span><input class="r_arr code" value="${esc(x.arr)}" maxlength="4" autocapitalize="characters" aria-label="Varış"><input class="r_on" value="${esc(x.on)}" inputmode="numeric" maxlength="5" placeholder="SS:DD" aria-label="Varış saati"></div>
-      <div class="rm">${x.pass?(paxHas(x)?'<span>Pas olarak zaten eklendi</span>':`<span class="rw">Yolcu (pas) uçuşu · Özet'te ${esc(trMonth(x.date))} kutusuna <b>Pas ${hm(blockOf(x.off,x.on))}</b> olarak eklenir</span>`)+(ex&&isPlanned(ex)?'<span class="rw">Bu ayak daha önce planlı uçuş olarak eklenmiş · uçuş kaldırılacak</span>':''):''}${x.pass?'':ex?(chg?`<span class="rw">Kayıtlı · değişmiş: ${esc(trDate(ex.date))} ${esc(ex.dep)} ${esc(ex.off)}–${esc(ex.on)} ${esc(ex.arr)} → güncellenecek</span>`:upd?'<span>Kayıtlı · ekibi güncellenecek</span>':'<span>Zaten kayıtlı</span>'):past?'<span>Geçmiş tarih · kayıtta yok</span>':''}${x.seats&&x.seats.length?`<span>${esc(x.seats.map(n=>n==='SELF'?'Sen':n).join(', '))}</span>`:x.crew.length?`<span>${esc(x.crew.map((c,i)=>i?matchPilot(c):'Sen').join(', '))}</span>`:''}${x.reg||x.ac?`<span>${esc([x.ac,x.reg].filter(Boolean).join(' · '))}</span>`:''}${x.warn.length?`<span class="rw">Kontrol et: ${esc(x.warn.join(', '))}</span>`:''}</div>${cf.length?`<div class="rrep"><input type="checkbox" checked data-rep="${cf.map(f=>f.id).join(',')}"><span>Yerine: ${cf.map(f=>esc(`${f.flt||''} ${f.dep}→${f.arr} ${trDate(f.date)} ${f.off}`)).join(', ')} · <b>eskisini kaldır</b></span></div>`:''}</div></div>`}).join('')}</div>
+      <div class="rm">${x.pass?(paxHas(x)?'<span>Pas olarak zaten eklendi</span>':`<span class="rw">Yolcu (pas) uçuşu · Özet'te ${esc(trMonth(x.date))} kutusuna <b>Pas ${hm(blockOf(x.off,x.on))}</b> olarak eklenir</span>`)+(ex&&isPlanned(ex)?'<span class="rw">Bu ayak daha önce planlı uçuş olarak eklenmiş · uçuş kaldırılacak</span>':''):''}${x.pass?'':ex?(chg?`<span class="rw">Kayıtlı · değişmiş: ${esc(trDate(ex.date))} ${esc(ex.dep)} ${esc(ex.off)}–${esc(ex.on)} ${esc(ex.arr)} → güncellenecek</span>`:upd?'<span>Kayıtlı · ekibi güncellenecek</span>':'<span>Zaten kayıtlı</span>'):past?'<span>Geçmiş tarih · kayıtta yok</span>':''}${x.seats&&x.seats.length?`<span>${esc(x.seats.map(n=>n==='SELF'?'Sen':n).join(', '))}</span>`:x.crew.length?`<span>${esc(x.crew.map((c,i)=>i!==(x.self??0)?matchPilot(c):'Sen').join(', '))}</span>`:''}${x.reg||x.ac?`<span>${esc([x.ac,x.reg].filter(Boolean).join(' · '))}</span>`:''}${x.warn.length?`<span class="rw">Kontrol et: ${esc(x.warn.join(', '))}</span>`:''}</div>${cf.length?`<div class="rrep"><input type="checkbox" checked data-rep="${cf.map(f=>f.id).join(',')}"><span>Yerine: ${cf.map(f=>esc(`${f.flt||''} ${f.dep}→${f.arr} ${trDate(f.date)} ${f.off}`)).join(', ')} · <b>eskisini kaldır</b></span></div>`:''}</div></div>`}).join('')}</div>
     <div style="display:flex;gap:8px"><button type="button" class="btn ghost" id="rno" style="flex:1">Vazgeç</button><button type="button" class="btn" id="ryes" style="flex:2">Ekle</button></div></div>`;
   document.body.appendChild(ov);
   const yes=ov.querySelector('#ryes'),cnt=()=>{const n=ov.querySelectorAll('.rchk input:checked').length;yes.textContent=n?n+' uçuşu ekle':'Eklenecek uçuş yok';yes.disabled=!n};cnt();
@@ -1263,7 +1317,7 @@ async function addRosterFlights(pick,all){let n=0;removed=0;paxN=0;pilotAdd=0;ph
       const ex=rosterExists(x);if(ex&&isPlanned(ex)){flights=flights.filter(f=>f.id!==ex.id);mark('f',ex.id);removed++}
       const m=blockOf(x.off,x.on);if(m&&!paxHas(x)){const r={id:'mx'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),kind:'month',ym:x.date.slice(0,7),m,t:'Pas',ref:paxRef(x),n:`${normF({flt:x.flt}).flt} ${x.dep}→${x.arr} ${x.date.slice(8,10)}.${x.date.slice(5,7)}`};settings.push(r);mark('s',r.id,r);paxN++}
       continue}
-    const crew=x.seats&&x.seats.length?[...x.seats]:x.crew.map((c,i)=>i===0?'SELF':matchPilot(c)),extra=crew.slice(4);
+    const crew=x.seats&&x.seats.length?[...x.seats]:x.crew.map((c,i)=>i===(x.self??0)?'SELF':matchPilot(c)),extra=crew.slice(4);
     const ex=rosterExists(x),pmap=linkCrew(x);
     if(ex){/* kayıtlı uçuş: koltuk sırası (ve PF/PM) bozulmaz; eksik isimler boş koltuklara eklenir, boşsa tescil/tip doldurulur */
       if(timesChanged(ex,x)){ex.date=x.date;ex.dep=x.dep;ex.arr=x.arr;ex.off=x.off;if(x.on)ex.on=x.on;ex.blk=blockOf(ex.off,ex.on);if(x.reg)ex.reg=x.reg;if(x.ac)ex.ac=x.ac;mark('f',ex.id,ex);n++}
@@ -1296,9 +1350,11 @@ async function importRoster(file,quiet){
         ov.remove();if(!l.length){if(!quiet)toast('Bu resimde uçuş bulunamadı. Aylık program, CrewApp görev ekranı ya da Check-In uçuş ekranı yükle.');return false}
         const pick=await rosterDialog(l);if(pick&&pick.length){const n=await addRosterFlights(pick,l);toast(rosterMsg(n));if(view==='list')render();else if(view==='editFlight')back();else go('list')}
         return true}
-      const o=await ocrImage(await rosterCanvas(file),pct,{roster:true});tok=o.words||[]}
+      const cvR=await rosterCanvas(file),o=await ocrImage(cvR,pct,{roster:true});tok=o.words||[];
+      try{tok=await epsRefine(file,tok,cvR._s||1,pct)}catch(e){console.warn('sütun okuma',e)}}
     const all=tok.map(t=>t.t).join(' ').toUpperCase();
-    const ltOnly=/(KALKIS|INIS)\s*\/\s*LT\b/.test(all)&&!/(KALKIS|INIS)\s*\/\s*GMT/.test(all);
+    const gmtFirst=/\b[T7I1]K-?\d{2,4}\b[\s\S]*LOKAL\s*SAATL/.test(all); /* GMT sayfası + arkasında lokal bölüm (tam PDF) */
+    const ltOnly=!gmtFirst&&/(KALKIS|INIS)\s*\/\s*LT\b/.test(all)&&!/(KALKIS|INIS)\s*\/\s*GMT/.test(all);
     list=ltOnly?[]:parseRoster(tok,tok.exact);
     if(!list.length&&(ltOnly||/LOKAL\s*SAATL/.test(all))){ov.remove();toast('Bu sayfa lokal saatli. Logbook GMT saatlerle çalışıyor: programın GMT saatli ilk sayfasını yükle.');return true}}
   catch(e){ov.remove();toast(isPdf(file)?'PDF okunamadı. İnternet bağlantısını kontrol edip tekrar dene.':'Resim okunamadı.');return true}
