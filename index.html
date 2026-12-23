@@ -113,6 +113,7 @@ a.btn{display:inline-block;text-align:center;text-decoration:none}
 .appver .brand{color:#e3262f;font-family:'CeryanSig','Lora',Georgia,serif;font-weight:700;font-style:italic;font-size:1.25em;margin-left:2px}.appver div:first-child{font:600 13px var(--mono);color:var(--fg)}
 .qbar{display:flex;gap:8px;align-items:stretch}.qbar .search{flex:1;min-width:0}
 .datebtn{position:relative;flex:none;width:46px;border:1px solid var(--line);border-radius:10px;background:var(--card);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--fg)}
+.datebtn.busy svg{opacity:.25}.datebtn.busy::after{content:attr(data-p);position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 11px var(--mono);color:var(--accent)}
 .datebtn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;pointer-events:none}
 .datebtn input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;padding:0;border:0;min-height:0}
 .row.hit{background:var(--chip);transition:background .3s}
@@ -319,7 +320,7 @@ textarea{min-height:90px;resize:vertical}
 .toast button{flex:none;background:rgba(255,255,255,.12);color:#fff;border:0;border-radius:8px;padding:8px 14px;font:700 14px var(--sans);cursor:pointer}
 .toast button:active{background:rgba(255,255,255,.22)}
 .pqbar{display:flex;gap:8px;align-items:center}
-.pmeta{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:8px 0}.pmeta .meta{margin:0}.seg.asort{grid-template-columns:repeat(3,auto);flex:none}.seg.psort.asort button{padding:6px 10px;white-space:nowrap}.seg.psort button{padding:6px 12px;font-size:13px;min-height:32px}.pqbar .search{flex:1;min-width:0;margin:0}.pqbar .btn{flex:none;width:auto;margin:0;padding:10px 14px;white-space:nowrap}
+.pmeta{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:8px 0}.pmeta .meta{margin:0}.seg.asort{grid-template-columns:repeat(3,auto);flex:none}.seg.psort.asort button{padding:6px 10px;white-space:nowrap}.seg.psort button{padding:6px 12px;font-size:13px;min-height:32px}.pqbar .search{flex:1;min-width:0;margin:0}.pqbar .btn{flex:none;width:auto;margin:0;padding:10px 14px;white-space:nowrap}.pqbar{align-items:stretch}.pqbar .datebtn{min-height:46px}
 .empty{text-align:center;color:var(--mute);padding:40px 10px}
 button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 [hidden]{display:none!important}
@@ -342,7 +343,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v126'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v127'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -1662,8 +1663,8 @@ const avatar=p=>p.photo?`<img class="av" src="${p.photo}" alt="" loading="lazy">
 async function updatePhotos(files){
   const btn=()=>$('#phup');let upd=0,same=0,missing=0,noface=0,crewN=0;const updN=[],missN=[],nofN=[],sameN=[];const done=new Set();
   try{for(let i=0;i<files.length;i++){
-    const tag=files.length>1?' '+(i+1)+'/'+files.length:'';const b=btn();if(b){b.disabled=true;b.textContent='Okunuyor'+tag+'…'}
-    const o=await ocrImage(files[i],pct=>{const b=btn();if(b)b.textContent='Okunuyor'+tag+' %'+pct});
+    const tag=files.length>1?' '+(i+1)+'/'+files.length:'';const b=btn();if(b){b.disabled=true;b.classList.add('busy');b.dataset.p='…'}
+    const o=await ocrImage(files[i],pct=>{const b=btn();if(b)b.dataset.p=pct+'%'});
     const crew=parseCrewShot(o.text).crew.slice(0,4);if(!crew.length)continue;crewN+=crew.length;
     const faces=await cropFaces(files[i],o.lines,crew);
     for(const c of crew){const s=sic0(c.sicil);
@@ -1678,7 +1679,7 @@ async function updatePhotos(files){
     if(!crewN){toast('Resimde ekip listesi bulunamadı. Ekip bilgisi ekranının görüntüsünü seç.');return}
     toast((upd?'Fotoğrafı güncellendi: '+updN.join(', ')+'.':'Güncellenen fotoğraf yok.')+(missing?' Listende yok, atlandı: '+missN.join(', ')+'.':'')+(noface?' Fotoğrafı alınamadı: '+nofN.join(', ')+'.':'')+(same?' Zaten aynı: '+sameN.join(', ')+'.':''))}
   catch(e){toast(e.message||'Resim okunamadı')}
-  finally{if(view==='pilots')renderPilots();else{const b=btn();if(b){b.disabled=false;b.textContent='Resim güncelle'}}}}
+  finally{if(view==='pilots')renderPilots();else{const b=btn();if(b){b.disabled=false;b.classList.remove('busy');delete b.dataset.p}}}}
 /* ---------- Kartı olmayan isimler: uçuşa yazılmış ama Pilotlar'da kartı olmayan isimler ---------- */
 function orphanNames(){const K=new Set(pilots.map(p=>fold(p.name))),ids=new Set(pilots.map(p=>p.id)),m=new Map();
   for(const f of flights){if(f.sim)continue;for(const s of SLOTS){const v=String(f[s]||'').trim();if(!v)continue;const k=fold(v);if(k==='self'||K.has(k))continue;
@@ -1759,7 +1760,7 @@ function renderPilots(){
     const L=new Map(list.map(p=>[p.id,pilotLast(p,idx)]));list.sort((a,b)=>(L.get(b.id)||'').localeCompare(L.get(a.id)||''))}
   if(pilotSort==='most'){for(let i=list.length-1;i>=0;i--)if(fold(list[i].name)==='self')list.splice(i,1);
     const C=new Map(list.map(p=>[p.id,pilotCount(p,idx)||0]));list.sort((a,b)=>C.get(b.id)-C.get(a.id))} /* sıralama sabit: aynı tarihte alfabetik kalır */
-  main.innerHTML=`<div class="pqbar"><input class="search" id="pq" type="search" placeholder="Ara" value="${esc(pilotQuery)}"><button class="btn ghost" type="button" id="phup">Resim güncelle</button><input type="file" id="phshot" accept="image/*" multiple hidden></div><button type="button" class="btn ghost dirb" id="dirb">Rehber · şirketteki tüm pilotlarda ara</button>
+  main.innerHTML=`<div class="pqbar"><input class="search" id="pq" type="search" placeholder="Ara" value="${esc(pilotQuery)}"><button class="datebtn" type="button" id="phup" title="Resimden pilot fotoğrafı güncelle" aria-label="Resimden pilot fotoğrafı güncelle"><svg viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M7 12h10"/></svg></button><input type="file" id="phshot" accept="image/*" multiple hidden></div><button type="button" class="btn ghost dirb" id="dirb">Rehberde ara</button>
   ${(()=>{const or=orphanNames(),om=q?or.filter(o=>o.k.includes(fold(q))):or;if(!om.length)return '';
     return `<button type="button" class="curwarn todo" id="orphb">👤 <span>${q?`Kartı olmayan isim: <b>${om.slice(0,3).map(o=>esc(o.name)+' ('+o.n+' uçuş)').join(', ')}</b>${om.length>3?' …':''}`:`<b>${or.length} isim</b> uçuşlarda yazılı ama kartı yok (${or.reduce((s,o)=>s+o.n,0)} uçuş)`} · eşleştir ›</span></button>`})()}
   <div class="pmeta"><div class="meta">${list.length.toLocaleString('tr-TR')} pilot · ${pilots.filter(p=>p.note).length} notlu</div>${sortSeg('pso',pilotSort)}</div><div class="list" id="pl"></div><button class="more" id="pmore" hidden>Daha fazla göster</button>`;
