@@ -131,6 +131,7 @@ a.btn{display:inline-block;text-align:center;text-decoration:none}
 /* süre kutusu, Pas/Sim ve Ekle aynı yükseklikte */
 .mxadd>*{box-sizing:border-box;height:38px;min-height:38px;margin:0}.mxadd .mxseg{padding:0 2px;align-items:center}.mxadd .mxseg button{height:32px;display:flex;align-items:center;justify-content:center}.mxadd .btn{display:inline-flex;align-items:center;justify-content:center;padding:0 14px}
 .mxadd .mxseg{border-radius:999px}.mxadd .mxseg button{border-radius:999px;padding:0 14px}.mxadd input{border-radius:999px}
+.mxadd{position:relative}.mxadd>.mxpick{height:auto;min-height:0}.mxpick[hidden]{display:none}.mxpick{position:absolute;right:0;top:calc(100% + 6px);z-index:12;display:flex;gap:6px;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:999px;box-shadow:0 8px 22px rgba(0,0,0,.3)}.mxpick button{height:36px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--fg);font:600 15px inherit;font-family:inherit;cursor:pointer}.mxpick button:hover,.mxpick button:focus-visible{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
 .mxadd .mxplus{width:38px;padding:0;border-radius:50%}.mxplus svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}.mxadd input{padding:0 8px}
 .mxadd .btn{padding:8px 12px;font-size:14px}
 .mright .medit{width:auto;padding:7px 14px;font-size:13px;margin:0}.mro .mx{padding-right:9px}
@@ -319,7 +320,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v117'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v118'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -1006,12 +1007,16 @@ function renderStats(){const flights=flownF();
   /* Ay kutularına elle süre ekleme (pas uçuşu / simülatör); eşitlenir. Ay değişince bu ayın kayıtları "geçen ay" kutusuna geçer */
   {const pe=$('#pmEdit');if(pe)pe.onclick=()=>{pmEdit=!pmEdit;renderStats()}}
   for(const [k,kym] of [['c',ym],['p',pym]]){
-    const segB=document.querySelectorAll('.mxseg[data-k="'+k+'"] button');const paintT=()=>segB.forEach(b=>b.classList.toggle('on',b.dataset.t===mxTypes[k]));paintT();
-    segB.forEach(b=>b.onclick=()=>{mxTypes[k]=b.dataset.t;paintT()});
     const inp=$('#mxIn_'+k);if(!inp)continue;
-    const add=async()=>{const m=parseDur(inp.value);if(!m){toast('Süreyi 5:30 gibi yaz');inp.focus();return}
-      const t=mxTypes[k],r={id:'mx'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),kind:'month',ym:kym,m,t};settings.push(r);mark('s',r.id,r);await save();renderStats();toast(hm(m)+' '+t+' eklendi')};
-    $('#mxAdd_'+k).onclick=add;inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();add()}})}
+    /* artıya (ya da Enter'a) basınca Pas mı Sim mi diye sorar */
+    const pick=$('#mxPick_'+k),closeP=()=>{pick.hidden=true;document.removeEventListener('pointerdown',outP,true)},outP=e=>{if(!pick.contains(e.target)&&!e.target.closest('#mxAdd_'+k))closeP()};
+    const ask=()=>{const m=parseDur(inp.value);if(!m){toast('Önce süreyi yaz: 5:30 gibi');inp.focus();return}
+      if(!pick.hidden){closeP();return}pick.hidden=false;document.addEventListener('pointerdown',outP,true);pick.querySelector('button').focus()};
+    pick.querySelectorAll('button').forEach(b=>b.onclick=()=>{mxTypes[k]=b.dataset.t;closeP();add(b.dataset.t)});
+    pick.addEventListener('keydown',e=>{if(e.key==='Escape'){closeP();inp.focus()}});
+    const add=async(t)=>{const m=parseDur(inp.value);if(!m){toast('Süreyi 5:30 gibi yaz');inp.focus();return}
+      const r={id:'mx'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),kind:'month',ym:kym,m,t};settings.push(r);mark('s',r.id,r);await save();renderStats();toast(hm(m)+' '+t+' eklendi')};
+    $('#mxAdd_'+k).onclick=ask;inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();ask()}})}
   {const ys=$('#ysel');if(ys)ys.onchange=()=>{ysumYear=ys.value;$('#ysum').innerHTML=yearSummaryHtml(ysumYear)}}
   document.querySelectorAll('.docs input[type=date]').forEach(i=>i.onchange=async()=>{const d=settings.find(s=>s.id===i.dataset.id);if(!d)return;d.exp=i.value;mark('s',d.id,d);await save();renderStats()});
   document.querySelectorAll('.docs .ddel').forEach(b=>b.onclick=async()=>{const d=settings.find(s=>s.id===b.dataset.id);if(!d)return;
@@ -1029,7 +1034,7 @@ function mTile(label,pre,fsum,n,ents,esum,k,pl){const pm=(pl||[]).reduce((s,f)=>
   return `<div class="tile mtile${ed?'':' mro'}"><div class="mleft"><div><div class="l">${esc(label)}</div><div class="v">${hm(fsum+esum)}</div><div class="s">${pre}${n} uçuş${esum?' · elle '+hm(esum):''}</div></div></div>
     <div class="mright">${ents.length?`<div class="mxl">${ents.map(e=>`<span class="mx"${e.n?` title="${esc(e.n)}"`:''}><b class="num">${hm(e.m)}</b><small>${esc(e.t)}${e.n?' · '+esc(e.n):''}</small>${ed?`<button type="button" data-id="${esc(e.id)}" aria-label="Sil">×</button>`:''}</span>`).join('')}</div>`:''}
       ${k==='p'&&!ed?`<button type="button" class="btn ghost medit" id="pmEdit">Düzenle</button>`:''}
-      ${ed?`<div class="mxadd"><div class="seg mxseg" data-k="${k}"><button type="button" data-t="pas">Pas</button><button type="button" data-t="sim">Sim</button></div><input id="mxIn_${k}" placeholder="0:00" inputmode="decimal" autocomplete="off" aria-label="Süre"><button type="button" class="btn mxplus" id="mxAdd_${k}" aria-label="Ekle" title="Ekle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>`:''}
+      ${ed?`<div class="mxadd"><input id="mxIn_${k}" placeholder="0:00" inputmode="decimal" autocomplete="off" aria-label="Süre"><button type="button" class="btn mxplus" id="mxAdd_${k}" aria-label="Ekle" title="Ekle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><div class="mxpick" id="mxPick_${k}" hidden><button type="button" data-t="pas">Pas</button><button type="button" data-t="sim">Sim</button></div></div>`:''}
       ${k==='p'&&ed?`<button type="button" class="btn ghost medit" id="pmEdit">Bitti</button>`:''}
       </div>${pl&&pl.length?`<div class="mplan"><span class="l">Planlılarla</span><span class="r"><b class="v num">${hm(fsum+esum+pm)}</b><span class="s">(+${pl.length} uçuş, ${hm(pm)})</span></span></div>`:''}</div>`}
 function parseDur(s){s=String(s||'').trim().replace(/[.,]/g,':');let h,m;
