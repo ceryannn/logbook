@@ -127,6 +127,8 @@ a.btn{display:inline-block;text-align:center;text-decoration:none}
 .mxadd{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
 .mxadd input{width:68px;padding:7px 8px;font:15px var(--mono);text-align:center;min-height:36px}
 .mxseg{grid-template-columns:1fr 1fr}.mxseg button{padding:7px 10px;font-size:13px}
+/* süre kutusu, Pas/Sim ve Ekle aynı yükseklikte */
+.mxadd>*{box-sizing:border-box;height:38px;min-height:38px;margin:0}.mxadd .mxseg{padding:0 2px;align-items:center}.mxadd .mxseg button{height:32px;display:flex;align-items:center;justify-content:center}.mxadd .btn{display:inline-flex;align-items:center;justify-content:center;padding:0 14px}.mxadd input{padding:0 8px}
 .mxadd .btn{padding:8px 12px;font-size:14px}
 .mright .medit{width:auto;padding:7px 14px;font-size:13px;margin:0}.mro .mx{padding-right:9px}
 .crewin{position:relative;display:block}.crewin input:focus{padding-right:44px}.cclr{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:32px;height:32px;padding:0;border-radius:50%;border:0;background:color-mix(in srgb,var(--mute) 28%,transparent);color:var(--fg);font:500 20px/1 var(--sans);display:flex;align-items:center;justify-content:center;z-index:2;cursor:pointer}.cclr[hidden]{display:none}
@@ -314,7 +316,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v114'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v115'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
