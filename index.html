@@ -120,15 +120,17 @@ a.btn{display:inline-block;text-align:center;text-decoration:none}
 .mtile{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:start}
 .mright{display:flex;flex-direction:column;gap:8px;align-items:flex-end;min-width:0}
 .mxl{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
-.mx{display:inline-flex;align-items:center;gap:4px;background:var(--chip);border-radius:999px;padding:2px 4px 2px 9px;font-size:13px}
-.mx b{font:700 13px var(--mono)}.mx small{color:var(--mute);font-size:11px}
+.mx{display:inline-flex;align-items:center;gap:5px;background:var(--chip);border-radius:999px;padding:3px 4px 3px 12px;font-size:15px;min-height:30px;box-sizing:border-box}
+.mx b{font:700 15px var(--mono)}.mx small{color:var(--mute);font-size:13px}
 .mx button{border:0;background:transparent;color:var(--mute);font-size:16px;line-height:1;width:24px;height:24px;border-radius:50%;cursor:pointer}
 .mx button:hover{background:var(--line);color:var(--fg)}
 .mxadd{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
 .mxadd input{width:68px;padding:7px 8px;font:15px var(--mono);text-align:center;min-height:36px}
 .mxseg{grid-template-columns:1fr 1fr}.mxseg button{padding:7px 10px;font-size:13px}
 /* süre kutusu, Pas/Sim ve Ekle aynı yükseklikte */
-.mxadd>*{box-sizing:border-box;height:38px;min-height:38px;margin:0}.mxadd .mxseg{padding:0 2px;align-items:center}.mxadd .mxseg button{height:32px;display:flex;align-items:center;justify-content:center}.mxadd .btn{display:inline-flex;align-items:center;justify-content:center;padding:0 14px}.mxadd input{padding:0 8px}
+.mxadd>*{box-sizing:border-box;height:38px;min-height:38px;margin:0}.mxadd .mxseg{padding:0 2px;align-items:center}.mxadd .mxseg button{height:32px;display:flex;align-items:center;justify-content:center}.mxadd .btn{display:inline-flex;align-items:center;justify-content:center;padding:0 14px}
+.mxadd .mxseg{border-radius:999px}.mxadd .mxseg button{border-radius:999px;padding:0 14px}.mxadd input{border-radius:999px}
+.mxadd .mxplus{width:38px;padding:0;border-radius:50%}.mxplus svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}.mxadd input{padding:0 8px}
 .mxadd .btn{padding:8px 12px;font-size:14px}
 .mright .medit{width:auto;padding:7px 14px;font-size:13px;margin:0}.mro .mx{padding-right:9px}
 .crewin{position:relative;display:block}.crewin input:focus{padding-right:44px}.cclr{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:32px;height:32px;padding:0;border-radius:50%;border:0;background:color-mix(in srgb,var(--mute) 28%,transparent);color:var(--fg);font:500 20px/1 var(--sans);display:flex;align-items:center;justify-content:center;z-index:2;cursor:pointer}.cclr[hidden]{display:none}
@@ -316,7 +318,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v115'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v116'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -1026,7 +1028,7 @@ function mTile(label,pre,fsum,n,ents,esum,k,pl){const pm=(pl||[]).reduce((s,f)=>
   return `<div class="tile mtile${ed?'':' mro'}"><div class="mleft"><div><div class="l">${esc(label)}</div><div class="v">${hm(fsum+esum)}</div><div class="s">${pre}${n} uçuş${esum?' · elle '+hm(esum):''}</div></div></div>
     <div class="mright">${ents.length?`<div class="mxl">${ents.map(e=>`<span class="mx"${e.n?` title="${esc(e.n)}"`:''}><b class="num">${hm(e.m)}</b><small>${esc(e.t)}${e.n?' · '+esc(e.n):''}</small>${ed?`<button type="button" data-id="${esc(e.id)}" aria-label="Sil">×</button>`:''}</span>`).join('')}</div>`:''}
       ${k==='p'&&!ed?`<button type="button" class="btn ghost medit" id="pmEdit">Düzenle</button>`:''}
-      ${ed?`<div class="mxadd"><input id="mxIn_${k}" placeholder="0:00" inputmode="decimal" autocomplete="off" aria-label="Süre"><div class="seg mxseg" data-k="${k}"><button type="button" data-t="pas">Pas</button><button type="button" data-t="sim">Sim</button></div><button type="button" class="btn" id="mxAdd_${k}">Ekle</button></div>`:''}
+      ${ed?`<div class="mxadd"><div class="seg mxseg" data-k="${k}"><button type="button" data-t="pas">Pas</button><button type="button" data-t="sim">Sim</button></div><input id="mxIn_${k}" placeholder="0:00" inputmode="decimal" autocomplete="off" aria-label="Süre"><button type="button" class="btn mxplus" id="mxAdd_${k}" aria-label="Ekle" title="Ekle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>`:''}
       ${k==='p'&&ed?`<button type="button" class="btn ghost medit" id="pmEdit">Bitti</button>`:''}
       ${pl&&pl.length?`<div class="mplan"><div class="l">Gerçekleşen + planlı</div><div class="v">${hm(fsum+esum+pm)}</div><div class="s">+${pl.length} planlı uçuş · ${hm(pm)}</div></div>`:''}</div></div>`}
 function parseDur(s){s=String(s||'').trim().replace(/[.,]/g,':');let h,m;
