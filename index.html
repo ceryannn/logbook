@@ -255,6 +255,8 @@ input[type=search]::-webkit-search-cancel-button:hover{opacity:1}
 .rnomap{padding:22px;text-align:center;font:700 15px var(--mono);color:var(--mute)}
 .rdist{display:flex;justify-content:space-between;align-items:baseline;padding:10px 14px;border-top:1px solid var(--line);font-size:14px}.rdist .l{color:var(--mute)}.rdist b{color:var(--accent);font:700 16px var(--mono)}.rdist span span{color:var(--mute)}
 .blkbox{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 14px;display:block;line-height:1.5}
+.oic{width:30px;height:30px;flex:none;border-radius:9px;background:color-mix(in srgb,var(--accent) 22%,var(--card));color:var(--accent);display:flex;align-items:center;justify-content:center;align-self:center}.oic svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#orphb{align-items:center;gap:12px}#orphb>.oic{flex:0 0 30px;width:30px}#orphb>span:last-child{flex:1;min-width:0}
 .lsm{font-size:11px;text-transform:none;letter-spacing:0;opacity:.75;font-weight:400}
 .curwarn.wdone{cursor:default;align-items:center;gap:8px;background:color-mix(in srgb,var(--accent) 16%,var(--card));border-color:color-mix(in srgb,var(--accent) 40%,var(--line));color:var(--fg);font-size:14px;padding-top:9px;padding-bottom:9px;max-height:60px;overflow:hidden;transition:max-height .35s ease,opacity .3s ease,padding .35s ease,margin .35s ease}
 .curwarn.wdone svg{width:17px;height:17px;flex:none;fill:none;stroke:var(--accent);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
@@ -343,7 +345,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v128'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v129'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -1762,7 +1764,7 @@ function renderPilots(){
     const C=new Map(list.map(p=>[p.id,pilotCount(p,idx)||0]));list.sort((a,b)=>C.get(b.id)-C.get(a.id))} /* sıralama sabit: aynı tarihte alfabetik kalır */
   main.innerHTML=`<div class="pqbar"><input class="search" id="pq" type="search" placeholder="Ara" value="${esc(pilotQuery)}"><button class="datebtn" type="button" id="phup" title="Resimden pilot fotoğrafı güncelle" aria-label="Resimden pilot fotoğrafı güncelle"><svg viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M7 12h10"/></svg></button><input type="file" id="phshot" accept="image/*" multiple hidden></div><button type="button" class="btn ghost dirb" id="dirb">Rehberde ara</button>
   ${(()=>{const or=orphanNames(),om=q?or.filter(o=>o.k.includes(fold(q))):or;if(!om.length)return '';
-    return `<button type="button" class="curwarn todo" id="orphb">👤 <span>${q?`Kartı olmayan isim: <b>${om.slice(0,3).map(o=>esc(o.name)+' ('+o.n+' uçuş)').join(', ')}</b>${om.length>3?' …':''}`:`<b>${or.length} isim</b> uçuşlarda yazılı ama kartı yok (${or.reduce((s,o)=>s+o.n,0)} uçuş)`} · eşleştir ›</span></button>`})()}
+    return `<button type="button" class="curwarn todo" id="orphb"><span class="oic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="7.5" r="3.5"/><path d="M3 20v-1a6 6 0 0 1 9.2-5.1M16.5 14.6a2.6 2.6 0 1 1 3.2 2.5c-.6.2-1 .7-1 1.3v.3M18.7 21.2h.01"/></svg></span><span>${q?`Kartı olmayan isim: <b>${om.slice(0,3).map(o=>esc(o.name)+' ('+o.n+' uçuş)').join(', ')}</b>${om.length>3?' …':''}`:`<b>${or.length} isim</b> uçuşlarda yazılı ama kartı yok (${or.reduce((s,o)=>s+o.n,0)} uçuş)`} · eşleştir ›</span></button>`})()}
   <div class="pmeta"><div class="meta">${list.length.toLocaleString('tr-TR')} pilot · ${pilots.filter(p=>p.note).length} notlu</div>${sortSeg('pso',pilotSort)}</div><div class="list" id="pl"></div><button class="more" id="pmore" hidden>Daha fazla göster</button>`;
   const draw=()=>{
     $('#pl').innerHTML=list.slice(0,pilotShown).map(p=>{const cn=pilotCount(p,idx),e=cn?{n:cn}:null;return `<div class="row prow" data-id="${p.id}">${avatar(p)}
@@ -2108,7 +2110,7 @@ async function renderMap(){
   <div class="maplegend"><span>Az</span><i></i><span>Çok iniş</span><span class="mlx"><b></b>Gidilmedi</span><span class="mlrt"><b></b>Uçuş hattı</span><span class="mlap"><b></b>Meydan (yaklaştırınca)</span></div>
   <div class="capbox" id="capbox" hidden></div>
   <div class="pmeta"><h3 class="sec" style="margin:0">Ülkeler</h3>${sortSeg('ctso',ctrySort)}</div>
-  <input class="search" id="cq" type="search" placeholder="Ülke ara" value="${esc(ctryQuery)}" style="margin:0 0 10px">
+  <input class="search" id="cq" type="search" placeholder="Ara" value="${esc(ctryQuery)}" style="margin:0 0 10px">
   <div class="list" id="clist">${filtC(sortC(cs)).map(c=>`<button type="button" class="row crow" data-k="${esc(c.k)}"><div><div class="nm">${esc(cname(c.k))}</div><div class="sub">${c.n.toLocaleString('tr-TR')} iniş · ${c.aps.size} meydan</div></div><div class="sub num">${trDate(c.last)}</div></button>`).join('')}</div>
   ${S.nap.size?`<p class="meta">Haritada yeri bilinmeyen kod: ${[...S.nap].map(esc).join(', ')}</p>`:''}`;
   const capShow=k=>{const box=$('#capbox');if(!box)return;const c=S.co[k];if(!c){box.hidden=true;return}
@@ -2323,7 +2325,7 @@ function renderNotes(){
   const hay=c=>fold([c,APT[c]||'',G[c]?CN_TR[G[c].cc]||'':'',AP_ICAO[c]||'',...aptNotes(c).map(n=>n.note)].join(' '));
   const list=[...codes].filter(c=>!q||hay(c).includes(q)).map(c=>({c,n:(S.ap[c]||{}).n||0,last:(S.ap[c]||{}).last||'',nt:aptNotes(c).length})).sort(aptSort==='az'?(a,b)=>a.c.localeCompare(b.c):aptSort==='recent'?(a,b)=>b.last.localeCompare(a.last)||b.n-a.n||a.c.localeCompare(b.c):(a,b)=>b.n-a.n||a.c.localeCompare(b.c));
   const other=notes.filter(n=>{const c=String(n.apt||'').trim().toUpperCase();return !(G[c]||APT[c])&&(!q||fold(n.apt+' '+n.note).includes(q))});
-  main.innerHTML=`<input class="search" id="nq" type="search" placeholder="Meydan, şehir, ülke veya not ara" value="${esc(noteQuery)}"><div class="pmeta"><div class="meta">${list.length} meydan · ${notes.length} not</div>${sortSeg('apso',aptSort)}</div>
+  main.innerHTML=`<input class="search" id="nq" type="search" placeholder="Ara" value="${esc(noteQuery)}"><div class="pmeta"><div class="meta">${list.length} meydan · ${notes.length} not</div>${sortSeg('apso',aptSort)}</div>
   <div class="list" id="apl2">${list.slice(0,aptShown).map(a=>`<button type="button" class="row crow aprow" data-c="${esc(a.c)}"><div><div class="nm">${esc(a.c)}${APT[a.c]?' · '+esc(APT[a.c]):''}${a.nt?' <span class="ndot" title="Not var"></span>':''}</div><div class="sub">${G[a.c]?esc(CN_TR[G[a.c].cc]||''):''}${a.n?' · '+a.n.toLocaleString('tr-TR')+' iniş':''}</div></div><div class="sub num">${a.last?trDate(a.last):''}</div></button>`).join('')||'<div class="empty">Sonuç yok</div>'}</div>
   ${list.length>aptShown?'<button class="btn ghost" id="aptmore" style="width:100%;margin-top:10px">Daha fazla göster</button>':''}
   ${other.length?`<h3 class="sec">Diğer notlar</h3>${other.map(n=>`<div class="note" data-id="${n.id}"><b>${esc(n.apt)}</b><p>${esc(n.note)}</p></div>`).join('')}`:''}`;
