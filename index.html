@@ -142,6 +142,13 @@ a.btn{display:inline-block;text-align:center;text-decoration:none}
 .crt button{font:800 11px var(--sans);letter-spacing:.03em;height:22px;padding:0 9px;border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--mute);opacity:.38;cursor:pointer}
 .crt button.on{opacity:1}.crt button.on.pf{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}.crt button.on.pm{border-color:var(--accent);color:var(--accent);box-shadow:inset 0 0 0 .5px var(--accent)}
 .crewin input.hasrole2{padding-right:82px}
+/* PF/PM hapları isim kutusunun üst kenarına oturur; seçilince kutunun çerçevesi mavi */
+label:has(>.lhd .crt){position:relative}
+.lhd .crt{position:absolute;right:12px;top:13px;z-index:2;gap:6px}
+.lhd .crt button{height:22px;min-width:38px;padding:0 10px;border-radius:999px;border:1.4px solid var(--line);background:var(--bg);color:color-mix(in srgb,var(--mute) 50%,var(--bg));opacity:1;font:800 11px var(--sans)}
+.lhd .crt button.on.pf{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
+.lhd .crt button.on.pm{background:var(--bg);border-color:var(--accent);color:var(--accent);box-shadow:none}
+.crewin input.roled{border-color:var(--accent);box-shadow:0 0 0 .5px var(--accent)}
 .crole{position:absolute;right:6px;top:50%;transform:translateY(-50%);font:800 12px var(--sans);letter-spacing:.04em;padding:0 9px;height:28px;min-width:34px;border-radius:7px;border:0;cursor:pointer;background:transparent;color:var(--mute)}.crole.none{border:1px dashed var(--line);font-size:15px;font-weight:600}.crole.pf{background:var(--accent);color:var(--accent-fg)}.crole.pm{background:transparent;color:var(--accent);box-shadow:inset 0 0 0 1.5px var(--accent)}
 .crewin input.hasrole{padding-right:48px}
 .cav:focus-visible{outline:2px solid var(--accent)}
@@ -329,7 +336,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v119'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v120'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -824,7 +831,7 @@ function editFlight(id){
   /* İsmin yanında iki küçük düğme: PF ve PM. Seçili olan yanar, diğerleri silik. Aynı anda tek PF ve tek PM olur */
   const pfUI=()=>{['p1','p2','p3','p4'].forEach(s=>{const e=$('#cr_'+s),inp=$('#f_'+s);if(!e||!inp)return;
       const show=!isSim()&&(!!inp.value.trim()||s===pfcm||s===pmcm);e.hidden=!show;
-      e.querySelectorAll('button').forEach(b=>{const on=(b.dataset.r==='PF'?pfcm:pmcm)===s;b.className=on?'on '+b.dataset.r.toLowerCase():'';b.setAttribute('aria-pressed',on)})})};
+      e.querySelectorAll('button').forEach(b=>{const on=(b.dataset.r==='PF'?pfcm:pmcm)===s;b.className=on?'on '+b.dataset.r.toLowerCase():'';b.setAttribute('aria-pressed',on)});inp.classList.toggle('roled',show&&(pfcm===s||pmcm===s))})};
   ['p1','p2','p3','p4'].forEach(s=>{const e=$('#cr_'+s);if(e)e.querySelectorAll('button').forEach(b=>b.onclick=ev=>{ev.preventDefault();ev.stopPropagation();
     if(b.dataset.r==='PF'){pfcm=pfcm===s?'':s;if(pfcm===s&&pmcm===s)pmcm=''}else{pmcm=pmcm===s?'':s;if(pmcm===s&&pfcm===s)pfcm=''}pfUI()})});
   ['p1','p2','p3','p4'].forEach(s=>$('#f_'+s)?.addEventListener('input',pfUI));
