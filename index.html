@@ -66,6 +66,8 @@ body.mapfull-on{overflow:hidden}
 .maplegend .mlap{margin-left:auto;display:flex;align-items:center;gap:6px}.maplegend .mlap b{width:9px;height:9px;border-radius:50%;background:#f5a524;border:1.5px solid #fff;display:inline-block}
 .crow .nm{font-weight:600}.crow{width:100%;text-align:left;background:none;border:0;color:inherit;font:inherit;cursor:pointer}
 h3.sec{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin:18px 2px 8px}
+.topb{position:fixed;left:max(14px,env(safe-area-inset-left,0px));bottom:calc(80px + env(safe-area-inset-bottom,0px));z-index:6;display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:7px 12px 7px 10px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--fg);font:inherit;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.28);opacity:0;transform:translateY(8px);transition:opacity .18s,transform .18s}
+.topb.on{opacity:1;transform:none}.topb .tm{display:flex;align-items:center;gap:6px;font-size:14px}.topb svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.topb .tc{font-size:11.5px;opacity:.65;padding-left:22px;font-variant-numeric:tabular-nums}
 .fab{position:fixed;right:max(18px,env(safe-area-inset-right,0px));bottom:calc(78px + env(safe-area-inset-bottom,0px));z-index:6;
   width:58px;height:58px;border-radius:50%;border:0;background:var(--accent);color:var(--accent-fg);font-size:30px;line-height:1;box-shadow:0 4px 14px rgba(0,0,0,.25)}
 .num{font-family:var(--mono);font-variant-numeric:tabular-nums}
@@ -287,7 +289,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <body>
 <header><button id="back" hidden aria-label="Geri">‹ Geri</button><h1 id="ttl">Logbook</h1><button id="hdrAct" hidden></button><button id="undo" hidden aria-label="Geri al" title="Geri al (Ctrl+Z)"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button><button id="redo" hidden aria-label="İleri al" title="İleri al (Ctrl+Y)"><svg viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button><button id="sync" hidden aria-label="Senkronizasyon durumu"></button></header>
 <main id="main"></main>
-<button class="fab" id="fab" aria-label="Uçuş ekle">+</button>
+<button class="fab" id="fab" aria-label="Uçuş ekle">+</button><button class="topb" id="topb" type="button" aria-label="Başa dön" hidden><span class="tm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg><b id="topm"></b></span><span class="tc" id="topc"></span></button>
 <nav>
   <button data-v="list" class="on"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Uçuşlar</button>
   <button data-v="stats"><svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Özet</button>
@@ -301,7 +303,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v108'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v109'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -623,10 +625,10 @@ async function unlockNotes(){
   return false}
 async function toggleNotes(after){if(showNotes){showNotes=false;after();return}if(await unlockNotes()){showNotes=true;after()}}
 let listScroll=null;
-function go(v){view=v;pmEdit=false;if(document.body.classList.contains('mapfull-on')){document.body.classList.remove('mapfull-on');if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));$('#fab').hidden=!(v==='list'||v==='notes'||v==='pilots');render();
+function go(v){view=v;setTimeout(()=>window.dispatchEvent(new Event('logbook:view')),0);pmEdit=false;if(document.body.classList.contains('mapfull-on')){document.body.classList.remove('mapfull-on');if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));$('#fab').hidden=!(v==='list'||v==='notes'||v==='pilots');render();
   if(v==='list'&&listScroll!=null){const y=listScroll;listScroll=null;window.scrollTo(0,y)}else window.scrollTo(0,0)}
 /* Android geri tuşu: her ekran tarayıcı geçmişine yazılır, geri tuşu bir önceki ekrana döner */
-function show(st){st=st||{v:'list'};if(st.v==='editFlight')editFlight(st.id);else if(st.v==='editPilot')editPilot(st.id);else if(st.v==='editNote')editNote(st.id,st.apt);else if(st.v==='apt')aptCard(st.id);else if(st.v==='editPlane')editPlane(st.id);else if(st.v==='orphans')renderOrphans(st.q||'');else if(st.v==='dir')renderDir(st.q||'');else go(TABS.includes(st.v)?st.v:'list')}
+function show(st){st=st||{v:'list'};setTimeout(()=>window.dispatchEvent(new Event('logbook:view')),0);if(st.v==='editFlight')editFlight(st.id);else if(st.v==='editPilot')editPilot(st.id);else if(st.v==='editNote')editNote(st.id,st.apt);else if(st.v==='apt')aptCard(st.id);else if(st.v==='editPlane')editPlane(st.id);else if(st.v==='orphans')renderOrphans(st.q||'');else if(st.v==='dir')renderDir(st.q||'');else go(TABS.includes(st.v)?st.v:'list')}
 /* Geçmiş derinliği state.d: 0 = Uçuşlar listesi. Alttaki sekmeye basınca, detay sayfasında olsan bile tek basışta o sekmeye gidilir. */
 const depth=()=>(history.state&&history.state.d)||0;
 function nav(st){history.pushState({...st,d:depth()+1},'');show(st)}
@@ -639,6 +641,20 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{const v=b.data
   if(d===1){history.replaceState({v,d:1},'');go(v);return}
   pendingTab=v;history.go(-(d-1))});
 $('#back').onclick=back;
+/* Uçuşlar listesinde aşağı inince solda: hangi aydasın + kaçıncı uçuş; basınca en başa */
+{const tb=$('#topb'),AY=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];let raf=0;
+  const upd=()=>{raf=0;const lst=document.getElementById('lst');const show=view==='list'&&lst&&window.scrollY>window.innerHeight*.8;
+    if(!show){if(!tb.hidden){tb.classList.remove('on');tb.hidden=true}return}
+    const hdr=document.querySelector('header'),y=(hdr?hdr.getBoundingClientRect().bottom:0)+12;
+    let row=null;const el=document.elementFromPoint(window.innerWidth/2,y);row=el&&el.closest&&el.closest('.row');
+    if(!row){const rs=lst.querySelectorAll('.row');for(const r of rs){if(r.getBoundingClientRect().bottom>y){row=r;break}}}
+    if(row){const rs=[...lst.querySelectorAll('.row')],i=rs.indexOf(row),f=flights.find(x=>x.id===row.dataset.id);
+      if(f&&f.date){$('#topm').textContent=AY[+f.date.slice(5,7)-1]+' '+f.date.slice(0,4)}
+      const tot=(($('#cnt')||{}).textContent||'').match(/^[\d.]+/);$('#topc').textContent=(i+1).toLocaleString('tr-TR')+(tot?' / '+tot[0]:'')}
+    if(tb.hidden){tb.hidden=false;requestAnimationFrame(()=>tb.classList.add('on'))}};
+  window.addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(upd)},{passive:true});
+  window.addEventListener('logbook:view',upd);
+  tb.onclick=()=>{window.scrollTo({top:0,behavior:'smooth'})}}
 $('#fab').onclick=()=>nav({v:view==='notes'?'editNote':view==='pilots'?'editPilot':'editFlight',id:null});
 function render(){({list:renderList,stats:renderStats,pilots:renderPilots,planes:renderPlanes,notes:renderNotes,map:renderMap,settings:renderSettings})[view]?.()}
 
