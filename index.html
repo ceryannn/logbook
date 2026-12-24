@@ -373,7 +373,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v137'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v138'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -2189,7 +2189,7 @@ function drawRoute(box,world,a,b,G,tl,opt){opt=opt||{};box._args=[world,a,b,G,tl
   for(const [c,p] of [[a,A],[b,B]]){const [x,y]=proj(p);svg.append('circle').attr('class','rpt rpin').attr('data-ax',x).attr('data-ay',y).attr('cx',x).attr('cy',y).attr('r',4.5);
     const left=x>W*.75;svg.append('text').attr('class','rtx rpin').attr('data-ax',x).attr('data-ay',y).attr('x',x+(left?-9:9)).attr('y',y+4).attr('text-anchor',left?'end':'start').text(c)}
   if(opt.zoom){const pins=svg.selectAll('.rpin').nodes().map(n=>[n,+n.dataset.ax,+n.dataset.ay]);
-    const z=d3.zoom().scaleExtent([1,60]).translateExtent([[-W*.5,-H*.5],[W*1.5,H*1.5]]).on('zoom',ev=>{const t=ev.transform;svg.attr('transform',t);
+    const z=d3.zoom().scaleExtent([Math.min(1,Math.min(W,H)/(2*Math.PI*proj.scale())*1.08),60]).translateExtent([[-W*8,-H*8],[W*9,H*9]]).on('zoom',ev=>{const t=ev.transform;svg.attr('transform',t);
       for(const [n,x,y] of pins)n.setAttribute('transform',`translate(${x} ${y}) scale(${1/t.k}) translate(${-x} ${-y})`)});
     svg0.call(z);box._z=z;box._svg=svg0}}
 /* rota haritasını tam ekran aç: iki parmakla / tekerlekle yakınlaştır, sürükle */
