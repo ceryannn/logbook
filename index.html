@@ -257,7 +257,7 @@ input[type=search]::-webkit-search-cancel-button:hover{opacity:1}
 .rsun circle{fill:var(--bg);stroke:#f2c14e;stroke-width:1.6}.rsun path{fill:#f2c14e}.rsun path.ar{fill:none;stroke:#f2c14e;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .rst{fill:#f2c14e;font:700 11px var(--mono);paint-order:stroke;stroke:var(--bg);stroke-width:3px}
 .rtl:empty{display:none}.rtl{padding:10px 14px 0}.rbar{display:flex;height:10px;border-radius:5px;overflow:hidden;gap:0}.rbar .n{background:#7b8ee6}.rbar .d{background:#f2c14e}
-.rtk{position:relative;height:16px;margin-top:4px;font:12px var(--mono);color:var(--mute)}.rtk span{position:absolute;top:0}.rtk span.m{transform:translateX(-50%)}
+.rtk{position:relative;height:16px;margin-top:4px;font:12px var(--mono);color:var(--mute)}.rtk span{position:absolute;top:0}.rtk span.m{transform:translateX(-50%)}.rloc{margin-top:1px;font-size:11px}.rloc b{font-weight:600;color:var(--fg)}
 .rnomap{padding:22px;text-align:center;font:700 15px var(--mono);color:var(--mute)}
 .rdist{display:flex;justify-content:space-between;align-items:baseline;padding:10px 14px;border-top:1px solid var(--line);font-size:14px}.rdist .l{color:var(--mute)}.rdist b{color:var(--accent);font:700 16px var(--mono)}.rdist span span{color:var(--mute)}
 .blkbox{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 14px;display:block;line-height:1.5}
@@ -368,7 +368,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v135'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v136'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -2137,6 +2137,11 @@ function loadWorld(){if(worldP)return worldP;
 let apGeo=null;
 function gcKm(p,q){const r=Math.PI/180,a=Math.sin((q.la-p.la)*r/2)**2+Math.cos(p.la*r)*Math.cos(q.la*r)*Math.sin((q.lo-p.lo)*r/2)**2;return 2*6371*Math.asin(Math.sqrt(a))}
 let rmFeats=null;
+const CC_TZ={'004':'Asia/Kabul','008':'Europe/Tirane','012':'Africa/Algiers','024':'Africa/Luanda','031':'Asia/Baku','036':'Australia/Sydney','040':'Europe/Vienna','048':'Asia/Bahrain','050':'Asia/Dhaka','056':'Europe/Brussels','070':'Europe/Sarajevo','076':'America/Sao_Paulo','100':'Europe/Sofia','112':'Europe/Minsk','120':'Africa/Douala','124':'America/Goose_Bay','144':'Asia/Colombo','148':'Africa/Ndjamena','152':'America/Santiago','156':'Asia/Shanghai','158':'Asia/Taipei','180':'Africa/Kinshasa','191':'Europe/Zagreb','203':'Europe/Prague','204':'Africa/Porto-Novo','208':'Europe/Copenhagen','231':'Africa/Addis_Ababa','232':'Africa/Asmara','233':'Europe/Tallinn','246':'Europe/Helsinki','250':'Europe/Paris','262':'Africa/Djibouti','266':'Africa/Libreville','268':'Asia/Tbilisi','270':'Africa/Banjul','276':'Europe/Berlin','288':'Africa/Accra','300':'Europe/Athens','324':'Africa/Conakry','344':'Asia/Hong_Kong','348':'Europe/Budapest','356':'Asia/Kolkata','360':'Asia/Makassar','364':'Asia/Tehran','368':'Asia/Baghdad','372':'Europe/Dublin','376':'Asia/Jerusalem','380':'Europe/Rome','384':'Africa/Abidjan','398':'Asia/Almaty','400':'Asia/Amman','404':'Africa/Nairobi','414':'Asia/Kuwait','417':'Asia/Bishkek','422':'Asia/Beirut','428':'Europe/Riga','434':'Africa/Tripoli','440':'Europe/Vilnius','442':'Europe/Luxembourg','446':'Asia/Macau','450':'Indian/Antananarivo','458':'Asia/Kuala_Lumpur','462':'Indian/Maldives','466':'Africa/Bamako','470':'Europe/Malta','478':'Africa/Nouakchott','480':'Indian/Mauritius','496':'Asia/Ulaanbaatar','498':'Europe/Chisinau','499':'Europe/Podgorica','504':'Africa/Casablanca','512':'Asia/Muscat','524':'Asia/Kathmandu','528':'Europe/Amsterdam','562':'Africa/Niamey','566':'Africa/Lagos','578':'Europe/Oslo','586':'Asia/Karachi','616':'Europe/Warsaw','620':'Europe/Lisbon','634':'Asia/Qatar','642':'Europe/Bucharest','643':'Europe/Moscow','646':'Africa/Kigali','682':'Asia/Riyadh','686':'Africa/Dakar','688':'Europe/Belgrade','690':'Indian/Mahe','694':'Africa/Freetown','702':'Asia/Singapore','704':'Asia/Ho_Chi_Minh','705':'Europe/Ljubljana','706':'Africa/Mogadishu','710':'Africa/Johannesburg','724':'Europe/Madrid','729':'Africa/Khartoum','752':'Europe/Stockholm','756':'Europe/Zurich','760':'Asia/Damascus','762':'Asia/Dushanbe','764':'Asia/Bangkok','784':'Asia/Dubai','788':'Africa/Tunis','792':'Europe/Istanbul','795':'Asia/Ashgabat','800':'Africa/Kampala','804':'Europe/Kiev','807':'Europe/Skopje','818':'Africa/Cairo','826':'Europe/London','834':'Africa/Dar_es_Salaam','840':'America/New_York','854':'Africa/Ouagadougou','860':'Asia/Tashkent','887':'Asia/Aden','K':'Asia/Nicosia','X':'Europe/Belgrade'},AP_TZOV={'CGK':'Asia/Jakarta','HSA':'Asia/Almaty','KRR':'Europe/Moscow','KZN':'Europe/Moscow','OVB':'Asia/Novosibirsk','SVX':'Asia/Yekaterinburg','UFA':'Asia/Yekaterinburg','SIP':'Europe/Simferopol','ATL':'America/New_York','BFI':'America/Los_Angeles','SEA':'America/Los_Angeles','SFO':'America/Los_Angeles','DEN':'America/Denver','ORD':'America/Chicago','PRN':'Europe/Belgrade'};
+/* yerel saat: meydanın saat dilimine göre (yaz saati dahil), "13:50" ve "UTC+3" */
+function locTime(ms,tz){if(!tz)return null;try{const p={};new Intl.DateTimeFormat('en-GB',{timeZone:tz,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).formatToParts(new Date(ms)).forEach(x=>p[x.type]=x.value);
+  const off=Math.round((Date.UTC(+p.year,+p.month-1,+p.day,+p.hour,+p.minute)-Math.floor(ms/6e4)*6e4)/6e4),a=Math.abs(off),hm=Math.floor(a/60)+(a%60?':'+String(a%60).padStart(2,'0'):'');
+  return {t:p.hour+':'+p.minute,o:off?'UTC'+(off<0?'−':'+')+hm:'UTC'}}catch(e){return null}}
 /* Rota boyunca gece/gündüz (programın gece hesabıyla aynı: güneş ufkun 6° altı = gece) */
 function routeDayNight(p,q,tm){if(!tm||!p||!q)return null;const N=Math.max(60,Math.min(400,Math.round(tm.dur/2))),pts=[];
   for(let i=0;i<=N;i++){const f=i/N,pos=gcPoint(p,q,f),t=tm.t0+f*tm.dur*6e4;pts.push({f,lo:pos.lo,la:pos.la,t,nt:sunElev(t,pos.la,pos.lo)<NIGHT_EL})}
@@ -2145,7 +2150,7 @@ function routeDayNight(p,q,tm){if(!tm||!p||!q)return null;const N=Math.max(60,Ma
   let night=0;for(const x of runs)if(x.nt)night+=(x.pts[x.pts.length-1].f-x.pts[0].f)*tm.dur;night=Math.round(night);
   const hh=t=>new Date(t).toISOString().slice(11,16);
   const bar=`<div class="rbar">${runs.map(x=>`<span class="${x.nt?'n':'d'}" style="flex:${Math.max(.001,x.pts[x.pts.length-1].f-x.pts[0].f)}"></span>`).join('')}</div>
-    <div class="rtk"><span style="left:0">${hh(tm.t0)}</span>${(()=>{let last=0;return ev.filter(e=>{if(e.f<.14||e.f>.86||e.f-last<.13)return false;last=e.f;return true})})().map(e=>`<span style="left:${(e.f*100).toFixed(1)}%" class="m">${hh(e.t)}</span>`).join('')}<span style="right:0">${hh(tm.t0+tm.dur*6e4)}</span></div>`;
+    <div class="rtk"><span style="left:0">${hh(tm.t0)}</span>${(()=>{let last=0;return ev.filter(e=>{if(e.f<.14||e.f>.86||e.f-last<.13)return false;last=e.f;return true})})().map(e=>`<span style="left:${(e.f*100).toFixed(1)}%" class="m">${hh(e.t)}</span>`).join('')}<span style="right:0">${hh(tm.t0+tm.dur*6e4)}</span></div>${(()=>{const l0=locTime(tm.t0,p.tz),l1=locTime(tm.t0+tm.dur*6e4,q.tz);if(!l0&&!l1)return'';return `<div class="rtk rloc">${l0?`<span style="left:0"><b>${l0.t} L</b> (${l0.o})</span>`:''}${l1?`<span style="right:0"><b>${l1.t} L</b> (${l1.o})</span>`:''}</div>`})()}`;
   return {runs,ev,night,bar}}
 /* şu anki güneşin tepede olduğu nokta (gece yarımküresi bunun tam karşısı) */
 function subSolar(ms){const d=ms/864e5-10957.5,g=(357.529+.98560028*d)*RAD,q=280.459+.98564736*d,L=(q+1.915*Math.sin(g)+.02*Math.sin(2*g))*RAD,e=(23.439-3.6e-7*d)*RAD;
@@ -2177,7 +2182,7 @@ function drawRoute(box,world,a,b,G,tl){const W=box.clientWidth||340,H=Math.round
   else svg.append('path').datum(line).attr('class','rline').attr('d',path);
   for(const [c,p] of [[a,A],[b,B]]){const [x,y]=proj(p);svg.append('circle').attr('class','rpt').attr('cx',x).attr('cy',y).attr('r',4.5);
     const left=x>W*.75;svg.append('text').attr('class','rtx').attr('x',x+(left?-9:9)).attr('y',y+4).attr('text-anchor',left?'end':'start').text(c)}}
-function apGeoMap(){if(apGeo)return apGeo;apGeo={};AP_GEO.split(';').forEach(s=>{const[c,la,lo,cc]=s.split(',');apGeo[c]={la:+la,lo:+lo,cc}});return apGeo}
+function apGeoMap(){if(apGeo)return apGeo;apGeo={};AP_GEO.split(';').forEach(s=>{const[c,la,lo,cc]=s.split(',');apGeo[c]={la:+la,lo:+lo,cc,tz:AP_TZOV[c]||CC_TZ[cc]}});return apGeo}
 /* Harita şeklindeki ülke anahtarı: ISO sayısal kod; kodu olmayanlar adla */
 function featKey(f){const n=f.properties&&f.properties.name;return n==='N. Cyprus'?'K':n==='Kosovo'?'X':f.id||({France:'250',Norway:'578'})[n]||null}
 function mapStats(){const flights=flownF();const G=apGeoMap(),ap={},co={},rt={};const nap=new Set();
