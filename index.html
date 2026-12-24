@@ -251,7 +251,13 @@ input[type=search]::-webkit-search-cancel-button:hover{opacity:1}
 .scanic .pct{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 11px var(--mono)}.scanic:disabled{cursor:progress}
 .rcard{margin-top:4px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}.rcard[hidden]{display:none}
 .rmap svg{display:block;width:100%;height:auto}.rsea{fill:var(--bg)}.rland{fill:var(--chip);stroke:var(--line);stroke-width:.6}
-.rline{fill:none;stroke:#f2c14e;stroke-width:2.6;stroke-linecap:round}.rpt{fill:#f2c14e;stroke:var(--card);stroke-width:1.5}.rtx{fill:var(--fg);font:700 12px var(--mono);paint-order:stroke;stroke:var(--bg);stroke-width:3px}
+.rline{fill:none;stroke:#f2c14e;stroke-width:2.6;stroke-linecap:round}.rpt{fill:var(--fg);stroke:var(--card);stroke-width:1.5}.rtx{fill:var(--fg);font:700 12px var(--mono);paint-order:stroke;stroke:var(--bg);stroke-width:3px}
+.rnight{fill:#000;opacity:.32}.rnight2{fill:#000;opacity:.18}
+.rline.n{stroke:#7b8ee6}.rline.d{stroke:#f2c14e}
+.rsun circle{fill:var(--bg);stroke:#f2c14e;stroke-width:1.6}.rsun path{fill:#f2c14e}.rsun path.ar{fill:none;stroke:#f2c14e;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.rst{fill:#f2c14e;font:700 11px var(--mono);paint-order:stroke;stroke:var(--bg);stroke-width:3px}
+.rtl:empty{display:none}.rtl{padding:10px 14px 0}.rbar{display:flex;height:10px;border-radius:5px;overflow:hidden;gap:0}.rbar .n{background:#7b8ee6}.rbar .d{background:#f2c14e}
+.rtk{position:relative;height:16px;margin-top:4px;font:12px var(--mono);color:var(--mute)}.rtk span{position:absolute;top:0}.rtk span.m{transform:translateX(-50%)}
 .rnomap{padding:22px;text-align:center;font:700 15px var(--mono);color:var(--mute)}
 .rdist{display:flex;justify-content:space-between;align-items:baseline;padding:10px 14px;border-top:1px solid var(--line);font-size:14px}.rdist .l{color:var(--mute)}.rdist b{color:var(--accent);font:700 16px var(--mono)}.rdist span span{color:var(--mute)}
 .blkbox{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 14px;display:block;line-height:1.5}
@@ -362,7 +368,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v133'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v134'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -881,7 +887,7 @@ function editFlight(id){
     <label>Açıklama<textarea id="f_rem">${esc(f.rem)}</textarea></label>
     <button class="btn" type="submit">Kaydet</button>
     ${ex?'<button class="btn danger" type="button" id="del">Uçuşu sil</button>':''}
-    <div class="rcard" id="rcard" hidden><div class="rmap" id="rmap"></div><div class="rdist"><span class="l">Mesafe</span><span id="rdv"></span></div></div>
+    <div class="rcard" id="rcard" hidden><div class="rmap" id="rmap"></div><div class="rtl" id="rtl"></div><div class="rdist"><span class="l" id="rdn">Mesafe</span><span id="rdv"></span></div></div>
   </form>`;
   const tSel=$('#f_type'), isSim=()=>tSel.value==='SIM';
   const updNight=()=>{const el=$('#nightl');if(!el)return;const r=isSim()?null:nightOf({date:$('#f_date').value,off:$('#f_off').value,on:$('#f_on').value,dep:$('#f_dep').value,arr:$('#f_arr').value});
@@ -909,8 +915,11 @@ function editFlight(id){
   {let tok=0;const upd=async()=>{const my=++tok,G=apGeoMap(),a=($('#f_dep').value||'').trim().toUpperCase(),b=($('#f_arr').value||'').trim().toUpperCase(),card=$('#rcard');
       if(!card)return;if(!G[a]||!G[b]||a===b){card.hidden=true;return}
       const km=gcKm(G[a],G[b]);$('#rdv').innerHTML=`<b class="num">${Math.round(km/1.852).toLocaleString('tr-TR')} nm</b> <span>· ${Math.round(km).toLocaleString('tr-TR')} km</span>`;card.hidden=false;
-      const box=$('#rmap');try{const world=await loadWorld();if(my!==tok)return;drawRoute(box,world,a,b,G)}catch{if(my===tok)box.innerHTML=`<div class="rnomap">${esc(a)} → ${esc(b)}</div>`}};
-    ['#f_dep','#f_arr'].forEach(s=>$(s).addEventListener('input',()=>setTimeout(upd,0)));upd()}
+      const dt=$('#f_date').value,o=toMin($('#f_off').value),n=toMin($('#f_on').value),dur=o!=null&&n!=null?blockOf($('#f_off').value,$('#f_on').value):0;
+      const tm=dt&&dur?{t0:Date.parse(dt+'T00:00:00Z')+o*6e4,dur}:null,tl=routeDayNight(G[a],G[b],tm);
+      $('#rtl').innerHTML=tl?tl.bar:'';{const no=tl&&nightOf({date:dt,off:$('#f_off').value,on:$('#f_on').value,dep:a,arr:b}),ng=no?no.n:tl?tl.night:0;$('#rdn').textContent=tl?`Gece ${hm(ng)} · Gündüz ${hm(tm.dur-ng)}`:'Mesafe'}
+      const box=$('#rmap');try{const world=await loadWorld();if(my!==tok)return;drawRoute(box,world,a,b,G,tl)}catch{if(my===tok)box.innerHTML=`<div class="rnomap">${esc(a)} → ${esc(b)}</div>`}};
+    ['#f_dep','#f_arr','#f_date','#f_off','#f_on'].forEach(s=>{const e=$(s);if(e){e.addEventListener('input',()=>setTimeout(upd,0));e.addEventListener('change',()=>setTimeout(upd,0))}});upd()}
   const shot=$('#shot'),sb=$('#scan');sb.onclick=()=>fileSheet('Resimden tarat','Check-In / CrewApp ekran görüntüsü ya da görev ekranı','#shotg','#shotc','#shot');
   const runScan=async file=>{
     if(isPdf(file)){await importRoster(file);return}
@@ -2128,7 +2137,22 @@ function loadWorld(){if(worldP)return worldP;
 let apGeo=null;
 function gcKm(p,q){const r=Math.PI/180,a=Math.sin((q.la-p.la)*r/2)**2+Math.cos(p.la*r)*Math.cos(q.la*r)*Math.sin((q.lo-p.lo)*r/2)**2;return 2*6371*Math.asin(Math.sqrt(a))}
 let rmFeats=null;
-function drawRoute(box,world,a,b,G){const W=box.clientWidth||340,H=Math.round(Math.min(220,Math.max(150,W*.5)));
+/* Rota boyunca gece/gündüz (programın gece hesabıyla aynı: güneş ufkun 6° altı = gece) */
+function routeDayNight(p,q,tm){if(!tm||!p||!q)return null;const N=Math.max(60,Math.min(400,Math.round(tm.dur/2))),pts=[];
+  for(let i=0;i<=N;i++){const f=i/N,pos=gcPoint(p,q,f),t=tm.t0+f*tm.dur*6e4;pts.push({f,lo:pos.lo,la:pos.la,t,nt:sunElev(t,pos.la,pos.lo)<NIGHT_EL})}
+  const runs=[];for(const pt of pts){const r=runs[runs.length-1];if(r&&r.nt===pt.nt)r.pts.push(pt);else{if(r)r.pts.push(pt);runs.push({nt:pt.nt,pts:[pt]})}}
+  const ev=[];for(let i=1;i<runs.length;i++){const pt=runs[i].pts[0];ev.push({up:!runs[i].nt,lo:pt.lo,la:pt.la,t:pt.t,f:pt.f})}
+  let night=0;for(const x of runs)if(x.nt)night+=(x.pts[x.pts.length-1].f-x.pts[0].f)*tm.dur;night=Math.round(night);
+  const hh=t=>new Date(t).toISOString().slice(11,16);
+  const bar=`<div class="rbar">${runs.map(x=>`<span class="${x.nt?'n':'d'}" style="flex:${Math.max(.001,x.pts[x.pts.length-1].f-x.pts[0].f)}"></span>`).join('')}</div>
+    <div class="rtk"><span style="left:0">${hh(tm.t0)}</span>${ev.filter(e=>e.f>.08&&e.f<.92).map(e=>`<span style="left:${(e.f*100).toFixed(1)}%" class="m">${hh(e.t)}</span>`).join('')}<span style="right:0">${hh(tm.t0+tm.dur*6e4)}</span></div>`;
+  return {runs,ev,night,bar}}
+/* şu anki güneşin tepede olduğu nokta (gece yarımküresi bunun tam karşısı) */
+function subSolar(ms){const d=ms/864e5-10957.5,g=(357.529+.98560028*d)*RAD,q=280.459+.98564736*d,L=(q+1.915*Math.sin(g)+.02*Math.sin(2*g))*RAD,e=(23.439-3.6e-7*d)*RAD;
+  const ra=Math.atan2(Math.cos(e)*Math.sin(L),Math.cos(L)),dec=Math.asin(Math.sin(e)*Math.sin(L)),gmst=((18.697374558+24.06570982441908*d)%24+24)%24;
+  let lo=ra/RAD-gmst*15;lo=((lo+540)%360)-180;return {la:dec/RAD,lo}}
+let rmTimer=null;
+function drawRoute(box,world,a,b,G,tl){const W=box.clientWidth||340,H=Math.round(Math.min(220,Math.max(150,W*.5)));
   if(!rmFeats)rmFeats=topojson.feature(world,world.objects.countries).features.filter(f=>f.id!=='010');
   const A=[G[a].lo,G[a].la],B=[G[b].lo,G[b].la],line={type:'LineString',coordinates:[A,B]};
   /* hattın etrafına pay bırakarak yakınlaştır: kısa hatta bölge, uzun hatta kıta görünür */
@@ -2140,7 +2164,17 @@ function drawRoute(box,world,a,b,G){const W=box.clientWidth||340,H=Math.round(Ma
   box.innerHTML='';const svg=d3.select(box).append('svg').attr('viewBox',`0 0 ${W} ${H}`).attr('role','img').attr('aria-label',`${a} – ${b} rota haritası`);
   svg.append('rect').attr('width',W).attr('height',H).attr('class','rsea');
   svg.append('g').selectAll('path').data(rmFeats).join('path').attr('class','rland').attr('d',path);
-  svg.append('path').datum(line).attr('class','rline').attr('d',path);
+  /* şu anın gece tarafı (gerçek zamanlı, dakikada bir güncellenir) */
+  const nightG=svg.append('g');const drawNight=()=>{const s=subSolar(Date.now());nightG.selectAll('*').remove();
+    nightG.append('path').datum(d3.geoCircle().center([s.lo+180,-s.la]).radius(90)()).attr('class','rnight').attr('d',path);
+    nightG.append('path').datum(d3.geoCircle().center([s.lo+180,-s.la]).radius(84)()).attr('class','rnight2').attr('d',path)};
+  drawNight();clearInterval(rmTimer);rmTimer=setInterval(()=>{if(!box.isConnected){clearInterval(rmTimer);return}drawNight()},60000);
+  if(tl){for(const r of tl.runs)svg.append('path').datum({type:'LineString',coordinates:r.pts.map(p=>[p.lo,p.la])}).attr('class','rline'+(r.nt?' n':' d')).attr('d',path);
+    for(const e of tl.ev){const [x,y]=proj([e.lo,e.la]);const g=svg.append('g').attr('class','rsun');g.append('circle').attr('cx',x).attr('cy',y).attr('r',7);
+      g.append('path').attr('d',`M${x-3.2} ${y+1.6}A3.2 3.2 0 0 1 ${x+3.2} ${y+1.6}Z`);
+      g.append('path').attr('class','ar').attr('d',e.up?`M${x} ${y-1.5}V${y-11}M${x-2.5} ${y-8.5}L${x} ${y-11}L${x+2.5} ${y-8.5}`:`M${x} ${y-11}V${y-3}M${x-2.5} ${y-5.5}L${x} ${y-3}L${x+2.5} ${y-5.5}`);
+      const nearEnd=e.f>.85,left=nearEnd||x>W*.7,lx=x+(left?-11:11);svg.append('text').attr('class','rst').attr('x',lx).attr('y',nearEnd?y-10:y-6).attr('text-anchor',left?'end':'start').text(new Date(e.t).toISOString().slice(11,16))}}
+  else svg.append('path').datum(line).attr('class','rline').attr('d',path);
   for(const [c,p] of [[a,A],[b,B]]){const [x,y]=proj(p);svg.append('circle').attr('class','rpt').attr('cx',x).attr('cy',y).attr('r',4.5);
     const left=x>W*.75;svg.append('text').attr('class','rtx').attr('x',x+(left?-9:9)).attr('y',y+4).attr('text-anchor',left?'end':'start').text(c)}}
 function apGeoMap(){if(apGeo)return apGeo;apGeo={};AP_GEO.split(';').forEach(s=>{const[c,la,lo,cc]=s.split(',');apGeo[c]={la:+la,lo:+lo,cc}});return apGeo}
