@@ -258,7 +258,10 @@ input[type=search]::-webkit-search-cancel-button:hover{opacity:1}
 .oic{width:30px;height:30px;flex:none;border-radius:9px;background:color-mix(in srgb,var(--accent) 22%,var(--card));color:var(--accent);display:flex;align-items:center;justify-content:center;align-self:center}.oic svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #orphb{align-items:center;gap:12px}#orphb>.oic{flex:0 0 30px;width:30px}#orphb>span:last-child{flex:1;min-width:0}
 .lvseg{display:grid;grid-template-columns:1fr 1fr;margin:0 0 10px}.lvseg button{display:flex;align-items:center;justify-content:center;gap:7px;padding:9px;font-size:14px}.lvseg svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.calv[hidden]{display:none}.calh{display:flex;align-items:center;gap:6px;margin:2px 0 8px}.calh b{font-size:17px;min-width:0}.calh .meta{margin-left:auto;font-size:12.5px}
+.calv{--cn:20px;--cb:22px;--cp:6px}.calv[hidden]{display:none}
+/* bilgisayarda takvim liste sütunundan taşıp ekranın büyük kısmını kullanır */
+@media (min-width:900px){#calv{--cn:28px;--cb:30px;--cp:22px;width:min(1180px,calc(100vw - 64px));position:relative;left:50%;transform:translateX(-50%)}#calv .calh b{font-size:22px}#calv .calh .meta{font-size:15px}#calv .calnav{width:40px;height:40px;font-size:24px}#calv .calwd{font-size:14px;margin-bottom:6px}#calv .calwk{column-gap:6px;margin-bottom:6px}#calv .cald{border-radius:10px}#calv .caln{font-size:14px;padding:6px 0 0 9px}#calv .calb{height:26px;font-size:13px;padding:0 9px;border-radius:7px;margin:0 4px}#calv .calb span{font-size:12px}#calv .callg{font-size:14px;margin-top:12px}}
+@media (min-width:1600px){#calv{--cn:34px;--cb:36px;--cp:30px;width:min(1560px,calc(100vw - 96px))}#calv .calh b{font-size:28px}#calv .calh .meta{font-size:18px}#calv .calnav{width:46px;height:46px;font-size:28px}#calv .calwd{font-size:16px}#calv .calwk{column-gap:8px;margin-bottom:8px}#calv .caln{font-size:17px;padding:8px 0 0 11px}#calv .calb{height:32px;font-size:15.5px;padding:0 12px;border-radius:8px}#calv .calb span{font-size:14px}#calv .callg{font-size:16px}}.calh{display:flex;align-items:center;gap:6px;margin:2px 0 8px}.calh b{font-size:17px;min-width:0}.calh .meta{margin-left:auto;font-size:12.5px}
 .calnav{width:34px;height:34px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--fg);font-size:20px;line-height:1;cursor:pointer}
 .calwd{display:grid;grid-template-columns:repeat(7,1fr);font-size:11px;color:var(--mute);text-align:center;margin-bottom:3px}
 .calwk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));column-gap:3px;margin-bottom:3px}
@@ -359,7 +362,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v132'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v133'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -774,7 +777,7 @@ function drawCal(){const box=$('#calv');if(!box)return;
       const c0=Math.round((Date.parse(s)-Date.parse(ws))/864e5),c1=Math.round((Date.parse(e)-Date.parse(ws))/864e5);
       let L=0;while(lanes[L]!=null&&lanes[L]>=c0)L++;lanes[L]=c1;bars.push({v,c0,c1,L,cutL:v.s<ws,cutR:v.e>we})}
     const nL=Math.max(1,lanes.length);
-    html+=`<div class="calwk" style="grid-template-rows:20px repeat(${nL},22px) 6px">`;
+    html+=`<div class="calwk" style="grid-template-rows:var(--cn) repeat(${nL},var(--cb)) var(--cp)">`;
     for(let i=0;i<7;i++){const d=addD(ws,i),out=d.slice(0,7)!==calYM;html+=`<div class="cald${out?' out':''}${d===today?' today':''}" style="grid-column:${i+1}"></div><div class="caln${out?' out':''}" style="grid-column:${i+1}">${+d.slice(8)}</div>`}
     for(const b of bars){const f=b.v.f,span=b.c1-b.c0+1,lbl=f.sim?'SIM':`${esc(f.dep||'')}→${esc(f.arr||'')}`,tm=span>1&&f.off&&f.on&&!f.sim?`<span>${esc(padT(f.off))}–${esc(padT(f.on))}</span>`:'';
       html+=`<button type="button" class="calb${b.v.pl?' pl':''}${f.sim?' sim':''}${b.cutL?' cl':''}${b.cutR?' cr':''}" data-id="${f.id}" style="grid-column:${b.c0+1}/span ${span};grid-row:${b.L+2}" title="${esc((f.flt||'')+' '+(f.dep||'')+'→'+(f.arr||'')+' '+(f.off||'')+'–'+(f.on||''))}">${lbl}${tm}</button>`}
