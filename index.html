@@ -257,6 +257,17 @@ input[type=search]::-webkit-search-cancel-button:hover{opacity:1}
 .blkbox{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 14px;display:block;line-height:1.5}
 .oic{width:30px;height:30px;flex:none;border-radius:9px;background:color-mix(in srgb,var(--accent) 22%,var(--card));color:var(--accent);display:flex;align-items:center;justify-content:center;align-self:center}.oic svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #orphb{align-items:center;gap:12px}#orphb>.oic{flex:0 0 30px;width:30px}#orphb>span:last-child{flex:1;min-width:0}
+.lvseg{display:grid;grid-template-columns:1fr 1fr;margin:0 0 10px}.lvseg button{display:flex;align-items:center;justify-content:center;gap:7px;padding:9px;font-size:14px}.lvseg svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.calv[hidden]{display:none}.calh{display:flex;align-items:center;gap:6px;margin:2px 0 8px}.calh b{font-size:17px;min-width:0}.calh .meta{margin-left:auto;font-size:12.5px}
+.calnav{width:34px;height:34px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--fg);font-size:20px;line-height:1;cursor:pointer}
+.calwd{display:grid;grid-template-columns:repeat(7,1fr);font-size:11px;color:var(--mute);text-align:center;margin-bottom:3px}
+.calwk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));column-gap:3px;margin-bottom:3px}
+.cald{grid-row:1/-1;background:var(--card);border:1px solid var(--line);border-radius:7px}.cald.out{background:transparent;border-color:transparent}.cald.today{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.caln{grid-row:1;font-size:11px;color:var(--mute);padding:3px 0 0 6px;z-index:1;pointer-events:none}.caln.out{opacity:.35}
+.calb{z-index:2;align-self:center;height:20px;margin:0 2px;border:0;border-radius:6px;background:color-mix(in srgb,var(--accent) 55%,var(--card));color:var(--fg);font:700 10px var(--mono);display:flex;align-items:center;justify-content:space-between;gap:4px;padding:0 5px;white-space:nowrap;overflow:hidden;cursor:pointer;min-width:0}
+.calb span{font-weight:400;opacity:.75;font-size:9.5px;overflow:hidden;text-overflow:ellipsis}.calb.cl{border-top-left-radius:0;border-bottom-left-radius:0;margin-left:-2px}.calb.cr{border-top-right-radius:0;border-bottom-right-radius:0;margin-right:-2px}
+.calb.pl{background:transparent;border:1px dashed var(--accent);color:var(--accent)}.calb.sim{background:var(--chip);color:var(--mute)}
+.callg{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mute);margin:8px 2px 4px}.callg i{display:inline-block;width:16px;height:9px;border-radius:3px;margin-right:5px;vertical-align:-1px;background:color-mix(in srgb,var(--accent) 55%,var(--card))}.callg i.pl{background:transparent;border:1px dashed var(--accent)}
 .lsm{font-size:11px;text-transform:none;letter-spacing:0;opacity:.75;font-weight:400}
 .curwarn.wdone{cursor:default;align-items:center;gap:8px;background:color-mix(in srgb,var(--accent) 16%,var(--card));border-color:color-mix(in srgb,var(--accent) 40%,var(--line));color:var(--fg);font-size:14px;padding-top:9px;padding-bottom:9px;max-height:60px;overflow:hidden;transition:max-height .35s ease,opacity .3s ease,padding .35s ease,margin .35s ease}
 .curwarn.wdone svg{width:17px;height:17px;flex:none;fill:none;stroke:var(--accent);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
@@ -345,7 +356,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v130'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v131'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -716,7 +727,8 @@ function renderList(){
   const todo=flights.filter(needsDone).sort((a,b)=>a.date.localeCompare(b.date));
   const cwHtml=wl.length&&!warnSeen&&!warnHidden(wl)?`<button type="button" class="curwarn${cw.some(c=>c.left===null||c.left<0)||dw.some(d=>d.left<0)?' bad':''}" id="curwarn">⚠︎ <span>${wl.join('<br>')}</span><i class="wx" role="button" aria-label="Bugün gizle" title="Bugün gizle">×</i></button>`:'';
   const todoHtml=todo.length?`<button type="button" class="curwarn todo" id="todowarn">✎ <span><b>${todo.length} uçuş tamamlanmayı bekliyor.</b> Programdan geldiler, saatleri tarifeli: gerçek off/on, tescil ve PF/PM'i gir ›</span></button>`:'';
-  main.innerHTML=cwHtml+todoHtml+`<div class="qbar"><input class="search" id="q" type="search" placeholder="Ara" value="${esc(query)}"><button type="button" class="datebtn" id="jdb" title="Tarihe git" aria-label="Tarihe git"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></button><div class="jpop" id="jpop" hidden><form id="jform"><input id="jtx" inputmode="numeric" autocomplete="off" placeholder="gg.aa.yyyy" maxlength="10" aria-label="Tarih yaz"><button class="btn" type="submit">Git</button></form><div class="jrow"><span class="meta" id="jhint">Örn. 7.11.2026 · 071126 · 7.11</span><label class="jcal">Takvim<input type="date" id="jd" tabindex="-1"></label></div></div><button type="button" class="datebtn" id="rosterb" title="Programdan planlı uçuş ekle" aria-label="Programdan planlı uçuş ekle"><svg viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M7 12h10"/></svg></button><input type="file" id="rosterf" accept="image/*,application/pdf" hidden><input type="file" id="rosterg" accept="image/*" hidden><input type="file" id="rosterc" accept="image/*" capture="environment" hidden></div><div class="meta" id="cnt"></div><div class="list" id="lst"></div><button class="more" id="more" hidden>Daha fazla göster</button>`;
+  const calSeg=`<div class="seg lvseg" role="group" aria-label="Görünüm"><button type="button" data-m="list" class="${listMode==='list'?'on':''}" aria-pressed="${listMode==='list'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>Liste</button><button type="button" data-m="cal" class="${listMode==='cal'?'on':''}" aria-pressed="${listMode==='cal'}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Takvim</button></div>`;
+  main.innerHTML=cwHtml+todoHtml+calSeg+`<div class="calv" id="calv" hidden></div><div class="qbar"><input class="search" id="q" type="search" placeholder="Ara" value="${esc(query)}"><button type="button" class="datebtn" id="jdb" title="Tarihe git" aria-label="Tarihe git"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></button><div class="jpop" id="jpop" hidden><form id="jform"><input id="jtx" inputmode="numeric" autocomplete="off" placeholder="gg.aa.yyyy" maxlength="10" aria-label="Tarih yaz"><button class="btn" type="submit">Git</button></form><div class="jrow"><span class="meta" id="jhint">Örn. 7.11.2026 · 071126 · 7.11</span><label class="jcal">Takvim<input type="date" id="jd" tabindex="-1"></label></div></div><button type="button" class="datebtn" id="rosterb" title="Programdan planlı uçuş ekle" aria-label="Programdan planlı uçuş ekle"><svg viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M7 12h10"/></svg></button><input type="file" id="rosterf" accept="image/*,application/pdf" hidden><input type="file" id="rosterg" accept="image/*" hidden><input type="file" id="rosterc" accept="image/*" capture="environment" hidden></div><div class="meta" id="cnt"></div><div class="list" id="lst"></div><button class="more" id="more" hidden>Daha fazla göster</button>`;
   const q=$('#q');q.oninput=()=>{query=q.value;shown=60;drawRows()};
   {const w=$('#curwarn');if(w)w.onclick=e=>{if(e.target.closest('.wx')){try{localStorage.setItem('warnHide',warnKey(wl))}catch{}w.onclick=null;w.classList.add('wdone');w.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Uyarı bugün için gizlendi</span>';setTimeout(()=>{w.classList.add('wgo');setTimeout(()=>w.remove(),420)},1800);return}warnSeen=true;document.querySelector('nav button[data-v=stats]').click()}}
   {const t=$('#todowarn');if(t)t.onclick=()=>{listScroll=window.scrollY;nav({v:'editFlight',id:todo[0].id})}}
@@ -731,8 +743,46 @@ function renderList(){
   $('#jform').onsubmit=e=>{e.preventDefault();const iso=typedDate(jt.value);if(!iso){$('#jhint').textContent='Tarih anlaşılmadı: gg.aa.yyyy yaz';return}jp.hidden=true;jumpTo(iso)};
   ['#rosterf','#rosterg','#rosterc'].forEach(s=>{const i=$(s);i.onchange=()=>{const f=i.files[0];i.value='';if(f)importRoster(f)}});
   $('#rosterb').onclick=()=>fileSheet('Programdan planlı uçuş ekle','Aylık program (PDF ya da resim), CrewApp görev ekranı veya Check-In uçuş ekranı','#rosterg','#rosterc','#rosterf');
+  document.querySelectorAll('.lvseg button').forEach(b=>b.onclick=()=>{if(listMode===b.dataset.m)return;listMode=b.dataset.m;try{localStorage.setItem('listMode',listMode)}catch{}renderList()});
+  if(listMode==='cal'){['.qbar','#cnt','#lst','#more'].forEach(s=>{const e=document.querySelector(s);if(e)e.hidden=true});$('#calv').hidden=false;drawCal();return}
   drawRows();
 }
+/* Takvim görünümü: her ay bir takvim; gece yarısını geçen uçuş (UTC) değdiği günlere uzanan tek çubuk */
+let listMode='list';try{listMode=localStorage.getItem('listMode')==='cal'?'cal':'list'}catch{}
+let calYM=null;
+const TRAY=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+function drawCal(){const box=$('#calv');if(!box)return;
+  if(!calYM){const now=new Date();calYM=now.toISOString().slice(0,7)}
+  const [Y,M]=calYM.split('-').map(Number),first=new Date(Date.UTC(Y,M-1,1)),days=new Date(Date.UTC(Y,M,0)).getUTCDate();
+  const lead=(first.getUTCDay()+6)%7,start=new Date(Date.UTC(Y,M-1,1-lead));
+  const iso=d=>d.toISOString().slice(0,10),addD=(s,n)=>{const d=new Date(s+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return iso(d)};
+  const weeks=Math.ceil((lead+days)/7),gEnd=addD(iso(start),weeks*7-1);
+  /* uçuşlar: başlangıç günü f.date, bitiş günü varış (UTC) kalkıştan küçükse ertesi gün */
+  const evs=flights.filter(f=>f.date&&f.date>=addD(iso(start),-1)&&f.date<=gEnd).map(f=>{
+    const a=toMin(f.off),b=toMin(f.on);let end=f.date;if(!f.sim&&a!=null&&b!=null&&b<a)end=addD(f.date,1);
+    const pl=isPlanned(f);return {f,s:f.date,e:end,pl}}).sort((x,y)=>x.s.localeCompare(y.s)||(toMin(x.f.off)||0)-(toMin(y.f.off)||0));
+  const inM=evs.filter(v=>v.s.slice(0,7)===calYM&&!v.pl&&!v.f.sim),tot=inM.reduce((t,v)=>t+(v.f.blk||blockOf(v.f.off,v.f.on)),0),npl=evs.filter(v=>v.s.slice(0,7)===calYM&&v.pl).length;
+  const today=iso(new Date());
+  let html=`<div class="calh"><button type="button" class="calnav" data-d="-1" aria-label="Önceki ay">‹</button><b>${TRAY[M-1]} ${Y}</b><button type="button" class="calnav" data-d="1" aria-label="Sonraki ay">›</button><span class="meta">${inM.length} uçuş · ${hm(tot)}${npl?` · ${npl} planlı`:''}</span></div>
+  <div class="calwd"><span>Pt</span><span>Sa</span><span>Ça</span><span>Pe</span><span>Cu</span><span>Ct</span><span>Pa</span></div>`;
+  for(let w=0;w<weeks;w++){const ws=addD(iso(start),w*7),we=addD(ws,6);
+    /* bu haftaya değen uçuşlar, çakışanlar ayrı şeritte */
+    const lanes=[],bars=[];
+    for(const v of evs){if(v.e<ws||v.s>we)continue;const s=v.s<ws?ws:v.s,e=v.e>we?we:v.e;
+      const c0=Math.round((Date.parse(s)-Date.parse(ws))/864e5),c1=Math.round((Date.parse(e)-Date.parse(ws))/864e5);
+      let L=0;while(lanes[L]!=null&&lanes[L]>=c0)L++;lanes[L]=c1;bars.push({v,c0,c1,L,cutL:v.s<ws,cutR:v.e>we})}
+    const nL=Math.max(1,lanes.length);
+    html+=`<div class="calwk" style="grid-template-rows:20px repeat(${nL},22px) 6px">`;
+    for(let i=0;i<7;i++){const d=addD(ws,i),out=d.slice(0,7)!==calYM;html+=`<div class="cald${out?' out':''}${d===today?' today':''}" style="grid-column:${i+1}"></div><div class="caln${out?' out':''}" style="grid-column:${i+1}">${+d.slice(8)}</div>`}
+    for(const b of bars){const f=b.v.f,span=b.c1-b.c0+1,lbl=f.sim?'SIM':`${esc(f.dep||'')}→${esc(f.arr||'')}`,tm=span>1&&f.off&&f.on&&!f.sim?`<span>${esc(padT(f.off))}–${esc(padT(f.on))}</span>`:'';
+      html+=`<button type="button" class="calb${b.v.pl?' pl':''}${f.sim?' sim':''}${b.cutL?' cl':''}${b.cutR?' cr':''}" data-id="${f.id}" style="grid-column:${b.c0+1}/span ${span};grid-row:${b.L+2}" title="${esc((f.flt||'')+' '+(f.dep||'')+'→'+(f.arr||'')+' '+(f.off||'')+'–'+(f.on||''))}">${lbl}${tm}</button>`}
+    html+=`</div>`}
+  html+=`<div class="callg"><span><i></i>Uçulan</span><span><i class="pl"></i>Planlı</span><span class="meta">Saatler UTC</span></div>`;
+  box.innerHTML=html;
+  box.querySelectorAll('.calnav').forEach(b=>b.onclick=()=>{const d=new Date(Date.UTC(Y,M-1+ +b.dataset.d,1));calYM=d.toISOString().slice(0,7);drawCal()});
+  box.querySelectorAll('.calb').forEach(b=>b.onclick=()=>{listScroll=window.scrollY;nav({v:'editFlight',id:b.dataset.id})});
+  /* parmakla sağa/sola kaydırınca ay değişir */
+  let sx=null;box.ontouchstart=e=>{sx=e.touches[0].clientX};box.ontouchend=e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>60){const d=new Date(Date.UTC(Y,M-1+(dx<0?1:-1),1));calYM=d.toISOString().slice(0,7);drawCal()}}}
 /* Telefonda dosya seçimi: Galeri / Kamera / Dosyalar alt penceresi (ids: galeri, kamera, dosya input'ları) */
 function fileSheet(title,desc,g,c,f){if(!matchMedia('(pointer:coarse)').matches){$(f).click();return}
   const ov=document.createElement('div');ov.className='pinov sheetov';
