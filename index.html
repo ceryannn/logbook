@@ -368,7 +368,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v134'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v135'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -2145,7 +2145,7 @@ function routeDayNight(p,q,tm){if(!tm||!p||!q)return null;const N=Math.max(60,Ma
   let night=0;for(const x of runs)if(x.nt)night+=(x.pts[x.pts.length-1].f-x.pts[0].f)*tm.dur;night=Math.round(night);
   const hh=t=>new Date(t).toISOString().slice(11,16);
   const bar=`<div class="rbar">${runs.map(x=>`<span class="${x.nt?'n':'d'}" style="flex:${Math.max(.001,x.pts[x.pts.length-1].f-x.pts[0].f)}"></span>`).join('')}</div>
-    <div class="rtk"><span style="left:0">${hh(tm.t0)}</span>${ev.filter(e=>e.f>.08&&e.f<.92).map(e=>`<span style="left:${(e.f*100).toFixed(1)}%" class="m">${hh(e.t)}</span>`).join('')}<span style="right:0">${hh(tm.t0+tm.dur*6e4)}</span></div>`;
+    <div class="rtk"><span style="left:0">${hh(tm.t0)}</span>${(()=>{let last=0;return ev.filter(e=>{if(e.f<.14||e.f>.86||e.f-last<.13)return false;last=e.f;return true})})().map(e=>`<span style="left:${(e.f*100).toFixed(1)}%" class="m">${hh(e.t)}</span>`).join('')}<span style="right:0">${hh(tm.t0+tm.dur*6e4)}</span></div>`;
   return {runs,ev,night,bar}}
 /* şu anki güneşin tepede olduğu nokta (gece yarımküresi bunun tam karşısı) */
 function subSolar(ms){const d=ms/864e5-10957.5,g=(357.529+.98560028*d)*RAD,q=280.459+.98564736*d,L=(q+1.915*Math.sin(g)+.02*Math.sin(2*g))*RAD,e=(23.439-3.6e-7*d)*RAD;
@@ -2155,12 +2155,12 @@ let rmTimer=null;
 function drawRoute(box,world,a,b,G,tl){const W=box.clientWidth||340,H=Math.round(Math.min(220,Math.max(150,W*.5)));
   if(!rmFeats)rmFeats=topojson.feature(world,world.objects.countries).features.filter(f=>f.id!=='010');
   const A=[G[a].lo,G[a].la],B=[G[b].lo,G[b].la],line={type:'LineString',coordinates:[A,B]};
-  /* hattın etrafına pay bırakarak yakınlaştır: kısa hatta bölge, uzun hatta kıta görünür */
-  const km=gcKm(G[a],G[b]),pad=Math.max(4,Math.min(25,km/320));
-  const ip=d3.geoInterpolate(A,B),pts=[0,.25,.5,.75,1].map(t=>ip(t));
-  const lo=pts.map(p=>p[0]),la=pts.map(p=>p[1]);
-  const bbox={type:'MultiPoint',coordinates:[[Math.min(...lo)-pad,Math.min(...la)-pad*.7],[Math.max(...lo)+pad,Math.max(...la)+pad*.7],[Math.min(...lo)-pad,Math.max(...la)+pad*.7],[Math.max(...lo)+pad,Math.min(...la)-pad*.7]]};
-  const proj=d3.geoMercator().fitExtent([[8,8],[W-8,H-8]],bbox),path=d3.geoPath(proj);
+  /* rotanın ortasına göre döndürülmüş harita: kutup üzerinden giden uzun hatlar (IST–SFO gibi) da düzgün görünür.
+     Çevresine rota uzunluğuyla orantılı pay: kısa hatta bölge, uzun hatta kıta görünür */
+  const ip=d3.geoInterpolate(A,B),mid=ip(.5),ang=d3.geoDistance(A,B)*180/Math.PI;
+  const ring=d3.geoCircle().center(mid).radius(Math.max(2.5,ang*.27))().coordinates[0];
+  const fitPts={type:'MultiPoint',coordinates:[...Array.from({length:21},(_,i)=>ip(i/20)),...ring]};
+  const proj=d3.geoAzimuthalEquidistant().rotate([-mid[0],-mid[1]]).fitExtent([[44,26],[W-44,H-22]],fitPts),path=d3.geoPath(proj);
   box.innerHTML='';const svg=d3.select(box).append('svg').attr('viewBox',`0 0 ${W} ${H}`).attr('role','img').attr('aria-label',`${a} – ${b} rota haritası`);
   svg.append('rect').attr('width',W).attr('height',H).attr('class','rsea');
   svg.append('g').selectAll('path').data(rmFeats).join('path').attr('class','rland').attr('d',path);
@@ -2170,10 +2170,10 @@ function drawRoute(box,world,a,b,G,tl){const W=box.clientWidth||340,H=Math.round
     nightG.append('path').datum(d3.geoCircle().center([s.lo+180,-s.la]).radius(84)()).attr('class','rnight2').attr('d',path)};
   drawNight();clearInterval(rmTimer);rmTimer=setInterval(()=>{if(!box.isConnected){clearInterval(rmTimer);return}drawNight()},60000);
   if(tl){for(const r of tl.runs)svg.append('path').datum({type:'LineString',coordinates:r.pts.map(p=>[p.lo,p.la])}).attr('class','rline'+(r.nt?' n':' d')).attr('d',path);
-    for(const e of tl.ev){const [x,y]=proj([e.lo,e.la]);const g=svg.append('g').attr('class','rsun');g.append('circle').attr('cx',x).attr('cy',y).attr('r',7);
+    const rmLbl=[];for(const e of tl.ev){const [x,y]=proj([e.lo,e.la]);const g=svg.append('g').attr('class','rsun');g.append('circle').attr('cx',x).attr('cy',y).attr('r',7);
       g.append('path').attr('d',`M${x-3.2} ${y+1.6}A3.2 3.2 0 0 1 ${x+3.2} ${y+1.6}Z`);
       g.append('path').attr('class','ar').attr('d',e.up?`M${x} ${y-1.5}V${y-11}M${x-2.5} ${y-8.5}L${x} ${y-11}L${x+2.5} ${y-8.5}`:`M${x} ${y-11}V${y-3}M${x-2.5} ${y-5.5}L${x} ${y-3}L${x+2.5} ${y-5.5}`);
-      const nearEnd=e.f>.85,left=nearEnd||x>W*.7,lx=x+(left?-11:11);svg.append('text').attr('class','rst').attr('x',lx).attr('y',nearEnd?y-10:y-6).attr('text-anchor',left?'end':'start').text(new Date(e.t).toISOString().slice(11,16))}}
+      const nearEnd=e.f>.85,left=nearEnd||x>W*.7,lx=x+(left?-11:11);let ly=nearEnd?y-10:y-6;const bx0=left?lx-40:lx,hit=()=>rmLbl.some(r=>Math.abs(r[0]-bx0)<44&&Math.abs(r[1]-ly)<15);if(hit())ly=y+20;if(hit())ly=y-24;rmLbl.push([bx0,ly]);svg.append('text').attr('class','rst').attr('x',lx).attr('y',ly).attr('text-anchor',left?'end':'start').text(new Date(e.t).toISOString().slice(11,16))}}
   else svg.append('path').datum(line).attr('class','rline').attr('d',path);
   for(const [c,p] of [[a,A],[b,B]]){const [x,y]=proj(p);svg.append('circle').attr('class','rpt').attr('cx',x).attr('cy',y).attr('r',4.5);
     const left=x>W*.75;svg.append('text').attr('class','rtx').attr('x',x+(left?-9:9)).attr('y',y+4).attr('text-anchor',left?'end':'start').text(c)}}
