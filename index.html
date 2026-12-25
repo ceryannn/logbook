@@ -399,7 +399,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v160'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v161'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -2266,6 +2266,8 @@ function airFrac(blk,tm){const a0=tm.a0||0,a1=tm.a1||tm.dur;if(a1<=a0)return Mat
 function routeDayNight(p,q,tm,RT){if(!tm||!p||!q)return null;RT=RT||mkRoute(p,q);const N=Math.max(60,Math.min(400,Math.round(tm.dur/2))),pts=[];
   for(let i=0;i<=N;i++){const f=i/N,pos=RT.pos(airFrac(f*tm.dur,tm)),t=tm.t0+f*tm.dur*6e4;pts.push({f,lo:pos.lo,la:pos.la,t,nt:sunElev(t,pos.la,pos.lo)<NIGHT_EL})}
   const runs=[];for(const pt of pts){const r=runs[runs.length-1];if(r&&r.nt===pt.nt)r.pts.push(pt);else{if(r)r.pts.push(pt);runs.push({nt:pt.nt,pts:[pt]})}}
+  for(const r of runs){const ta=airFrac(r.pts[0].f*tm.dur,tm),tb=airFrac(r.pts[r.pts.length-1].f*tm.dur,tm),a=RT.pos(ta),b=RT.pos(tb);
+    r.co=[[a.lo,a.la],...RT.verts.filter(v=>v.t>ta&&v.t<tb).map(v=>[v.lo,v.la]),[b.lo,b.la]]}
   const ev=[];for(let i=1;i<runs.length;i++){const pt=runs[i].pts[0];ev.push({up:!runs[i].nt,lo:pt.lo,la:pt.la,t:pt.t,f:pt.f})}
   /* imsak: güneş 18° altından yükselirken (Diyanet açısı). iftar: güneş batarken ufuk çizgisi (−0.833°, kırılma ve güneş yarıçapı dahil) */
   const fast=[];for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i];a.el=a.el??sunElev(a.t,a.la,a.lo);b.el=sunElev(b.t,b.la,b.lo);
@@ -2360,7 +2362,7 @@ function drawRoute(box,world,a,b,G,tl,opt){fastBox=[];opt=opt||{};const RT=opt.R
       const [x,y]=proj([c.lo,c.la]);if(!opt.zoom&&(x<4||x>W-4||y<4||y>H-4))continue;
       const g=capG.append('g').attr('class','rcap rpin').attr('data-ax',x).attr('data-ay',y);g.append('circle').attr('cx',x).attr('cy',y).attr('r',2.2);g.append('text').attr('x',x+5).attr('y',y+3.5).text(c.c);
       caps.push({n:g.node(),x,y,t:opt.zoom?c.t:Math.min(c.t,2)-(d<near*.5?1:0),d})}}
-  if(tl){for(const r of tl.runs)svg.append('path').datum({type:'LineString',coordinates:r.pts.map(p=>[p.lo,p.la])}).attr('class','rline'+(r.nt?' n':' d')).attr('d',path);
+  if(tl){for(const r of tl.runs)svg.append('path').datum({type:'LineString',coordinates:r.co}).attr('class','rline'+(r.nt?' n':' d')).attr('d',path);
     const rmLbl=[];for(const e of tl.ev){const [x,y]=proj([e.lo,e.la]);const g=svg.append('g').attr('class','rsun rpin').attr('data-ax',x).attr('data-ay',y);g.append('circle').attr('cx',x).attr('cy',y).attr('r',7);
       g.append('path').attr('d',`M${x-3.2} ${y+1.6}A3.2 3.2 0 0 1 ${x+3.2} ${y+1.6}Z`);
       g.append('path').attr('class','ar').attr('d',e.up?`M${x} ${y-1.5}V${y-11}M${x-2.5} ${y-8.5}L${x} ${y-11}L${x+2.5} ${y-8.5}`:`M${x} ${y-11}V${y-3}M${x-2.5} ${y-5.5}L${x} ${y-3}L${x+2.5} ${y-5.5}`);
@@ -2413,7 +2415,7 @@ function drawGlobe(box,world,a,b,G,tl,RT){RT=RT||mkRoute(G[a],G[b]);const W=box.
   const nightG=svg.append('g');let nightD=[];const setNight=()=>{const s=subSolar(Date.now()),c=[s.lo+180,-s.la];nightD=[[90,'rnight'],[84,'rnight2']].map(([r,cl])=>({g:d3.geoCircle().center(c).radius(r)(),cl}))};setNight();
   const nightP=()=>nightG.selectAll('path').data(nightD).join('path').attr('class',d=>d.cl).attr('d',d=>path(d.g));
   clearInterval(box._rt);box._rt=setInterval(()=>{if(!box.isConnected){clearInterval(box._rt);return}setNight();nightP()},60000);
-  const lines=tl?tl.runs.map(r=>({g:{type:'LineString',coordinates:r.pts.map(p=>[p.lo,p.la])},cl:'rline'+(r.nt?' n':' d')})):[{g:{type:'LineString',coordinates:RT.line},cl:'rline'}];
+  const lines=tl?tl.runs.map(r=>({g:{type:'LineString',coordinates:r.co},cl:'rline'+(r.nt?' n':' d')})):[{g:{type:'LineString',coordinates:RT.line},cl:'rline'}];
   const lineP=svg.append('g').selectAll('path').data(lines).join('path').attr('class',d=>d.cl);
   const capG=svg.append('g').attr('class','rcaps');
   const caps=capList().filter(c=>c.c!==a&&c.c!==b).map(c=>{const g=capG.append('g').attr('class','rcap');g.append('circle').attr('r',2.2);g.append('text').attr('x',5).attr('y',3.5).text(c.c);return{...c,n:g.node()}});
