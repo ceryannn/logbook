@@ -398,7 +398,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v154'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v155'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -406,7 +406,7 @@ async function dbGet(k){const db=await idb();return new Promise(res=>{const q=db
 async function dbPut(k,v){const db=await idb();return new Promise((res,rej)=>{const t=db.transaction(ST,'readwrite');t.objectStore(ST).put(v,k);t.oncomplete=()=>res();t.onerror=()=>rej(t.error)})}
 
 let flights=[], notes=[], pilots=[], settings=[], planes=[];
-async function load(){flights=(await dbGet('flights'))||[];notes=(await dbGet('notes'))||[];pilots=(await dbGet('pilots'))||[];settings=(await dbGet('settings'))||[];planes=(await dbGet('planes'))||[];flights.forEach(f=>{if(f.off)f.off=padT(f.off);if(f.on)f.on=padT(f.on)});
+async function load(){flights=(await dbGet('flights'))||[];notes=(await dbGet('notes'))||[];pilots=(await dbGet('pilots'))||[];settings=(await dbGet('settings'))||[];planes=(await dbGet('planes'))||[];flights.forEach(f=>{if(f.off)f.off=padT(f.off);if(f.on)f.on=padT(f.on);if(f.tko)f.tko=padT(f.tko);if(f.ldg)f.ldg=padT(f.ldg)});
   sync=(await dbGet('sync'))||null;pending=(await dbGet('pending'))||{};
   flights.forEach(normF);sortF();if(flights.length&&(await dbGet('fmt'))!==2){await saveData();await dbPut('fmt',2)}
   if(!(await dbGet('planMig'))){/* bugüne kadar eklenen planlı uçuşları işaretle */flights.filter(isPlanned).forEach(f=>{if(!f.plan){f.plan=1;mark('f',f.id,f)}});await saveData();await dbPut('planMig',1)}
@@ -891,7 +891,7 @@ function editFlight(id){
   const ex=flights.find(f=>f.id===id), last=flights.find(x=>!x.sim)||{};
   const f=ex?{...ex}:{id:newId('f'),date:isoToday(),flt:'',dep:last.arr||'',arr:'',off:'',on:'',ac:last.ac||'',reg:'',role:'CPT',pf:'FO',p1:'SELF',p2:'',p3:'',p4:'',js:'',ins:'',rem:''};
   setHeader(ex?'Uçuşu düzenle':'Yeni uçuş',true);
-  const inp=(k,lab,extra='',after='')=>`<label>${lab}<input id="f_${k}" value="${esc(k==='off'||k==='on'?padT(f[k]):f[k])}" ${extra}>${after}</label>`;
+  const inp=(k,lab,extra='',after='')=>`<label>${lab}<input id="f_${k}" value="${esc(['off','on','tko','ldg'].includes(k)?padT(f[k]||''):f[k]||'')}" ${extra}>${after}</label>`;
   const cinp=(k,lab)=>`<label><span class="lhd">${lab}${['p1','p2','p3','p4'].includes(k)?`<span class="crt" id="cr_${k}" hidden><button type="button" data-r="PF" aria-label="PF (uçuran)">PF</button><button type="button" data-r="PM" aria-label="PM (izleyen)">PM</button></span>`:''}</span><span class="crewin"><button type="button" class="cav" id="av_${k}" aria-label="Pilotun sayfasını aç"></button><input id="f_${k}" value="${esc(f[k])}" autocomplete="off"><button type="button" class="cclr" data-k="${k}" aria-label="İsmi sil" hidden>×</button></span></label>`;
   const typeOpts=[...TYPE_ORDER];if(f.ac&&!f.sim&&!typeOpts.includes(f.ac))typeOpts.push(f.ac);
   const curType=f.sim?'SIM':(f.ac||'');
@@ -905,7 +905,8 @@ function editFlight(id){
     <details id="ocrraw" hidden style="font-size:13px;color:var(--mute)"><summary>Resimden okunan metin</summary><pre style="white-space:pre-wrap;font:12px var(--mono);margin:6px 0 0;max-height:220px;overflow:auto"></pre></details>
     <div class="f2 f2s"><button type="button" class="scanic" id="scan" title="Resimden tarat" aria-label="Resimden tarat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M7 12h10"/></svg><span class="pct"></span></button>${inp('date','Tarih','type="date" required')}<span class="nosim">${inp('flt','Sefer no','class="code" inputmode="numeric"')}</span></div>
     <div class="f2">${inp('dep','Kalkış','class="code" maxlength="4" autocapitalize="characters" spellcheck="false"',`<span class="city" id="c_dep">${esc(city(f.dep))}</span>`)}${inp('arr','Varış','class="code" maxlength="4" autocapitalize="characters" spellcheck="false"',`<span class="city" id="c_arr">${esc(city(f.arr))}</span>`)}</div>
-    <div class="f2">${inp('off','Off-block (UTC)','type="time"')}${inp('on','On-block (UTC)','type="time"')}</div>
+    <div class="f2">${inp('off','Off-block (UTC)','type="time"')}<span class="nosim">${inp('tko','Take-off (UTC)','type="time"')}</span></div>
+    <div class="f2">${inp('on','On-block (UTC)','type="time"')}<span class="nosim">${inp('ldg','LANDING (UTC)','type="time"')}</span></div>
     <div class="blkbox"><span id="blkl">${f.sim?'Simülatör süresi':'Blok süre'}</span>: <span class="blkout" id="blk">${hm(blockOf(f.off,f.on)||(f.sim?(f.simt||240):f.blk))}</span><span class="nightl" id="nightl"></span></div>
     <div class="f2"><label>Uçak tipi<select id="f_type">${typeOpts.map(t=>`<option${t===curType?' selected':''}>${esc(t)}</option>`).join('')}<option value="SIM"${curType==='SIM'?' selected':''}>SIM (simülatör)</option>${curType===''?'<option value="" selected>—</option>':''}</select></label>
       <span class="onlysim"><label>Simülatör tipi<select id="f_simt">${simOpts.map(t=>`<option${t===curSim?' selected':''}>${esc(t)}</option>`).join('')}</select></label></span>
@@ -947,7 +948,7 @@ function editFlight(id){
       const RT=mkRoute(G[a],G[b],rteGet(f.rte,a,b)),km=RT.km;$('#rdv').innerHTML=`${RT.gc?'':'<span class="rplan">plan</span> '}<b class="num">${Math.round(km/1.852).toLocaleString('tr-TR')} nm</b> <span>· ${Math.round(km).toLocaleString('tr-TR')} km</span>`;card.hidden=false;
       const ob=$('#rofpb');ob.classList.toggle('on',!RT.gc);ob.title=RT.gc?'Uçuş planı tara (rota)':'Plan rotası yüklü';
       const dt=$('#f_date').value,o=toMin($('#f_off').value),n=toMin($('#f_on').value),dur=o!=null&&n!=null?blockOf($('#f_off').value,$('#f_on').value):0;
-      const tm=dt&&dur?{t0:Date.parse(dt+'T00:00:00Z')+o*6e4,dur}:null,tl=routeDayNight(G[a],G[b],tm,RT);
+      const tm=dt&&dur?(()=>{const x={t0:Date.parse(dt+'T00:00:00Z')+o*6e4,dur},rel=v=>{const m=toMin(v);if(m==null)return null;const d=((m-o)%1440+1440)%1440;return d<=dur?d:null},ta=rel($('#f_tko').value),la=rel($('#f_ldg').value);if(ta!=null)x.a0=ta;if(la!=null&&(ta==null||la>ta))x.a1=la;return x})():null,tl=routeDayNight(G[a],G[b],tm,RT);
       $('#rtl').innerHTML=tl?tl.bar:'';{const no=tl&&nightOf({date:dt,off:$('#f_off').value,on:$('#f_on').value,dep:a,arr:b,rte:f.rte}),ng=no?no.n:tl?tl.night:0;const rd=$('#rdn');if(tl){rd.innerHTML=`<span class="dn" title="Gece"><svg viewBox="0 0 24 24" class="mo"><path d="M10 4a8 8 0 1 0 10 10A6.5 6.5 0 0 1 10 4z"/></svg>${hm(ng)}</span><span class="dn" title="Gündüz"><svg viewBox="0 0 24 24" class="su"><circle cx="12" cy="12" r="4.6"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg>${hm(tm.dur-ng)}</span>`;rd.setAttribute('aria-label',`Gece ${hm(ng)}, gündüz ${hm(tm.dur-ng)}`)}else{rd.textContent='Mesafe';rd.removeAttribute('aria-label')}}
       const rtl=$('#rtl'),lb=$('#rlocb'),lv=$('#rlive'),A=G[a],B=G[b];nowMark(rtl,tm);
       if(tm&&posMode()==='gps'){const now=Date.now();if(now>tm.t0-90*6e4&&now<tm.t0+tm.dur*6e4+60*6e4)liveStart()}
@@ -956,7 +957,7 @@ function editFlight(id){
       card._ctx={A,B,tm,RT};{const pb=$('#rposb'),sync=()=>{const c=posMode()==='calc';pb.classList.toggle('calc',c);pb.title=c?'Konum: saate göre hesaplanan (GPS için dokun)':'Konum: GPS (hesaplanan için dokun)'};sync();
         pb.onclick=e=>{e.stopPropagation();const c=posMode()!=='calc';try{localStorage.setItem('posMode',c?'calc':'gps')}catch{}sync();if(!c)liveStart();card._sub();toast(c?'Konum: saate göre hesaplanan':'Konum: GPS',2000,{light:true})}}{const ey=$('#reyeb');ey.hidden=!(tl&&tl.fast&&tl.fast.length);card.classList.toggle('nofast',!fastOn());ey.onclick=e=>{e.stopPropagation();const on=!fastOn();try{localStorage.setItem('showFast',on?'1':'0')}catch{}card.classList.toggle('nofast',!on)}}lb.onclick=e=>{e.stopPropagation();liveStart()};lb.classList.toggle('on',LIVE.watch!=null);liveInfo(lv,RT);
       const box=$('#rmap');box.onclick=openRouteZoom;try{const world=await loadWorld();if(my!==tok)return;drawRoute(box,world,a,b,G,tl,{R:RT})}catch{if(my===tok)box.innerHTML=`<div class="rnomap">${esc(a)} → ${esc(b)}</div>`}};
-    ['#f_dep','#f_arr','#f_date','#f_off','#f_on'].forEach(s=>{const e=$(s);if(e){e.addEventListener('input',()=>setTimeout(upd,0));e.addEventListener('change',()=>setTimeout(upd,0))}});upd();
+    ['#f_dep','#f_arr','#f_date','#f_off','#f_on','#f_tko','#f_ldg'].forEach(s=>{const e=$(s);if(e){e.addEventListener('input',()=>setTimeout(upd,0));e.addEventListener('change',()=>setTimeout(upd,0))}});upd();
     /* Uçuş planı (OFP PDF) tara: rota plan noktalarından çizilir, gece/gündüz ve gün doğumu/batımı bu rotaya göre hesaplanır */
     const ob=$('#rofpb'),om=$('#rofpm');let addMode=false;
     const pick=add=>{om.hidden=true;addMode=!!add;['#rofpi','#rofpg','#rofpc'].forEach(s=>$(s).value='');fileSheet('Uçuş planı tara','PDF ya da nav log sayfalarının (LAT/LONG yazan) fotoğrafı. Birden çok sayfa seçebilirsin.','#rofpg','#rofpc','#rofpi')};
@@ -1026,6 +1027,7 @@ function editFlight(id){
     flights=flights.filter(x=>x.id!==f.id);mark('f',f.id);await save();toast('Uçuş silindi');back()}}
   $('#frm').onsubmit=async e=>{e.preventDefault();
     for(const k of ['date','flt','dep','arr','off','on','reg','p1','p2','p3','p4','js','ins','rem'])f[k]=$('#f_'+k).value.trim();
+    for(const k of ['tko','ldg']){const v=isSim()?'':$('#f_'+k).value.trim();if(v)f[k]=v;else delete f[k]}
     for(const k of ['dep','arr'])f[k]=f[k].toUpperCase();
     const wasSim=!!f.sim, b=blockOf(f.off,f.on);f.role=f.role||'CPT';
     if(isSim()){f.sim=true;f.ac=$('#f_simt').value;f.flt='';f.pf='';f.simt=b||(wasSim&&f.simt?f.simt:240);f.blk=0}
@@ -2257,17 +2259,16 @@ async function ofpParseImgs(files,onPct,Tf,p,q){const st={w:[],img:true,Tf};let 
     for(const pass of [0,1]){let src=f,opt={psm:6};if(pass===0){try{src=await rosterCanvas(f,2600);opt={roster:true}}catch{src=f}}
       const o=await ocrImage(src,pr,opt);k++;ofpLines(String(o.text||'').split(/\r?\n/).map(s=>s.replace(/\s+/g,' ').trim()).filter(Boolean),st);if(st.w.length-n0>=3||(st.rt&&st.rt.length>20)){k+=1-pass;break}}}
   return ofpFinish(st,false,p,q)}
-/* Sadece haritadaki gün doğumu/batımı, imsak, iftar yerleri için (logbook gece süresi bundan etkilenmez).
-   Kalkış: off-block'tan ortalama 15 dk sonra (taksi). Bu süre boyunca uçak kalkış meydanında sayılır; rota zamanı kalkıştan on-block'a kadar yayılır.
-   blk: blok süresi içindeki dakika, dur: blok süresi → rota üzerindeki oran (0–1) */
-const TAXI_OUT=15;function airFrac(blk,dur){const tx=Math.min(TAXI_OUT,dur*.25);return blk<=tx?0:Math.min(1,(blk-tx)/(dur-tx))}
+/* Sadece haritadaki gün doğumu/batımı, imsak, iftar ve hesaplanan konum için (logbook gece süresi bundan etkilenmez).
+   Take-off ve landing girildiyse uçak bu saatler arasında rotada ilerler, öncesinde kalkış sonrasında varış meydanında sayılır; girilmediyse blok süresi boyunca. */
+function airFrac(blk,tm){const a0=tm.a0||0,a1=tm.a1||tm.dur;if(a1<=a0)return Math.min(1,Math.max(0,blk/tm.dur));return blk<=a0?0:blk>=a1?1:(blk-a0)/(a1-a0)}
 function routeDayNight(p,q,tm,RT){if(!tm||!p||!q)return null;RT=RT||mkRoute(p,q);const N=Math.max(60,Math.min(400,Math.round(tm.dur/2))),pts=[];
-  for(let i=0;i<=N;i++){const f=i/N,pos=RT.pos(airFrac(f*tm.dur,tm.dur)),t=tm.t0+f*tm.dur*6e4;pts.push({f,lo:pos.lo,la:pos.la,t,nt:sunElev(t,pos.la,pos.lo)<NIGHT_EL})}
+  for(let i=0;i<=N;i++){const f=i/N,pos=RT.pos(airFrac(f*tm.dur,tm)),t=tm.t0+f*tm.dur*6e4;pts.push({f,lo:pos.lo,la:pos.la,t,nt:sunElev(t,pos.la,pos.lo)<NIGHT_EL})}
   const runs=[];for(const pt of pts){const r=runs[runs.length-1];if(r&&r.nt===pt.nt)r.pts.push(pt);else{if(r)r.pts.push(pt);runs.push({nt:pt.nt,pts:[pt]})}}
   const ev=[];for(let i=1;i<runs.length;i++){const pt=runs[i].pts[0];ev.push({up:!runs[i].nt,lo:pt.lo,la:pt.la,t:pt.t,f:pt.f})}
   /* imsak: güneş 18° altından yükselirken (Diyanet açısı). iftar: güneş batarken ufuk çizgisi (−0.833°, kırılma ve güneş yarıçapı dahil) */
   const fast=[];for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i];a.el=a.el??sunElev(a.t,a.la,a.lo);b.el=sunElev(b.t,b.la,b.lo);
-    for(const [k,lim,up] of [['imsak',-18,true],['iftar',-.833,false]]){if(up?(a.el<lim&&b.el>=lim):(a.el>=lim&&b.el<lim)){const r=(lim-a.el)/(b.el-a.el),q=RT.pos(airFrac((a.f+(b.f-a.f)*r)*tm.dur,tm.dur));fast.push({k,f:a.f+(b.f-a.f)*r,t:a.t+(b.t-a.t)*r,lo:q.lo,la:q.la})}}}
+    for(const [k,lim,up] of [['imsak',-18,true],['iftar',-.833,false]]){if(up?(a.el<lim&&b.el>=lim):(a.el>=lim&&b.el<lim)){const r=(lim-a.el)/(b.el-a.el),q=RT.pos(airFrac((a.f+(b.f-a.f)*r)*tm.dur,tm));fast.push({k,f:a.f+(b.f-a.f)*r,t:a.t+(b.t-a.t)*r,lo:q.lo,la:q.la})}}}
   let night=0;for(const x of runs)if(x.nt)night+=(x.pts[x.pts.length-1].f-x.pts[0].f)*tm.dur;night=Math.round(night);
   const hh=t=>new Date(t).toISOString().slice(11,16);
   const bar=`<div class="rbar">${runs.map(x=>`<span class="${x.nt?'n':'d'}" style="flex:${Math.max(.001,x.pts[x.pts.length-1].f-x.pts[0].f)}"></span>`).join('')}</div>
@@ -2292,7 +2293,7 @@ function liveGC(){if(!LIVE.subs.size&&LIVE.watch!=null){navigator.geolocation.cl
 /* Konum kaynağı: GPS ya da saate göre hesaplanan (kalkış off-block+15 dk, plan/rota zamanlarına göre) */
 const posMode=()=>{try{return localStorage.getItem('posMode')==='calc'?'calc':'gps'}catch{return'gps'}};
 function calcPos(){const c=$('#rcard')&&$('#rcard')._ctx;if(!c||!c.tm||!c.RT)return null;const m=(Date.now()-c.tm.t0)/6e4;if(m<0||m>c.tm.dur)return null;
-  const f=airFrac(m,c.tm.dur),p=c.RT.pos(f),q=c.RT.pos(Math.min(1,f+.002)),r=f>=.998?c.RT.pos(Math.max(0,f-.002)):null;return{la:p.la,lo:p.lo,hdg:r?brgOf(r,p):brgOf(p,q),acc:0,calc:true}}
+  const f=airFrac(m,c.tm),p=c.RT.pos(f),q=c.RT.pos(Math.min(1,f+.002)),r=f>=.998?c.RT.pos(Math.max(0,f-.002)):null;return{la:p.la,lo:p.lo,hdg:r?brgOf(r,p):brgOf(p,q),acc:0,calc:true}}
 const curPos=()=>posMode()==='calc'?calcPos():LIVE.pos;
 /* rotada nerede: en yakın nokta (0–1) ve rotaya uzaklık */
 function liveOnRoute(RT,P){P=P||curPos();if(!P)return null;let best=1e9,bf=0;for(let i=0;i<=300;i++){const q=RT.pos(i/300),d=gcKm(q,P);if(d<best){best=d;bf=i/300}}
