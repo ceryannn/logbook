@@ -265,6 +265,12 @@ input[type=search]::-webkit-search-cancel-button:hover{opacity:1}
 .rtl:empty{display:none}.rtl{position:relative;padding:10px 14px 0}
 .rnow{position:absolute;top:15px;width:22px;height:22px;transform:translate(-50%,-50%);pointer-events:none}.rnow svg{width:22px;height:22px;display:block}.rnow path{fill:#fff;stroke:#4a90e2;stroke-width:1.6;stroke-linejoin:round}.rtk span.now{color:var(--fg);font-weight:600}
 .rlocb{position:absolute;top:8px;right:42px;z-index:2;width:26px;height:26px;border-radius:8px;border:0;padding:0;background:color-mix(in srgb,var(--card) 80%,transparent);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.rofpb{position:absolute;top:8px;left:8px;z-index:2;width:26px;height:26px;border-radius:8px;border:0;padding:0;background:color-mix(in srgb,var(--card) 80%,transparent);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.rofpb svg{width:16px;height:16px;fill:none;stroke:#8aa4c8;stroke-width:2;stroke-linecap:round}.rofpb .ok{display:none;position:absolute;right:-4px;bottom:-4px;width:13px;height:13px;border-radius:50%;background:#4a90e2;color:#fff;font:700 9px/13px sans-serif;text-align:center}
+.rofpb.on svg{stroke:#4a90e2}.rofpb.on .ok{display:block}.rofpb.busy svg{animation:rspin 1s linear infinite}@keyframes rspin{to{transform:rotate(360deg)}}
+.rofpm{position:absolute;top:40px;left:8px;z-index:3;display:flex;flex-direction:column;gap:4px;padding:8px;border-radius:10px;background:var(--card);border:1px solid var(--line);box-shadow:0 6px 20px rgba(0,0,0,.35);min-width:170px}.rofpm[hidden]{display:none}
+.rofpm b{font-size:12px;color:var(--mute);font-weight:600;padding:2px 4px 4px}.rofpm button{text-align:left;padding:9px 10px;border-radius:8px;border:0;background:transparent;color:var(--fg);font:inherit;font-size:14px;cursor:pointer}.rofpm button:hover{background:var(--chip)}.rofpm button[data-a=del]{color:#e57373}
+.rplan{font:600 10px var(--mono);color:#4a90e2;border:1px solid #4a90e2;border-radius:5px;padding:0 4px;margin-right:2px;vertical-align:1px}
 .rlocb svg,.rzloc svg{width:16px;height:16px;fill:none;stroke:#8aa4c8;stroke-width:2;stroke-linecap:round}.rlocb svg .f,.rzloc svg .f{fill:#8aa4c8;stroke:none}.rlocb.on svg,.rzloc svg{stroke:#4a90e2}.rlocb.on svg .f,.rzloc svg .f{fill:#4a90e2}
 .rlive{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px 14px;border-top:1px solid var(--line);margin-top:8px}.rlive[hidden]{display:none}.rlive>div{min-width:0}.rlive .l{display:block;font-size:11px;letter-spacing:.5px;text-transform:uppercase;color:var(--mute);margin-bottom:2px}
 .rlive b{font:700 19px var(--mono);color:var(--fg)}.rlive i{font:500 12px var(--mono);font-style:normal;color:var(--mute);margin-left:4px}.rlive small{display:block;font:11px var(--mono);color:var(--mute);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rlive .rlmsg{grid-column:1/-1;font-size:13px;color:var(--mute)}
@@ -274,6 +280,7 @@ input[type=search]::-webkit-search-cancel-button:hover{opacity:1}
 .rtk{position:relative;height:16px;margin-top:4px;font:12px var(--mono);color:var(--mute)}.rtk span{position:absolute;top:0}.rtk span.m{transform:translateX(-50%)}.rloc{margin-top:1px;font-size:11px}.rloc b{font-weight:600;color:var(--fg)}
 .rnomap{padding:22px;text-align:center;font:700 15px var(--mono);color:var(--mute)}
 .rdist{display:flex;justify-content:space-between;align-items:baseline;padding:10px 14px;border-top:1px solid var(--line);font-size:14px}.rdist .l{color:var(--mute)}.rdist b{color:var(--accent);font:700 16px var(--mono)}.rdist span span{color:var(--mute)}
+.rdist>span{white-space:nowrap}.rdist{gap:8px}@media (max-width:460px){.rdist{font-size:13px}.rdist b{font-size:15px}.rdist #rdv>span:not(.rplan){display:none}}
 .blkbox{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 14px;display:block;line-height:1.5}
 .oic{width:30px;height:30px;flex:none;border-radius:9px;background:color-mix(in srgb,var(--accent) 22%,var(--card));color:var(--accent);display:flex;align-items:center;justify-content:center;align-self:center}.oic svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #orphb{align-items:center;gap:12px}#orphb>.oic{flex:0 0 30px;width:30px}#orphb>span:last-child{flex:1;min-width:0}
@@ -382,7 +389,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v144'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v145'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -901,7 +908,7 @@ function editFlight(id){
     <label>Açıklama<textarea id="f_rem">${esc(f.rem)}</textarea></label>
     <button class="btn" type="submit">Kaydet</button>
     ${ex?'<button class="btn danger" type="button" id="del">Uçuşu sil</button>':''}
-    <div class="rcard" id="rcard" hidden><button type="button" class="rlocb" id="rlocb" title="Canlı konum" aria-label="Canlı konum"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2" class="f"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button><div class="rmap" id="rmap"></div><div class="rtl" id="rtl"></div><div class="rlive" id="rlive" hidden></div><div class="rdist"><span class="l" id="rdn">Mesafe</span><span id="rdv"></span></div></div>
+    <div class="rcard" id="rcard" hidden><button type="button" class="rofpb" id="rofpb" title="Uçuş planı tara (rota)" aria-label="Uçuş planı tara"><svg viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M4 16v3a1 1 0 0 0 1 1h3M16 20h3a1 1 0 0 0 1-1v-3M7 12h10"/></svg><span class="ok">✓</span></button><input type="file" id="rofpi" accept="application/pdf,.pdf" hidden><div class="rofpm" id="rofpm" hidden><b>Plan rotası yüklü</b><button type="button" data-a="new">Yeni plan tara</button><button type="button" data-a="del">Planı kaldır</button></div><button type="button" class="rlocb" id="rlocb" title="Canlı konum" aria-label="Canlı konum"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2" class="f"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button><div class="rmap" id="rmap"></div><div class="rtl" id="rtl"></div><div class="rlive" id="rlive" hidden></div><div class="rdist"><span class="l" id="rdn">Mesafe</span><span id="rdv"></span></div></div>
   </form>`;
   const tSel=$('#f_type'), isSim=()=>tSel.value==='SIM';
   const updNight=()=>{const el=$('#nightl');if(!el)return;const r=isSim()?null:nightOf({date:$('#f_date').value,off:$('#f_off').value,on:$('#f_on').value,dep:$('#f_dep').value,arr:$('#f_arr').value});
@@ -928,17 +935,32 @@ function editFlight(id){
   /* Rota kartı: iki meydan arasındaki büyük daire, küçük bölge haritası; mesafe deniz mili ve km */
   {let tok=0;const upd=async()=>{const my=++tok,G=apGeoMap(),a=($('#f_dep').value||'').trim().toUpperCase(),b=($('#f_arr').value||'').trim().toUpperCase(),card=$('#rcard');
       if(!card)return;if(!G[a]||!G[b]||a===b){card.hidden=true;return}
-      const km=gcKm(G[a],G[b]);$('#rdv').innerHTML=`<b class="num">${Math.round(km/1.852).toLocaleString('tr-TR')} nm</b> <span>· ${Math.round(km).toLocaleString('tr-TR')} km</span>`;card.hidden=false;
+      const RT=mkRoute(G[a],G[b],rteGet(f.rte,a,b)),km=RT.km;$('#rdv').innerHTML=`${RT.gc?'':'<span class="rplan">plan</span> '}<b class="num">${Math.round(km/1.852).toLocaleString('tr-TR')} nm</b> <span>· ${Math.round(km).toLocaleString('tr-TR')} km</span>`;card.hidden=false;
+      const ob=$('#rofpb');ob.classList.toggle('on',!RT.gc);ob.title=RT.gc?'Uçuş planı tara (rota)':'Plan rotası yüklü';
       const dt=$('#f_date').value,o=toMin($('#f_off').value),n=toMin($('#f_on').value),dur=o!=null&&n!=null?blockOf($('#f_off').value,$('#f_on').value):0;
-      const tm=dt&&dur?{t0:Date.parse(dt+'T00:00:00Z')+o*6e4,dur}:null,tl=routeDayNight(G[a],G[b],tm);
-      $('#rtl').innerHTML=tl?tl.bar:'';{const no=tl&&nightOf({date:dt,off:$('#f_off').value,on:$('#f_on').value,dep:a,arr:b}),ng=no?no.n:tl?tl.night:0;$('#rdn').textContent=tl?`Gece ${hm(ng)} · Gündüz ${hm(tm.dur-ng)}`:'Mesafe'}
+      const tm=dt&&dur?{t0:Date.parse(dt+'T00:00:00Z')+o*6e4,dur}:null,tl=routeDayNight(G[a],G[b],tm,RT);
+      $('#rtl').innerHTML=tl?tl.bar:'';{const no=tl&&nightOf({date:dt,off:$('#f_off').value,on:$('#f_on').value,dep:a,arr:b,rte:f.rte}),ng=no?no.n:tl?tl.night:0;$('#rdn').textContent=tl?`Gece ${hm(ng)} · Gündüz ${hm(tm.dur-ng)}`:'Mesafe'}
       const rtl=$('#rtl'),lb=$('#rlocb'),lv=$('#rlive'),A=G[a],B=G[b];nowMark(rtl,tm);
       if(tm){const now=Date.now();if(now>tm.t0-90*6e4&&now<tm.t0+tm.dur*6e4+60*6e4)liveStart()}
-      if(!card._sub){card._sub=()=>{if(!card.isConnected){LIVE.subs.delete(card._sub);clearInterval(card._nt);liveGC();return}const c=card._ctx;if(!c)return;const bx=$('#rmap');bx._liveDraw&&bx._liveDraw();liveInfo($('#rlive'),c.A,c.B);$('#rlocb').classList.toggle('on',LIVE.watch!=null)};LIVE.subs.add(card._sub);
+      if(!card._sub){card._sub=()=>{if(!card.isConnected){LIVE.subs.delete(card._sub);clearInterval(card._nt);liveGC();return}const c=card._ctx;if(!c)return;const bx=$('#rmap');bx._liveDraw&&bx._liveDraw();liveInfo($('#rlive'),c.RT);$('#rlocb').classList.toggle('on',LIVE.watch!=null)};LIVE.subs.add(card._sub);
         card._nt=setInterval(()=>{if(!card.isConnected){clearInterval(card._nt);return}card._ctx&&nowMark($('#rtl'),card._ctx.tm)},30000)}
-      card._ctx={A,B,tm};lb.onclick=e=>{e.stopPropagation();liveStart()};lb.classList.toggle('on',LIVE.watch!=null);liveInfo(lv,A,B);
-      const box=$('#rmap');box.onclick=openRouteZoom;try{const world=await loadWorld();if(my!==tok)return;drawRoute(box,world,a,b,G,tl)}catch{if(my===tok)box.innerHTML=`<div class="rnomap">${esc(a)} → ${esc(b)}</div>`}};
-    ['#f_dep','#f_arr','#f_date','#f_off','#f_on'].forEach(s=>{const e=$(s);if(e){e.addEventListener('input',()=>setTimeout(upd,0));e.addEventListener('change',()=>setTimeout(upd,0))}});upd()}
+      card._ctx={A,B,tm,RT};lb.onclick=e=>{e.stopPropagation();liveStart()};lb.classList.toggle('on',LIVE.watch!=null);liveInfo(lv,RT);
+      const box=$('#rmap');box.onclick=openRouteZoom;try{const world=await loadWorld();if(my!==tok)return;drawRoute(box,world,a,b,G,tl,{R:RT})}catch{if(my===tok)box.innerHTML=`<div class="rnomap">${esc(a)} → ${esc(b)}</div>`}};
+    ['#f_dep','#f_arr','#f_date','#f_off','#f_on'].forEach(s=>{const e=$(s);if(e){e.addEventListener('input',()=>setTimeout(upd,0));e.addEventListener('change',()=>setTimeout(upd,0))}});upd();
+    /* Uçuş planı (OFP PDF) tara: rota plan noktalarından çizilir, gece/gündüz ve gün doğumu/batımı bu rotaya göre hesaplanır */
+    const ob=$('#rofpb'),oi=$('#rofpi'),om=$('#rofpm');
+    const pick=()=>{om.hidden=true;oi.value='';oi.click()};
+    ob.onclick=e=>{e.stopPropagation();if(f.rte&&!ob.classList.contains('busy')){om.hidden=!om.hidden;return}pick()};
+    om.onclick=e=>e.stopPropagation();om.querySelector('[data-a=new]').onclick=pick;
+    om.querySelector('[data-a=del]').onclick=()=>{om.hidden=true;delete f.rte;nightCache.clear();upd();toast('Plan rotası kaldırıldı · kaydetmeyi unutma')};
+    document.addEventListener('click',()=>{if(om.isConnected)om.hidden=true});
+    oi.onchange=async()=>{const file=oi.files[0];if(!file)return;if(!isPdf(file)){toast('Uçuş planını PDF olarak seç');return}
+      ob.classList.add('busy');try{const r=await ofpParse(file),a=($('#f_dep').value||'').trim().toUpperCase(),b=($('#f_arr').value||'').trim().toUpperCase();
+        if(r.dep!==a||r.arr!==b){toast(`Bu plan ${r.dep}–${r.arr} için, uçuş ${a||'?'}–${b||'?'}. Rota eklenmedi`);return}
+        f.rte=r.str;nightCache.clear();upd();
+        const M={JAN:'01',FEB:'02',MAR:'03',APR:'04',MAY:'05',JUN:'06',JUL:'07',AUG:'08',SEP:'09',OCT:'10',NOV:'11',DEC:'12'},dm=r.date&&r.date.match(/^(\d{2})([A-Z]{3})(\d{2})$/),pd=dm?`20${dm[3]}-${M[dm[2]]}-${dm[1]}`:'';
+        toast(`Plan rotası eklendi · ${r.pts.length} nokta${pd&&pd!==$('#f_date').value?' · plan tarihi farklı ('+pd.split('-').reverse().join('.')+')':''} · kaydetmeyi unutma`)}
+      catch(err){toast(err&&err.message&&/bulunamad|indirilemedi/.test(err.message)?err.message:'Uçuş planı okunamadı')}finally{ob.classList.remove('busy')}}}
   const shot=$('#shot'),sb=$('#scan');sb.onclick=()=>fileSheet('Resimden tarat','Check-In / CrewApp ekran görüntüsü ya da görev ekranı','#shotg','#shotc','#shot');
   const runScan=async file=>{
     if(isPdf(file)){await importRoster(file);return}
@@ -2162,8 +2184,33 @@ function locTime(ms,tz){if(!tz)return null;try{const p={};new Intl.DateTimeForma
   const off=Math.round((Date.UTC(+p.year,+p.month-1,+p.day,+p.hour,+p.minute)-Math.floor(ms/6e4)*6e4)/6e4),a=Math.abs(off),hm=Math.floor(a/60)+(a%60?':'+String(a%60).padStart(2,'0'):'');
   return {t:p.hour+':'+p.minute,o:off?'UTC'+(off<0?'−':'+')+hm:'UTC'}}catch(e){return null}}
 /* Rota boyunca gece/gündüz (programın gece hesabıyla aynı: güneş ufkun 6° altı = gece) */
-function routeDayNight(p,q,tm){if(!tm||!p||!q)return null;const N=Math.max(60,Math.min(400,Math.round(tm.dur/2))),pts=[];
-  for(let i=0;i<=N;i++){const f=i/N,pos=gcPoint(p,q,f),t=tm.t0+f*tm.dur*6e4;pts.push({f,lo:pos.lo,la:pos.la,t,nt:sunElev(t,pos.la,pos.lo)<NIGHT_EL})}
+/* ---- rota modeli: uçuş planı (OFP) noktaları varsa onlar, yoksa iki meydan arası büyük daire.
+   pos(t): uçuşun t (0–1) anındaki yer. Plan noktalarının zamanı nav log'daki kalan süreden gelir. */
+function rteGet(s,a,b){if(!s)return null;const i=s.indexOf('|');if(i<0||s.slice(0,i)!==a+'-'+b)return null;
+  const w=s.slice(i+1).split(';').map(x=>{const[la,lo,t]=x.split(',').map(Number);return{la,lo,t:t/1000}}).filter(x=>isFinite(x.la)&&isFinite(x.lo)&&isFinite(x.t));return w.length>1?w:null}
+function mkRoute(p,q,w){if(!w)return{gc:true,pos:t=>gcPoint(p,q,t),line:[[p.lo,p.la],[q.lo,q.la]],km:gcKm(p,q)};
+  const W=[{la:p.la,lo:p.lo,t:0},...w.filter(x=>x.t>0&&x.t<1),{la:q.la,lo:q.lo,t:1}];let km=0;for(let i=1;i<W.length;i++)km+=gcKm(W[i-1],W[i]);
+  return{gc:false,n:w.length,km,line:W.map(x=>[x.lo,x.la]),pos:t=>{let i=0;while(i<W.length-2&&W[i+1].t<t)i++;const a=W[i],b=W[i+1],d=b.t-a.t;return gcPoint(a,b,d>0?Math.min(1,Math.max(0,(t-a.t)/d)):0)}}}
+/* THY OFP (Self Briefing PDF): başlıktan kalkış/varış, nav log'dan her noktanın enlem-boylamı ve kalan süresi */
+async function ofpParse(file){const pdfjs=await loadPdfjs(),doc=await pdfjs.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;
+  let dep='',arr='',date='',T=null;const w=[];let done=false;
+  const ll=(d,m,t,neg)=>(+d+(+(m+'.'+t))/60)*(neg?-1:1);
+  for(let pn=1;pn<=Math.min(doc.numPages,60)&&!done;pn++){const pg=await doc.getPage(pn),tc=await pg.getTextContent(),rows=new Map();
+    for(const it of tc.items){const s=it.str||'';if(!s.trim())continue;const y=Math.round(it.transform[5]/2);let r=rows.get(y);if(!r)rows.set(y,r=[]);r.push([it.transform[4],s])}
+    const lines=[...rows.entries()].sort((a,b)=>b[0]-a[0]).map(([,r])=>r.sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join(' ').replace(/\s+/g,' ').trim());
+    for(let i=0;i<lines.length&&!done;i++){const L=lines[i];
+      if(!dep){const m=L.match(/\b[A-Z]{4}\/([A-Z]{3})\s+\d{4}\/[PM]\d/);if(m){for(let k=i+1;k<Math.min(lines.length,i+4);k++){const n=lines[k].match(/\b[A-Z]{4}\/([A-Z]{3})\b/);if(n&&n[1]!==m[1]){dep=m[1];arr=n[1];break}}}const d=L.match(/\b(\d{2}[A-Z]{3}\d{2})\(/);if(d&&!date)date=d[1]}
+      const c=L.match(/\b([NS])(\d{2})(\d{2})(\d)([EW])(\d{3})(\d{2})(\d)\b/);if(!c||!dep)continue;
+      const nums=L.slice(c.index+c[0].length).match(/\b\d{1,4}\b/g)||[],remt=nums.length?nums[nums.length-1]:null;if(!remt||remt.length!==4)continue;
+      const rm=+remt.slice(0,2)*60+ +remt.slice(2);
+      if(T==null){const l2=(lines[i-1]||'').match(/\b(\d{3,4})\s+(\d{4})\s+\d{3,7}\s*$/);T=l2?rm+(+l2[2].slice(0,2)*60+ +l2[2].slice(2)):rm}
+      const la=ll(c[2],c[3],c[4],c[1]==='S'),lo=ll(c[6],c[7],c[8],c[5]==='W');
+      if(w.length&&rm>w[w.length-1].rm)continue;w.push({la,lo,rm});if(rm===0)done=true}}
+  if(!dep||!arr||w.length<2||!T)throw new Error('Bu dosyada uçuş planı rotası bulunamadı');
+  const pts=w.map(x=>({la:x.la,lo:x.lo,t:Math.max(0,Math.min(1,1-x.rm/T))}));
+  return{dep,arr,date,trip:T,pts,str:dep+'-'+arr+'|'+pts.map(x=>x.la.toFixed(3)+','+x.lo.toFixed(3)+','+Math.round(x.t*1000)).join(';')}}
+function routeDayNight(p,q,tm,RT){if(!tm||!p||!q)return null;RT=RT||mkRoute(p,q);const N=Math.max(60,Math.min(400,Math.round(tm.dur/2))),pts=[];
+  for(let i=0;i<=N;i++){const f=i/N,pos=RT.pos(f),t=tm.t0+f*tm.dur*6e4;pts.push({f,lo:pos.lo,la:pos.la,t,nt:sunElev(t,pos.la,pos.lo)<NIGHT_EL})}
   const runs=[];for(const pt of pts){const r=runs[runs.length-1];if(r&&r.nt===pt.nt)r.pts.push(pt);else{if(r)r.pts.push(pt);runs.push({nt:pt.nt,pts:[pt]})}}
   const ev=[];for(let i=1;i<runs.length;i++){const pt=runs[i].pts[0];ev.push({up:!runs[i].nt,lo:pt.lo,la:pt.la,t:pt.t,f:pt.f})}
   let night=0;for(const x of runs)if(x.nt)night+=(x.pts[x.pts.length-1].f-x.pts[0].f)*tm.dur;night=Math.round(night);
@@ -2188,10 +2235,11 @@ function liveStart(){if(LIVE.watch!=null)return;if(!navigator.geolocation){LIVE.
     LIVE.err=null;LIVE.pos=pt;liveEmit()},e=>{LIVE.err=e.code;liveEmit()},{enableHighAccuracy:true,maximumAge:5000,timeout:120000});liveEmit()}
 function liveGC(){if(!LIVE.subs.size&&LIVE.watch!=null){navigator.geolocation.clearWatch(LIVE.watch);LIVE.watch=null}}
 /* rotada nerede: en yakın nokta (0–1) ve rotaya uzaklık */
-function liveOnRoute(A,B){const P=LIVE.pos;if(!P)return null;let best=1e9,bf=0;for(let i=0;i<=200;i++){const q=gcPoint(A,B,i/200),d=gcKm(q,P);if(d<best){best=d;bf=i/200}}return{f:bf,off:best,on:best<Math.max(150,gcKm(A,B)*.08)}}
+function liveOnRoute(RT){const P=LIVE.pos;if(!P)return null;let best=1e9,bf=0;for(let i=0;i<=300;i++){const q=RT.pos(i/300),d=gcKm(q,P);if(d<best){best=d;bf=i/300}}
+  let rem=0,pr=P;for(let i=Math.ceil(bf*300);i<=300;i++){const q=RT.pos(i/300);rem+=gcKm(pr,q);pr=q}return{f:bf,off:best,rem,on:best<Math.max(150,RT.km*.08)}}
 /* harita katmanı: kalan rota kesik, doğruluk halkası, yönü gösteren uçak */
-function drawLive(g,proj,A,B,vis){g.selectAll('*').remove();if(Array.isArray(A))A={lo:A[0],la:A[1]};if(Array.isArray(B))B={lo:B[0],la:B[1]};const P=LIVE.pos;if(!P)return;const p=[P.lo,P.la];if(vis&&!vis(p))return;const path=d3.geoPath(proj);
-  const r=liveOnRoute(A,B);if(r&&r.on&&r.f<1){const co=[p];for(let i=Math.ceil(r.f*60);i<=60;i++){const q=gcPoint(A,B,i/60);co.push([q.lo,q.la])}const gj={type:'LineString',coordinates:co};
+function drawLive(g,proj,RT,vis){g.selectAll('*').remove();const B=RT.pos(1);const P=LIVE.pos;if(!P)return;const p=[P.lo,P.la];if(vis&&!vis(p))return;const path=d3.geoPath(proj);
+  const r=liveOnRoute(RT);if(r&&r.on&&r.f<1){const co=[p];for(let i=Math.ceil(r.f*120);i<=120;i++){const q=RT.pos(i/120);co.push([q.lo,q.la])}const gj={type:'LineString',coordinates:co};
     g.append('path').attr('class','rremd').attr('d',path(gj));g.append('path').attr('class','rrem').attr('d',path(gj))}
   const [x,y]=proj(p);if(!isFinite(x))return;
   if(P.acc>300)g.append('path').attr('class','racc').attr('d',path(d3.geoCircle().center(p).radius(Math.min(5,P.acc/111320))()));
@@ -2204,21 +2252,21 @@ function nowMark(rtl,tm){rtl.querySelectorAll('.rnow,.rtk .now').forEach(n=>n.re
   const tk=rtl.querySelector('.rtk');if(tk){tk.querySelectorAll('span').forEach(s=>{const l=parseFloat(s.style.left);if(s.classList.contains('m')&&Math.abs(l/100-f)<.16)s.style.visibility='hidden'});
     const s=document.createElement('span');s.className='m now';s.style.left=`${(Math.min(.9,Math.max(.1,f))*100).toFixed(1)}%`;s.textContent='şimdi '+new Date(now).toISOString().slice(11,16);tk.appendChild(s)}}
 /* alt bilgi satırı */
-function liveInfo(el,A,B){const P=LIVE.pos;if(!P&&LIVE.err==null&&LIVE.watch==null){el.hidden=true;return}el.hidden=false;
+function liveInfo(el,RT){const B=RT.pos(1);const P=LIVE.pos;if(!P&&LIVE.err==null&&LIVE.watch==null){el.hidden=true;return}el.hidden=false;
   if(!P){el.innerHTML=`<div class="rlmsg">${LIVE.err===1?'Konum izni verilmedi. Tarayıcı ayarlarından konuma izin ver.':LIVE.err!=null?'Konum alınamıyor. Uçakta GPS sinyali için telefonu pencereye yakın tut.':'Konum aranıyor…'}</div>`;return}
-  const kt=P.spd!=null?Math.round(P.spd*1.94384):null,ft=P.alt!=null?Math.round(P.alt*3.28084):null,rem=gcKm(P,B)/1.852,eta=kt>40?new Date(Date.now()+rem/kt*36e5).toISOString().slice(11,16):null;
+  const kt=P.spd!=null?Math.round(P.spd*1.94384):null,ft=P.alt!=null?Math.round(P.alt*3.28084):null,rr=liveOnRoute(RT),rem=(rr&&rr.on?rr.rem:gcKm(P,B))/1.852,eta=kt>40?new Date(Date.now()+rem/kt*36e5).toISOString().slice(11,16):null;
   el.innerHTML=`<div><span class="l">Yer hızı</span><b>${kt!=null?kt:'—'}</b><i>kt</i></div><div><span class="l">İrtifa</span><b>${ft!=null&&ft>1500?'FL'+String(Math.round(ft/100)).padStart(3,'0'):ft!=null?ft.toLocaleString('tr-TR'):'—'}</b>${ft!=null?`<small>${ft.toLocaleString('tr-TR')} ft GPS</small>`:''}</div><div><span class="l">Kalan</span><b>${Math.round(rem).toLocaleString('tr-TR')}</b><i>nm</i>${eta?`<small>tahmini varış ${eta} UTC</small>`:''}</div>`}
 let rmTimer=null;
 const AP_CAPS='LHR,51.47,-0.45,1;CDG,49.01,2.55,1;BER,52.37,13.50,1;MAD,40.47,-3.56,1;FCO,41.80,12.25,1;SVO,55.97,37.41,1;ESB,40.13,32.99,1;CAI,30.12,31.41,1;RUH,24.96,46.70,1;AUH,24.43,54.65,1;IKA,35.42,51.15,1;DEL,28.56,77.10,1;PEK,40.08,116.58,1;HND,35.55,139.78,1;ICN,37.46,126.44,1;BKK,13.69,100.75,1;SIN,1.36,103.99,1;CGK,-6.13,106.66,1;CBR,-35.31,149.19,1;WLG,-41.33,174.81,2;IAD,38.95,-77.46,1;YOW,45.32,-75.67,1;MEX,19.44,-99.07,1;BSB,-15.87,-47.92,1;EZE,-34.82,-58.54,1;SCL,-33.39,-70.79,1;BOG,4.70,-74.15,1;LIM,-12.02,-77.11,1;PRY,-25.65,28.22,1;ABV,9.01,7.26,1;NBO,-1.32,36.93,1;ADD,8.98,38.80,1;ALG,36.69,3.22,1;RBA,34.05,-6.75,2;TUN,36.85,10.23,2;TIP,32.66,13.16,2;KRT,15.59,32.55,2;AMS,52.31,4.76,1;BRU,50.90,4.48,2;LUX,49.63,6.21,3;BRN,46.91,7.50,3;VIE,48.11,16.57,2;PRG,50.10,14.26,2;WAW,52.17,20.97,1;BUD,47.44,19.26,2;BTS,48.17,17.21,3;LJU,46.22,14.46,3;ZAG,45.74,16.07,3;BEG,44.82,20.31,2;SJJ,43.82,18.33,3;TGD,42.36,19.25,3;TIA,41.41,19.72,3;SKP,41.96,21.62,3;PRN,42.57,21.04,3;SOF,42.70,23.41,2;OTP,44.57,26.08,2;KIV,46.93,28.93,3;KBP,50.35,30.89,1;MSQ,53.88,28.03,2;VNO,54.63,25.29,3;RIX,56.92,23.97,3;TLL,59.41,24.83,3;HEL,60.32,24.96,2;ARN,59.65,17.92,2;OSL,60.20,11.08,2;CPH,55.62,12.66,2;KEF,63.99,-22.62,3;DUB,53.42,-6.27,2;LIS,38.77,-9.13,2;ATH,37.94,23.94,2;MLA,35.86,14.48,3;LCA,34.88,33.62,3;TBS,41.67,44.95,2;EVN,40.15,44.40,2;GYD,40.47,50.05,2;TLV,32.01,34.89,2;AMM,31.72,35.99,2;BEY,33.82,35.49,2;DAM,33.41,36.52,2;BGW,33.26,44.23,2;KWI,29.24,47.97,2;BAH,26.27,50.63,3;DOH,25.27,51.61,2;MCT,23.59,58.28,2;SAH,15.48,44.22,3;KBL,34.57,69.21,2;ISB,33.55,72.83,2;TAS,41.26,69.28,2;ASB,37.99,58.36,3;DYU,38.54,68.83,3;FRU,43.06,74.48,3;NQZ,51.02,71.47,2;ULN,47.84,106.77,2;KTM,27.70,85.36,2;DAC,23.84,90.40,2;CMB,7.18,79.88,3;MLE,4.19,73.53,3;PBH,27.40,89.42,3;RGN,16.91,96.13,3;NYT,19.62,96.20,3;HAN,21.22,105.81,2;VTE,17.99,102.56,3;PNH,11.55,104.84,3;KUL,2.75,101.71,2;MNL,14.51,121.02,1;TPE,25.08,121.23,3;FNJ,39.22,125.67,3;BWN,4.94,114.93,3;DIL,-8.55,125.53,3;POM,-9.44,147.22,3;NAN,-17.76,177.44,3;SUV,-18.04,178.56,3;ACC,5.61,-0.17,2;ABJ,5.26,-3.93,3;DSS,14.67,-17.07,2;BKO,12.53,-7.95,3;OUA,12.35,-1.51,3;NIM,13.48,2.18,3;NDJ,12.13,15.03,3;NKC,18.31,-15.97,3;BJL,13.34,-16.65,3;CKY,9.58,-13.61,3;FNA,8.62,-13.20,3;ROB,6.23,-10.36,3;LFW,6.17,1.25,3;COO,6.36,2.38,3;NSI,3.72,11.55,3;LBV,0.46,9.41,3;SSG,3.76,8.71,3;BZV,-4.25,15.25,3;FIH,-4.39,15.44,2;BGF,4.40,18.52,3;LAD,-8.86,13.23,2;WDH,-22.48,17.47,3;GBE,-24.56,25.92,3;HRE,-17.93,31.09,3;LUN,-15.33,28.45,3;LLW,-13.79,33.78,3;MPM,-25.92,32.57,3;DAR,-6.88,39.20,3;DOD,-6.17,35.75,3;EBB,0.04,32.44,2;KGL,-1.97,30.14,3;BJM,-3.32,29.32,3;JUB,4.87,31.60,3;ASM,15.29,38.91,3;JIB,11.55,43.16,3;MGQ,2.01,45.30,3;TNR,-18.80,47.48,3;MRU,-20.43,57.68,3;SEZ,-4.67,55.52,3;HAV,22.99,-82.41,2;KIN,17.94,-76.79,3;SDQ,18.43,-69.67,3;PAP,18.58,-72.29,3;PTY,9.07,-79.38,2;SJO,9.99,-84.21,3;MGA,12.14,-86.17,3;TGU,14.06,-87.22,3;SAL,13.44,-89.06,3;GUA,14.58,-90.53,3;BZE,17.54,-88.31,3;CCS,10.60,-66.99,2;UIO,-0.13,-78.36,2;LPB,-16.51,-68.19,2;ASU,-25.24,-57.52,3;MVD,-34.84,-56.03,2;GEO,6.50,-58.25,3;PBM,5.45,-55.19,3;NAS,25.04,-77.47,3;POS,10.60,-61.34,3;BGI,13.07,-59.49,3';
 let apCaps=null;const capList=()=>apCaps||(apCaps=AP_CAPS.split(';').map(s=>{const[c,la,lo,t]=s.split(',');return{c,la:+la,lo:+lo,t:+t}}));
-function drawRoute(box,world,a,b,G,tl,opt){opt=opt||{};box._args=[world,a,b,G,tl];const W=box.clientWidth||340,H=opt.H||Math.round(Math.min(220,Math.max(150,W*.5)));
+function drawRoute(box,world,a,b,G,tl,opt){opt=opt||{};const RT=opt.R||mkRoute(G[a],G[b]);box._args=[world,a,b,G,tl,RT];const W=box.clientWidth||340,H=opt.H||Math.round(Math.min(220,Math.max(150,W*.5)));
   if(!rmFeats)rmFeats=topojson.feature(world,world.objects.countries).features.filter(f=>f.id!=='010');
-  const A=[G[a].lo,G[a].la],B=[G[b].lo,G[b].la],line={type:'LineString',coordinates:[A,B]};
+  const A=[G[a].lo,G[a].la],B=[G[b].lo,G[b].la],line={type:'LineString',coordinates:RT.line};
   /* rotanın ortasına göre döndürülmüş harita: kutup üzerinden giden uzun hatlar (IST–SFO gibi) da düzgün görünür.
      Çevresine rota uzunluğuyla orantılı pay: kısa hatta bölge, uzun hatta kıta görünür */
-  const ip=d3.geoInterpolate(A,B),mid=ip(.5),ang=d3.geoDistance(A,B)*180/Math.PI;
+  const ip=t=>{const q=RT.pos(t);return[q.lo,q.la]},mid=d3.geoInterpolate(A,B)(.5),ang=d3.geoDistance(A,B)*180/Math.PI;
   const ring=d3.geoCircle().center(mid).radius(Math.max(2.5,ang*.27))().coordinates[0];
-  const fitPts={type:'MultiPoint',coordinates:[...Array.from({length:21},(_,i)=>ip(i/20)),...ring]};
+  const fitPts={type:'MultiPoint',coordinates:[...Array.from({length:41},(_,i)=>ip(i/40)),...ring]};
   const proj=d3.geoAzimuthalEquidistant().rotate([-mid[0],-mid[1]]).fitExtent([[44,26],[W-44,H-22]],fitPts),path=d3.geoPath(proj);
   box.innerHTML='';let svg=d3.select(box).append('svg').attr('viewBox',`0 0 ${W} ${H}`).attr('role','img').attr('aria-label',`${a} – ${b} rota haritası`);
   svg.append('rect').attr('width',W).attr('height',H).attr('class','rsea');
@@ -2230,7 +2278,7 @@ function drawRoute(box,world,a,b,G,tl,opt){opt=opt||{};box._args=[world,a,b,G,tl
     nightG.append('path').datum(d3.geoCircle().center([s.lo+180,-s.la]).radius(84)()).attr('class','rnight2').attr('d',path)};
   drawNight();clearInterval(box._rt);box._rt=setInterval(()=>{if(!box.isConnected){clearInterval(box._rt);return}drawNight()},60000);
   /* başkent havalimanları: küçük kartta rotaya yakın olanlar, tam ekranda yakınlaştırdıkça artanlar */
-  const capG=svg.append('g').attr('class','rcaps'),caps=[];{const km=gcKm(G[a],G[b]),near=Math.max(250,km*.14),samp=Array.from({length:41},(_,i)=>gcPoint(G[a],G[b],i/40));
+  const capG=svg.append('g').attr('class','rcaps'),caps=[];{const km=gcKm(G[a],G[b]),near=Math.max(250,km*.14),samp=Array.from({length:41},(_,i)=>RT.pos(i/40));
     for(const c of capList()){if(c.c===a||c.c===b)continue;const d=Math.min(...samp.map(s=>gcKm(s,c)));if(!opt.zoom&&d>near)continue;if(d>9000)continue;
       const [x,y]=proj([c.lo,c.la]);if(!opt.zoom&&(x<4||x>W-4||y<4||y>H-4))continue;
       const g=capG.append('g').attr('class','rcap rpin').attr('data-ax',x).attr('data-ay',y);g.append('circle').attr('cx',x).attr('cy',y).attr('r',2.2);g.append('text').attr('x',x+5).attr('y',y+3.5).text(c.c);
@@ -2251,28 +2299,28 @@ function drawRoute(box,world,a,b,G,tl,opt){opt=opt||{};box._args=[world,a,b,G,tl
       let ok=c.t<=lim&&shown<maxN&&!fixed.some(f=>{const fx=t?t.applyX(f[0]):f[0],fy=t?t.applyY(f[1]):f[1];return Math.abs(fx-sx-12)<34&&Math.abs(fy-sy)<14})&&!put.some(p=>Math.abs(p[0]-sx)<30&&Math.abs(p[1]-sy)<12);
       if(ok){put.push([sx,sy]);shown++}c.n.style.display=ok?'':'none'}};
   declutter(null);
-  {const lg=svg.append('g').attr('class','rlivel');box._liveDraw=()=>drawLive(lg,proj,A,B);box._liveDraw()}
+  {const lg=svg.append('g').attr('class','rlivel');box._liveDraw=()=>drawLive(lg,proj,RT);box._liveDraw()}
   if(opt.zoom){const pins=svg.selectAll('.rpin').nodes().map(n=>[n,+n.dataset.ax,+n.dataset.ay]);
     const z=d3.zoom().scaleExtent([Math.min(1,Math.min(W,H)/(2*Math.PI*proj.scale())*1.08),60]).translateExtent([[-W*8,-H*8],[W*9,H*9]]).on('zoom',ev=>{const t=ev.transform;svg.attr('transform',t);
       for(const [n,x,y] of pins)n.setAttribute('transform',`translate(${x} ${y}) scale(${1/t.k}) translate(${-x} ${-y})`);declutter(t)});
     svg0.call(z);box._z=z;box._svg=svg0}}
 /* rota haritasını tam ekran aç: iki parmakla / tekerlekle yakınlaştır, sürükle */
-function openRouteZoom(){const src=$('#rmap');if(!src||!src._args)return;const [world,a,b,G,tl]=src._args;
+function openRouteZoom(){const src=$('#rmap');if(!src||!src._args)return;const [world,a,b,G,tl,RT]=src._args;
   const ov=document.createElement('div');ov.className='rzov';ov.innerHTML=`<div class="rzhd"><b>${esc(a)} → ${esc(b)}</b><button class="rzbt rzloc" data-z="loc" aria-label="Konumuma git"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2" class="f"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button><button class="rzbt" data-z="1" aria-label="Yakınlaştır">+</button><button class="rzbt" data-z="-1" aria-label="Uzaklaştır">−</button><button class="rzbt" data-z="0" aria-label="Sıfırla">⟲</button><button class="rzbt rzx" aria-label="Kapat">×</button></div><div class="rzmap"></div>${$('#rtl').innerHTML?`<div class="rztl">${$('#rtl').innerHTML}</div>`:''}`;
   document.body.appendChild(ov);const box=ov.querySelector('.rzmap');
   const close=()=>{clearInterval(box._rt);ov.remove();document.removeEventListener('keydown',kd);window.removeEventListener('popstate',pop)};
   const kd=e=>{if(e.key==='Escape')history.back()};const pop=()=>close();
   history.pushState({...(history.state||{}),rz:1},'');window.addEventListener('popstate',pop);document.addEventListener('keydown',kd);
   ov.querySelector('.rzx').onclick=()=>history.back();
-  const gl=drawGlobe(box,world,a,b,G,tl);
+  const gl=drawGlobe(box,world,a,b,G,tl,RT);
   ov.querySelectorAll('[data-z]').forEach(bt=>bt.onclick=()=>{if(bt.dataset.z==='loc'){gl.goLive();return}const k=+bt.dataset.z;if(k)gl.zoomBy(k>0?1.8:1/1.8);else gl.reset()})}
 /* tam ekran: döndürülebilir dünya küresi. Tek parmak/fare ile çevir, iki parmak/tekerlek ile yakınlaştır */
-function drawGlobe(box,world,a,b,G,tl){const W=box.clientWidth||360,H=box.clientHeight||600;
+function drawGlobe(box,world,a,b,G,tl,RT){RT=RT||mkRoute(G[a],G[b]);const W=box.clientWidth||360,H=box.clientHeight||600;
   if(!rmFeats)rmFeats=topojson.feature(world,world.objects.countries).features.filter(f=>f.id!=='010');
-  const A=[G[a].lo,G[a].la],B=[G[b].lo,G[b].la],ip=d3.geoInterpolate(A,B),mid=ip(.5),ang=d3.geoDistance(A,B)*180/Math.PI;
+  const A=[G[a].lo,G[a].la],B=[G[b].lo,G[b].la],ip=t=>{const q=RT.pos(t);return[q.lo,q.la]},mid=d3.geoInterpolate(A,B)(.5),ang=d3.geoDistance(A,B)*180/Math.PI;
   const ring=d3.geoCircle().center(mid).radius(Math.max(2.5,ang*.27))().coordinates[0];
   const proj=d3.geoOrthographic().rotate([-mid[0],-mid[1]]).clipAngle(90).precision(.4);
-  proj.fitExtent([[40,40],[W-40,H-40]],{type:'MultiPoint',coordinates:[...Array.from({length:21},(_,i)=>ip(i/20)),...ring]});
+  proj.fitExtent([[40,40],[W-40,H-40]],{type:'MultiPoint',coordinates:[...Array.from({length:41},(_,i)=>ip(i/40)),...ring]});
   const sMin=Math.min(W,H)/2*.9,s0=Math.max(sMin,proj.scale()),sMax=s0*60,c0=proj.translate(),r0=proj.rotate();
   proj.scale(s0).translate([W/2,H/2]);const path=d3.geoPath(proj);
   box.innerHTML='';const svg=d3.select(box).append('svg').attr('viewBox',`0 0 ${W} ${H}`).attr('role','img').attr('aria-label',`${a} – ${b} dünya küresi`);
@@ -2282,7 +2330,7 @@ function drawGlobe(box,world,a,b,G,tl){const W=box.clientWidth||360,H=box.client
   const nightG=svg.append('g');let nightD=[];const setNight=()=>{const s=subSolar(Date.now()),c=[s.lo+180,-s.la];nightD=[[90,'rnight'],[84,'rnight2']].map(([r,cl])=>({g:d3.geoCircle().center(c).radius(r)(),cl}))};setNight();
   const nightP=()=>nightG.selectAll('path').data(nightD).join('path').attr('class',d=>d.cl).attr('d',d=>path(d.g));
   clearInterval(box._rt);box._rt=setInterval(()=>{if(!box.isConnected){clearInterval(box._rt);return}setNight();nightP()},60000);
-  const lines=tl?tl.runs.map(r=>({g:{type:'LineString',coordinates:r.pts.map(p=>[p.lo,p.la])},cl:'rline'+(r.nt?' n':' d')})):[{g:{type:'LineString',coordinates:[A,B]},cl:'rline'}];
+  const lines=tl?tl.runs.map(r=>({g:{type:'LineString',coordinates:r.pts.map(p=>[p.lo,p.la])},cl:'rline'+(r.nt?' n':' d')})):[{g:{type:'LineString',coordinates:RT.line},cl:'rline'}];
   const lineP=svg.append('g').selectAll('path').data(lines).join('path').attr('class',d=>d.cl);
   const capG=svg.append('g').attr('class','rcaps');
   const caps=capList().filter(c=>c.c!==a&&c.c!==b).map(c=>{const g=capG.append('g').attr('class','rcap');g.append('circle').attr('r',2.2);g.append('text').attr('x',5).attr('y',3.5).text(c.c);return{...c,n:g.node()}});
@@ -2299,7 +2347,7 @@ function drawGlobe(box,world,a,b,G,tl){const W=box.clientWidth||360,H=box.client
     for(const c of caps){let q=null;if(c.t<=lim)q=place(c.n,[c.lo,c.la]);
       if(q&&(fixed.some(f=>Math.abs(f[0]-q[0]+12)<36&&Math.abs(f[1]-q[1])<14)||put.some(f=>Math.abs(f[0]-q[0])<30&&Math.abs(f[1]-q[1])<12)||q[0]<0||q[0]>W||q[1]<0||q[1]>H))q=null;
       if(q)put.push(q);else c.n.style.display='none'}
-    drawLive(liveG,proj,A,B,vis)};
+    drawLive(liveG,proj,RT,vis)};
   const req=()=>{if(!raf)raf=requestAnimationFrame(render)};
   render();
   const setScale=s=>{proj.scale(Math.max(sMin,Math.min(sMax,s)));req()};
@@ -2458,10 +2506,10 @@ const NIGHT_EL=-6,nightCache=new Map();
 /* {n: gece dakikası, ln: iniş gece mi} ya da hesaplanamazsa null */
 function nightOf(f){if(!f||f.sim||!f.date)return null;const a=toMin(f.off),b=toMin(f.on);if(a==null||b==null)return null;
   const G=apGeoMap(),p=G[String(f.dep||'').toUpperCase()],q=G[String(f.arr||'').toUpperCase()];if(!p||!q)return null;
-  const key=f.date+f.off+f.on+f.dep+f.arr;if(nightCache.has(key))return nightCache.get(key);
+  const key=f.date+f.off+f.on+f.dep+f.arr+(f.rte?f.rte.length+f.rte.slice(-12):'');if(nightCache.has(key))return nightCache.get(key);
   const dur=blockOf(f.off,f.on),t0=Date.parse(f.date+'T00:00:00Z')+a*6e4;if(!dur||isNaN(t0))return null;
-  const STEP=2;let n=0;
-  for(let s=0;s<dur;s+=STEP){const len=Math.min(STEP,dur-s),m=s+len/2,pos=gcPoint(p,q,m/dur);if(sunElev(t0+m*6e4,pos.la,pos.lo)<NIGHT_EL)n+=len}
+  const STEP=2;let n=0;const RT=mkRoute(p,q,rteGet(f.rte,String(f.dep).toUpperCase(),String(f.arr).toUpperCase()));
+  for(let s=0;s<dur;s+=STEP){const len=Math.min(STEP,dur-s),m=s+len/2,pos=RT.pos(m/dur);if(sunElev(t0+m*6e4,pos.la,pos.lo)<NIGHT_EL)n+=len}
   const r={n:Math.round(Math.min(n,dur)),ln:sunElev(t0+dur*6e4,q.la,q.lo)<NIGHT_EL};nightCache.set(key,r);return r}
 /* ---------- Logbook çıktısı (EASA düzeni, yazdır → PDF olarak kaydet) ---------- */
 const PDF_ROWS=24;const PDF_COLS=[6.2,3.6,3.6,3.6,3.6,6.2,5.6,5.6,5.6,7.6,3.4,3.4,5.2,5.6,5.4,5.4,2.8,3,4.2,4.2,6];
