@@ -249,12 +249,12 @@ input[type=search]::-webkit-search-cancel-button:hover{opacity:1}
 .scanic{position:relative;width:46px;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--mute);display:flex;align-items:center;justify-content:center;cursor:pointer;align-self:end;margin-bottom:0}.scanic:hover{color:var(--fg);border-color:var(--mute)}
 .scanic svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.scanic.busy svg{opacity:.35}
 .scanic .pct{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 11px var(--mono)}.scanic:disabled{cursor:progress}
-.rcard{margin-top:4px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}.rcard[hidden]{display:none}
+.rcard{position:relative;margin-top:4px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}.rcard[hidden]{display:none}
 .rmap svg{display:block;width:100%;height:auto}.rmap{position:relative;cursor:zoom-in}.rmap:has(svg)::after{content:"";position:absolute;top:8px;right:8px;width:26px;height:26px;border-radius:8px;background:color-mix(in srgb,var(--card) 80%,transparent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238aa4c8' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7'/%3E%3C/svg%3E") center/15px no-repeat;pointer-events:none}
 .rzov{position:fixed;inset:0;z-index:300;background:var(--bg);display:flex;flex-direction:column;padding:env(safe-area-inset-top,0) env(safe-area-inset-right,0) env(safe-area-inset-bottom,0) env(safe-area-inset-left,0)}
 .rzhd{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line)}.rzhd b{flex:1;font:600 16px var(--mono)}
 .rzbt{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--fg);font-size:20px;line-height:1;cursor:pointer}.rzx{margin-left:6px;font-size:24px}
-.rzmap{flex:1;min-height:0;overflow:hidden;touch-action:none}.rzmap svg{display:block;width:100%;height:100%;cursor:grab}.rztl{padding:10px 14px 14px;border-top:1px solid var(--line)}
+.rzmap{flex:1;min-height:0;overflow:hidden;touch-action:none}.rzmap svg{display:block;width:100%;height:100%;cursor:grab}.rztl{position:relative;padding:10px 14px 14px;border-top:1px solid var(--line)}
 .rglobe{fill:color-mix(in srgb,var(--card) 55%,var(--bg));stroke:var(--line)}.rgrat{fill:none;stroke:var(--line);stroke-width:.4;opacity:.6}.rzmap svg .rcap text,.rzmap svg .rst,.rzmap svg .rtx{user-select:none}
 .rz path.rland,.rz path.rline,.rz .rnight,.rz .rnight2{vector-effect:non-scaling-stroke}.rsea{fill:var(--bg)}.rland{fill:var(--chip);stroke:color-mix(in srgb,var(--mute) 75%,transparent);stroke-width:.9}.rcap circle{fill:var(--mute)}.rcap text{font:600 9.5px var(--mono);fill:var(--mute);paint-order:stroke;stroke:var(--bg);stroke-width:2.5px;stroke-linejoin:round}
 .rline{fill:none;stroke:#f2c14e;stroke-width:2.6;stroke-linecap:round}.rpt{fill:var(--fg);stroke:var(--card);stroke-width:1.5}.rtx{fill:var(--fg);font:700 12px var(--mono);paint-order:stroke;stroke:var(--bg);stroke-width:3px}
@@ -262,7 +262,15 @@ input[type=search]::-webkit-search-cancel-button:hover{opacity:1}
 .rline.n{stroke:#7b8ee6}.rline.d{stroke:#f2c14e}
 .rsun circle{fill:var(--bg);stroke:#f2c14e;stroke-width:1.6}.rsun path{fill:#f2c14e}.rsun path.ar{fill:none;stroke:#f2c14e;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .rst{fill:#f2c14e;font:700 11px var(--mono);paint-order:stroke;stroke:var(--bg);stroke-width:3px}
-.rtl:empty{display:none}.rtl{padding:10px 14px 0}.rbar{display:flex;height:10px;border-radius:5px;overflow:hidden;gap:0}.rbar .n{background:#7b8ee6}.rbar .d{background:#f2c14e}
+.rtl:empty{display:none}.rtl{position:relative;padding:10px 14px 0}
+.rnow{position:absolute;top:15px;width:22px;height:22px;transform:translate(-50%,-50%);pointer-events:none}.rnow svg{width:22px;height:22px;display:block}.rnow path{fill:#fff;stroke:#4a90e2;stroke-width:1.6;stroke-linejoin:round}.rtk span.now{color:var(--fg);font-weight:600}
+.rlocb{position:absolute;top:8px;right:42px;z-index:2;width:26px;height:26px;border-radius:8px;border:0;padding:0;background:color-mix(in srgb,var(--card) 80%,transparent);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.rlocb svg,.rzloc svg{width:16px;height:16px;fill:none;stroke:#8aa4c8;stroke-width:2;stroke-linecap:round}.rlocb svg .f,.rzloc svg .f{fill:#8aa4c8;stroke:none}.rlocb.on svg,.rzloc svg{stroke:#4a90e2}.rlocb.on svg .f,.rzloc svg .f{fill:#4a90e2}
+.rlive{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px 14px;border-top:1px solid var(--line);margin-top:8px}.rlive[hidden]{display:none}.rlive>div{min-width:0}.rlive .l{display:block;font-size:11px;letter-spacing:.5px;text-transform:uppercase;color:var(--mute);margin-bottom:2px}
+.rlive b{font:700 19px var(--mono);color:var(--fg)}.rlive i{font:500 12px var(--mono);font-style:normal;color:var(--mute);margin-left:4px}.rlive small{display:block;font:11px var(--mono);color:var(--mute);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rlive .rlmsg{grid-column:1/-1;font-size:13px;color:var(--mute)}
+.rlivel .rremd{fill:none;stroke:var(--bg);stroke-opacity:.6;stroke-width:4;stroke-linecap:round}.rlivel .rrem{fill:none;stroke:#e8eef6;stroke-opacity:.6;stroke-width:1.6;stroke-dasharray:5 4}
+.rlivel .racc{fill:#4a90e2;fill-opacity:.12;stroke:#4a90e2;stroke-opacity:.4;stroke-width:1}.rlivel .rhalo{fill:#4a90e2;fill-opacity:.22;animation:rpulse 2s ease-out infinite;transform-box:fill-box;transform-origin:center}
+.rlivel .rplane{fill:#fff;stroke:#4a90e2;stroke-width:1.4;stroke-linejoin:round}@keyframes rpulse{0%{transform:scale(.6);fill-opacity:.35}100%{transform:scale(1.5);fill-opacity:0}}@media (prefers-reduced-motion:reduce){.rlivel .rhalo{animation:none}}.rbar{display:flex;height:10px;border-radius:5px;overflow:hidden;gap:0}.rbar .n{background:#7b8ee6}.rbar .d{background:#f2c14e}
 .rtk{position:relative;height:16px;margin-top:4px;font:12px var(--mono);color:var(--mute)}.rtk span{position:absolute;top:0}.rtk span.m{transform:translateX(-50%)}.rloc{margin-top:1px;font-size:11px}.rloc b{font-weight:600;color:var(--fg)}
 .rnomap{padding:22px;text-align:center;font:700 15px var(--mono);color:var(--mute)}
 .rdist{display:flex;justify-content:space-between;align-items:baseline;padding:10px 14px;border-top:1px solid var(--line);font-size:14px}.rdist .l{color:var(--mute)}.rdist b{color:var(--accent);font:700 16px var(--mono)}.rdist span span{color:var(--mute)}
@@ -374,7 +382,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v142'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v143'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -893,7 +901,7 @@ function editFlight(id){
     <label>Açıklama<textarea id="f_rem">${esc(f.rem)}</textarea></label>
     <button class="btn" type="submit">Kaydet</button>
     ${ex?'<button class="btn danger" type="button" id="del">Uçuşu sil</button>':''}
-    <div class="rcard" id="rcard" hidden><div class="rmap" id="rmap"></div><div class="rtl" id="rtl"></div><div class="rdist"><span class="l" id="rdn">Mesafe</span><span id="rdv"></span></div></div>
+    <div class="rcard" id="rcard" hidden><button type="button" class="rlocb" id="rlocb" title="Canlı konum" aria-label="Canlı konum"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2" class="f"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button><div class="rmap" id="rmap"></div><div class="rtl" id="rtl"></div><div class="rlive" id="rlive" hidden></div><div class="rdist"><span class="l" id="rdn">Mesafe</span><span id="rdv"></span></div></div>
   </form>`;
   const tSel=$('#f_type'), isSim=()=>tSel.value==='SIM';
   const updNight=()=>{const el=$('#nightl');if(!el)return;const r=isSim()?null:nightOf({date:$('#f_date').value,off:$('#f_off').value,on:$('#f_on').value,dep:$('#f_dep').value,arr:$('#f_arr').value});
@@ -924,6 +932,11 @@ function editFlight(id){
       const dt=$('#f_date').value,o=toMin($('#f_off').value),n=toMin($('#f_on').value),dur=o!=null&&n!=null?blockOf($('#f_off').value,$('#f_on').value):0;
       const tm=dt&&dur?{t0:Date.parse(dt+'T00:00:00Z')+o*6e4,dur}:null,tl=routeDayNight(G[a],G[b],tm);
       $('#rtl').innerHTML=tl?tl.bar:'';{const no=tl&&nightOf({date:dt,off:$('#f_off').value,on:$('#f_on').value,dep:a,arr:b}),ng=no?no.n:tl?tl.night:0;$('#rdn').textContent=tl?`Gece ${hm(ng)} · Gündüz ${hm(tm.dur-ng)}`:'Mesafe'}
+      const rtl=$('#rtl'),lb=$('#rlocb'),lv=$('#rlive'),A=G[a],B=G[b];nowMark(rtl,tm);
+      if(tm){const now=Date.now();if(now>tm.t0-90*6e4&&now<tm.t0+tm.dur*6e4+60*6e4)liveStart()}
+      if(!card._sub){card._sub=()=>{if(!card.isConnected){LIVE.subs.delete(card._sub);clearInterval(card._nt);liveGC();return}const c=card._ctx;if(!c)return;const bx=$('#rmap');bx._liveDraw&&bx._liveDraw();liveInfo($('#rlive'),c.A,c.B);$('#rlocb').classList.toggle('on',LIVE.watch!=null)};LIVE.subs.add(card._sub);
+        card._nt=setInterval(()=>{if(!card.isConnected){clearInterval(card._nt);return}card._ctx&&nowMark($('#rtl'),card._ctx.tm)},30000)}
+      card._ctx={A,B,tm};lb.onclick=e=>{e.stopPropagation();liveStart()};lb.classList.toggle('on',LIVE.watch!=null);liveInfo(lv,A,B);
       const box=$('#rmap');box.onclick=openRouteZoom;try{const world=await loadWorld();if(my!==tok)return;drawRoute(box,world,a,b,G,tl)}catch{if(my===tok)box.innerHTML=`<div class="rnomap">${esc(a)} → ${esc(b)}</div>`}};
     ['#f_dep','#f_arr','#f_date','#f_off','#f_on'].forEach(s=>{const e=$(s);if(e){e.addEventListener('input',()=>setTimeout(upd,0));e.addEventListener('change',()=>setTimeout(upd,0))}});upd()}
   const shot=$('#shot'),sb=$('#scan');sb.onclick=()=>fileSheet('Resimden tarat','Check-In / CrewApp ekran görüntüsü ya da görev ekranı','#shotg','#shotc','#shot');
@@ -2162,6 +2175,39 @@ function routeDayNight(p,q,tm){if(!tm||!p||!q)return null;const N=Math.max(60,Ma
 function subSolar(ms){const d=ms/864e5-10957.5,g=(357.529+.98560028*d)*RAD,q=280.459+.98564736*d,L=(q+1.915*Math.sin(g)+.02*Math.sin(2*g))*RAD,e=(23.439-3.6e-7*d)*RAD;
   const ra=Math.atan2(Math.cos(e)*Math.sin(L),Math.cos(L)),dec=Math.asin(Math.sin(e)*Math.sin(L)),gmst=((18.697374558+24.06570982441908*d)%24+24)%24;
   let lo=ra/RAD-gmst*15;lo=((lo+540)%360)-180;return {la:dec/RAD,lo}}
+/* ---- canlı konum (telefonun GPS'i; uygulama açıkken) ---- */
+const PLANE_D='M0 -11 L2.2 -3 L10 2 L10 4.5 L2.2 2 L1.6 8 L4.5 10.5 L4.5 12 L0 10.8 L-4.5 12 L-4.5 10.5 L-1.6 8 L-2.2 2 L-10 4.5 L-10 2 L-2.2 -3Z';
+const LIVE={pos:null,watch:null,err:null,subs:new Set()};
+function brgOf(p,q){const f1=p.la*RAD,f2=q.la*RAD,dl=(q.lo-p.lo)*RAD;return(Math.atan2(Math.sin(dl)*Math.cos(f2),Math.cos(f1)*Math.sin(f2)-Math.sin(f1)*Math.cos(f2)*Math.cos(dl))/RAD+360)%360}
+function destOf(p,brg,km){const d=km/6371,b=brg*RAD,f1=p.la*RAD,l1=p.lo*RAD,f2=Math.asin(Math.sin(f1)*Math.cos(d)+Math.cos(f1)*Math.sin(d)*Math.cos(b)),l2=l1+Math.atan2(Math.sin(b)*Math.sin(d)*Math.cos(f1),Math.cos(d)-Math.sin(f1)*Math.sin(f2));return{la:f2/RAD,lo:((l2/RAD+540)%360)-180}}
+function liveEmit(){for(const f of [...LIVE.subs])f()}
+function liveStart(){if(LIVE.watch!=null)return;if(!navigator.geolocation){LIVE.err=2;liveEmit();return}LIVE.err=null;
+  LIVE.watch=navigator.geolocation.watchPosition(ps=>{const c=ps.coords,prev=LIVE.pos,pt={la:c.latitude,lo:c.longitude,acc:c.accuracy||0,alt:c.altitude,spd:c.speed,hdg:c.heading,t:ps.timestamp||Date.now()};
+    const ok=v=>typeof v==='number'&&isFinite(v);if(!ok(pt.hdg))pt.hdg=null;if(!ok(pt.spd))pt.spd=null;if(!ok(pt.alt))pt.alt=null;
+    if(prev){const km=gcKm(prev,pt),dt=(pt.t-prev.t)/1e3;if(pt.hdg==null)pt.hdg=km>.05?brgOf(prev,pt):prev.hdg;if(pt.spd==null&&dt>=1&&dt<120){const v=km*1e3/dt;pt.spd=v<380?v:null}}
+    LIVE.err=null;LIVE.pos=pt;liveEmit()},e=>{LIVE.err=e.code;liveEmit()},{enableHighAccuracy:true,maximumAge:5000,timeout:120000});liveEmit()}
+function liveGC(){if(!LIVE.subs.size&&LIVE.watch!=null){navigator.geolocation.clearWatch(LIVE.watch);LIVE.watch=null}}
+/* rotada nerede: en yakın nokta (0–1) ve rotaya uzaklık */
+function liveOnRoute(A,B){const P=LIVE.pos;if(!P)return null;let best=1e9,bf=0;for(let i=0;i<=200;i++){const q=gcPoint(A,B,i/200),d=gcKm(q,P);if(d<best){best=d;bf=i/200}}return{f:bf,off:best,on:best<Math.max(150,gcKm(A,B)*.08)}}
+/* harita katmanı: kalan rota kesik, doğruluk halkası, yönü gösteren uçak */
+function drawLive(g,proj,A,B,vis){g.selectAll('*').remove();if(Array.isArray(A))A={lo:A[0],la:A[1]};if(Array.isArray(B))B={lo:B[0],la:B[1]};const P=LIVE.pos;if(!P)return;const p=[P.lo,P.la];if(vis&&!vis(p))return;const path=d3.geoPath(proj);
+  const r=liveOnRoute(A,B);if(r&&r.on&&r.f<1){const co=[p];for(let i=Math.ceil(r.f*60);i<=60;i++){const q=gcPoint(A,B,i/60);co.push([q.lo,q.la])}const gj={type:'LineString',coordinates:co};
+    g.append('path').attr('class','rremd').attr('d',path(gj));g.append('path').attr('class','rrem').attr('d',path(gj))}
+  const [x,y]=proj(p);if(!isFinite(x))return;
+  if(P.acc>300)g.append('path').attr('class','racc').attr('d',path(d3.geoCircle().center(p).radius(Math.min(5,P.acc/111320))()));
+  g.append('circle').attr('class','rhalo').attr('cx',x).attr('cy',y).attr('r',13);
+  let ang=0;const hd=P.hdg!=null?P.hdg:(r&&r.on?brgOf(P,B):null);if(hd!=null){const q=destOf(P,hd,30),[x2,y2]=proj([q.lo,q.la]);if(isFinite(x2))ang=Math.atan2(x2-x,-(y2-y))/RAD}
+  g.append('path').attr('class','rplane').attr('d',PLANE_D).attr('transform',`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${ang.toFixed(1)})`)}
+/* zaman çubuğunda "şimdi": uçak simgesi */
+function nowMark(rtl,tm){rtl.querySelectorAll('.rnow,.rtk .now').forEach(n=>n.remove());if(!tm)return;const now=Date.now(),f=(now-tm.t0)/(tm.dur*6e4);if(!(f>=0&&f<=1))return;
+  const m=document.createElement('div');m.className='rnow';m.style.left=`calc(14px + (100% - 28px) * ${f.toFixed(4)})`;m.innerHTML=`<svg viewBox="-13 -13 26 26"><path d="${PLANE_D}" transform="rotate(90)"/></svg>`;rtl.appendChild(m);
+  const tk=rtl.querySelector('.rtk');if(tk){tk.querySelectorAll('span').forEach(s=>{const l=parseFloat(s.style.left);if(s.classList.contains('m')&&Math.abs(l/100-f)<.16)s.style.visibility='hidden'});
+    const s=document.createElement('span');s.className='m now';s.style.left=`${(Math.min(.9,Math.max(.1,f))*100).toFixed(1)}%`;s.textContent='şimdi '+new Date(now).toISOString().slice(11,16);tk.appendChild(s)}}
+/* alt bilgi satırı */
+function liveInfo(el,A,B){const P=LIVE.pos;if(!P&&LIVE.err==null&&LIVE.watch==null){el.hidden=true;return}el.hidden=false;
+  if(!P){el.innerHTML=`<div class="rlmsg">${LIVE.err===1?'Konum izni verilmedi. Tarayıcı ayarlarından konuma izin ver.':LIVE.err!=null?'Konum alınamıyor. Uçakta GPS sinyali için telefonu pencereye yakın tut.':'Konum aranıyor…'}</div>`;return}
+  const kt=P.spd!=null?Math.round(P.spd*1.94384):null,ft=P.alt!=null?Math.round(P.alt*3.28084):null,rem=gcKm(P,B)/1.852,eta=kt>40?new Date(Date.now()+rem/kt*36e5).toISOString().slice(11,16):null;
+  el.innerHTML=`<div><span class="l">Yer hızı</span><b>${kt!=null?kt:'—'}</b><i>kt</i></div><div><span class="l">İrtifa</span><b>${ft!=null&&ft>1500?'FL'+String(Math.round(ft/100)).padStart(3,'0'):ft!=null?ft.toLocaleString('tr-TR'):'—'}</b>${ft!=null?`<small>${ft.toLocaleString('tr-TR')} ft GPS</small>`:''}</div><div><span class="l">Kalan</span><b>${Math.round(rem).toLocaleString('tr-TR')}</b><i>nm</i>${eta?`<small>tahmini varış ${eta} UTC</small>`:''}</div>`}
 let rmTimer=null;
 const AP_CAPS='LHR,51.47,-0.45,1;CDG,49.01,2.55,1;BER,52.37,13.50,1;MAD,40.47,-3.56,1;FCO,41.80,12.25,1;SVO,55.97,37.41,1;ESB,40.13,32.99,1;CAI,30.12,31.41,1;RUH,24.96,46.70,1;AUH,24.43,54.65,1;IKA,35.42,51.15,1;DEL,28.56,77.10,1;PEK,40.08,116.58,1;HND,35.55,139.78,1;ICN,37.46,126.44,1;BKK,13.69,100.75,1;SIN,1.36,103.99,1;CGK,-6.13,106.66,1;CBR,-35.31,149.19,1;WLG,-41.33,174.81,2;IAD,38.95,-77.46,1;YOW,45.32,-75.67,1;MEX,19.44,-99.07,1;BSB,-15.87,-47.92,1;EZE,-34.82,-58.54,1;SCL,-33.39,-70.79,1;BOG,4.70,-74.15,1;LIM,-12.02,-77.11,1;PRY,-25.65,28.22,1;ABV,9.01,7.26,1;NBO,-1.32,36.93,1;ADD,8.98,38.80,1;ALG,36.69,3.22,1;RBA,34.05,-6.75,2;TUN,36.85,10.23,2;TIP,32.66,13.16,2;KRT,15.59,32.55,2;AMS,52.31,4.76,1;BRU,50.90,4.48,2;LUX,49.63,6.21,3;BRN,46.91,7.50,3;VIE,48.11,16.57,2;PRG,50.10,14.26,2;WAW,52.17,20.97,1;BUD,47.44,19.26,2;BTS,48.17,17.21,3;LJU,46.22,14.46,3;ZAG,45.74,16.07,3;BEG,44.82,20.31,2;SJJ,43.82,18.33,3;TGD,42.36,19.25,3;TIA,41.41,19.72,3;SKP,41.96,21.62,3;PRN,42.57,21.04,3;SOF,42.70,23.41,2;OTP,44.57,26.08,2;KIV,46.93,28.93,3;KBP,50.35,30.89,1;MSQ,53.88,28.03,2;VNO,54.63,25.29,3;RIX,56.92,23.97,3;TLL,59.41,24.83,3;HEL,60.32,24.96,2;ARN,59.65,17.92,2;OSL,60.20,11.08,2;CPH,55.62,12.66,2;KEF,63.99,-22.62,3;DUB,53.42,-6.27,2;LIS,38.77,-9.13,2;ATH,37.94,23.94,2;MLA,35.86,14.48,3;LCA,34.88,33.62,3;TBS,41.67,44.95,2;EVN,40.15,44.40,2;GYD,40.47,50.05,2;TLV,32.01,34.89,2;AMM,31.72,35.99,2;BEY,33.82,35.49,2;DAM,33.41,36.52,2;BGW,33.26,44.23,2;KWI,29.24,47.97,2;BAH,26.27,50.63,3;DOH,25.27,51.61,2;MCT,23.59,58.28,2;SAH,15.48,44.22,3;KBL,34.57,69.21,2;ISB,33.55,72.83,2;TAS,41.26,69.28,2;ASB,37.99,58.36,3;DYU,38.54,68.83,3;FRU,43.06,74.48,3;NQZ,51.02,71.47,2;ULN,47.84,106.77,2;KTM,27.70,85.36,2;DAC,23.84,90.40,2;CMB,7.18,79.88,3;MLE,4.19,73.53,3;PBH,27.40,89.42,3;RGN,16.91,96.13,3;NYT,19.62,96.20,3;HAN,21.22,105.81,2;VTE,17.99,102.56,3;PNH,11.55,104.84,3;KUL,2.75,101.71,2;MNL,14.51,121.02,1;TPE,25.08,121.23,3;FNJ,39.22,125.67,3;BWN,4.94,114.93,3;DIL,-8.55,125.53,3;POM,-9.44,147.22,3;NAN,-17.76,177.44,3;SUV,-18.04,178.56,3;ACC,5.61,-0.17,2;ABJ,5.26,-3.93,3;DSS,14.67,-17.07,2;BKO,12.53,-7.95,3;OUA,12.35,-1.51,3;NIM,13.48,2.18,3;NDJ,12.13,15.03,3;NKC,18.31,-15.97,3;BJL,13.34,-16.65,3;CKY,9.58,-13.61,3;FNA,8.62,-13.20,3;ROB,6.23,-10.36,3;LFW,6.17,1.25,3;COO,6.36,2.38,3;NSI,3.72,11.55,3;LBV,0.46,9.41,3;SSG,3.76,8.71,3;BZV,-4.25,15.25,3;FIH,-4.39,15.44,2;BGF,4.40,18.52,3;LAD,-8.86,13.23,2;WDH,-22.48,17.47,3;GBE,-24.56,25.92,3;HRE,-17.93,31.09,3;LUN,-15.33,28.45,3;LLW,-13.79,33.78,3;MPM,-25.92,32.57,3;DAR,-6.88,39.20,3;DOD,-6.17,35.75,3;EBB,0.04,32.44,2;KGL,-1.97,30.14,3;BJM,-3.32,29.32,3;JUB,4.87,31.60,3;ASM,15.29,38.91,3;JIB,11.55,43.16,3;MGQ,2.01,45.30,3;TNR,-18.80,47.48,3;MRU,-20.43,57.68,3;SEZ,-4.67,55.52,3;HAV,22.99,-82.41,2;KIN,17.94,-76.79,3;SDQ,18.43,-69.67,3;PAP,18.58,-72.29,3;PTY,9.07,-79.38,2;SJO,9.99,-84.21,3;MGA,12.14,-86.17,3;TGU,14.06,-87.22,3;SAL,13.44,-89.06,3;GUA,14.58,-90.53,3;BZE,17.54,-88.31,3;CCS,10.60,-66.99,2;UIO,-0.13,-78.36,2;LPB,-16.51,-68.19,2;ASU,-25.24,-57.52,3;MVD,-34.84,-56.03,2;GEO,6.50,-58.25,3;PBM,5.45,-55.19,3;NAS,25.04,-77.47,3;POS,10.60,-61.34,3;BGI,13.07,-59.49,3';
 let apCaps=null;const capList=()=>apCaps||(apCaps=AP_CAPS.split(';').map(s=>{const[c,la,lo,t]=s.split(',');return{c,la:+la,lo:+lo,t:+t}}));
@@ -2205,20 +2251,21 @@ function drawRoute(box,world,a,b,G,tl,opt){opt=opt||{};box._args=[world,a,b,G,tl
       let ok=c.t<=lim&&shown<maxN&&!fixed.some(f=>{const fx=t?t.applyX(f[0]):f[0],fy=t?t.applyY(f[1]):f[1];return Math.abs(fx-sx-12)<34&&Math.abs(fy-sy)<14})&&!put.some(p=>Math.abs(p[0]-sx)<30&&Math.abs(p[1]-sy)<12);
       if(ok){put.push([sx,sy]);shown++}c.n.style.display=ok?'':'none'}};
   declutter(null);
+  {const lg=svg.append('g').attr('class','rlivel');box._liveDraw=()=>drawLive(lg,proj,A,B);box._liveDraw()}
   if(opt.zoom){const pins=svg.selectAll('.rpin').nodes().map(n=>[n,+n.dataset.ax,+n.dataset.ay]);
     const z=d3.zoom().scaleExtent([Math.min(1,Math.min(W,H)/(2*Math.PI*proj.scale())*1.08),60]).translateExtent([[-W*8,-H*8],[W*9,H*9]]).on('zoom',ev=>{const t=ev.transform;svg.attr('transform',t);
       for(const [n,x,y] of pins)n.setAttribute('transform',`translate(${x} ${y}) scale(${1/t.k}) translate(${-x} ${-y})`);declutter(t)});
     svg0.call(z);box._z=z;box._svg=svg0}}
 /* rota haritasını tam ekran aç: iki parmakla / tekerlekle yakınlaştır, sürükle */
 function openRouteZoom(){const src=$('#rmap');if(!src||!src._args)return;const [world,a,b,G,tl]=src._args;
-  const ov=document.createElement('div');ov.className='rzov';ov.innerHTML=`<div class="rzhd"><b>${esc(a)} → ${esc(b)}</b><button class="rzbt" data-z="1" aria-label="Yakınlaştır">+</button><button class="rzbt" data-z="-1" aria-label="Uzaklaştır">−</button><button class="rzbt" data-z="0" aria-label="Sıfırla">⟲</button><button class="rzbt rzx" aria-label="Kapat">×</button></div><div class="rzmap"></div>${$('#rtl').innerHTML?`<div class="rztl">${$('#rtl').innerHTML}</div>`:''}`;
+  const ov=document.createElement('div');ov.className='rzov';ov.innerHTML=`<div class="rzhd"><b>${esc(a)} → ${esc(b)}</b><button class="rzbt rzloc" data-z="loc" aria-label="Konumuma git"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2" class="f"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button><button class="rzbt" data-z="1" aria-label="Yakınlaştır">+</button><button class="rzbt" data-z="-1" aria-label="Uzaklaştır">−</button><button class="rzbt" data-z="0" aria-label="Sıfırla">⟲</button><button class="rzbt rzx" aria-label="Kapat">×</button></div><div class="rzmap"></div>${$('#rtl').innerHTML?`<div class="rztl">${$('#rtl').innerHTML}</div>`:''}`;
   document.body.appendChild(ov);const box=ov.querySelector('.rzmap');
   const close=()=>{clearInterval(box._rt);ov.remove();document.removeEventListener('keydown',kd);window.removeEventListener('popstate',pop)};
   const kd=e=>{if(e.key==='Escape')history.back()};const pop=()=>close();
   history.pushState({...(history.state||{}),rz:1},'');window.addEventListener('popstate',pop);document.addEventListener('keydown',kd);
   ov.querySelector('.rzx').onclick=()=>history.back();
   const gl=drawGlobe(box,world,a,b,G,tl);
-  ov.querySelectorAll('[data-z]').forEach(bt=>bt.onclick=()=>{const k=+bt.dataset.z;if(k)gl.zoomBy(k>0?1.8:1/1.8);else gl.reset()})}
+  ov.querySelectorAll('[data-z]').forEach(bt=>bt.onclick=()=>{if(bt.dataset.z==='loc'){gl.goLive();return}const k=+bt.dataset.z;if(k)gl.zoomBy(k>0?1.8:1/1.8);else gl.reset()})}
 /* tam ekran: döndürülebilir dünya küresi. Tek parmak/fare ile çevir, iki parmak/tekerlek ile yakınlaştır */
 function drawGlobe(box,world,a,b,G,tl){const W=box.clientWidth||360,H=box.clientHeight||600;
   if(!rmFeats)rmFeats=topojson.feature(world,world.objects.countries).features.filter(f=>f.id!=='010');
@@ -2243,6 +2290,7 @@ function drawGlobe(box,world,a,b,G,tl){const W=box.clientWidth||360,H=box.client
     g.append('path').attr('class','ar').attr('d',e.up?'M0 -1.5V-11M-2.5 -8.5L0 -11L2.5 -8.5':'M0 -11V-3M-2.5 -5.5L0 -3L2.5 -5.5');
     g.append('text').attr('class','rst').attr('x',11).attr('y',-6).text(new Date(e.t).toISOString().slice(11,16));return{p:[e.lo,e.la],n:g.node()}});
   const aps=[[a,A],[b,B]].map(([c,p])=>{const g=svg.append('g');g.append('circle').attr('class','rpt').attr('r',4.5);g.append('text').attr('class','rtx').attr('x',9).attr('y',4).text(c);return{p,n:g.node()}});
+  const liveG=svg.append('g').attr('class','rlivel');
   const vis=p=>{const r=proj.rotate();return d3.geoDistance(p,[-r[0],-r[1]])<Math.PI/2-.02};
   const place=(n,p)=>{const v=vis(p);n.style.display=v?'':'none';if(v){const [x,y]=proj(p);n.setAttribute('transform',`translate(${x.toFixed(1)} ${y.toFixed(1)})`);return[x,y]}return null};
   let raf=0;const render=()=>{raf=0;sph.attr('d',path);grat.attr('d',path);land.attr('d',path);nightP();lineP.attr('d',d=>path(d.g));
@@ -2250,7 +2298,8 @@ function drawGlobe(box,world,a,b,G,tl){const W=box.clientWidth||360,H=box.client
     const span=Math.min(W,H)/proj.scale()*57.3,lim=span>75?1:span>32?2:3,put=[];
     for(const c of caps){let q=null;if(c.t<=lim)q=place(c.n,[c.lo,c.la]);
       if(q&&(fixed.some(f=>Math.abs(f[0]-q[0]+12)<36&&Math.abs(f[1]-q[1])<14)||put.some(f=>Math.abs(f[0]-q[0])<30&&Math.abs(f[1]-q[1])<12)||q[0]<0||q[0]>W||q[1]<0||q[1]>H))q=null;
-      if(q)put.push(q);else c.n.style.display='none'}};
+      if(q)put.push(q);else c.n.style.display='none'}
+    drawLive(liveG,proj,A,B,vis)};
   const req=()=>{if(!raf)raf=requestAnimationFrame(render)};
   render();
   const setScale=s=>{proj.scale(Math.max(sMin,Math.min(sMax,s)));req()};
@@ -2263,7 +2312,9 @@ function drawGlobe(box,world,a,b,G,tl){const W=box.clientWidth||360,H=box.client
   el.addEventListener('wheel',e=>{e.preventDefault();setScale(proj.scale()*Math.exp(-e.deltaY*.0015))},{passive:false});
   el.addEventListener('dblclick',()=>setScale(proj.scale()*1.8));
   const anim=(s1,r1)=>{const sA=proj.scale(),rA=proj.rotate(),ri=d3.interpolate(rA,r1||rA),t0=performance.now();const st=now=>{const t=Math.min(1,(now-t0)/280),e=t*(2-t);proj.scale(sA*Math.pow(s1/sA,e));proj.rotate(ri(e));render();if(t<1)requestAnimationFrame(st)};requestAnimationFrame(st)};
-  return{zoomBy:f=>anim(Math.max(sMin,Math.min(sMax,proj.scale()*f))),reset:()=>anim(s0,r0),proj}}
+  let goPend=false;const goNow=()=>{const P=LIVE.pos;if(!P)return false;anim(Math.max(proj.scale(),Math.min(sMax,Math.min(W,H)/2/(12*RAD))),[-P.lo,-P.la,0]);return true};
+  const sub=()=>{if(!box.isConnected){LIVE.subs.delete(sub);liveGC();return}req();if(goPend&&LIVE.pos){goPend=false;goNow()}};LIVE.subs.add(sub);
+  return{zoomBy:f=>anim(Math.max(sMin,Math.min(sMax,proj.scale()*f))),reset:()=>anim(s0,r0),proj,goLive:()=>{liveStart();if(!goNow())goPend=true}}}
 function apGeoMap(){if(apGeo)return apGeo;apGeo={};AP_GEO.split(';').forEach(s=>{const[c,la,lo,cc]=s.split(',');apGeo[c]={la:+la,lo:+lo,cc,tz:AP_TZOV[c]||CC_TZ[cc]}});return apGeo}
 /* Harita şeklindeki ülke anahtarı: ISO sayısal kod; kodu olmayanlar adla */
 function featKey(f){const n=f.properties&&f.properties.name;return n==='N. Cyprus'?'K':n==='Kosovo'?'X':f.id||({France:'250',Norway:'578'})[n]||null}
