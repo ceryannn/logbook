@@ -255,7 +255,7 @@ input[type=search]::-webkit-search-cancel-button:hover{opacity:1}
 .rzhd{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line)}.rzhd b{flex:1;font:600 16px var(--mono)}
 .rzbt{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--fg);font-size:20px;line-height:1;cursor:pointer}.rzx{margin-left:6px;font-size:24px}
 .rzmap{flex:1;min-height:0;overflow:hidden;touch-action:none}.rzmap svg{display:block;width:100%;height:100%;cursor:grab}.rztl{padding:10px 14px 14px;border-top:1px solid var(--line)}
-.rz path.rland,.rz path.rline,.rz .rnight,.rz .rnight2{vector-effect:non-scaling-stroke}.rsea{fill:var(--bg)}.rland{fill:var(--chip);stroke:var(--line);stroke-width:.6}
+.rz path.rland,.rz path.rline,.rz .rnight,.rz .rnight2{vector-effect:non-scaling-stroke}.rsea{fill:var(--bg)}.rland{fill:var(--chip);stroke:color-mix(in srgb,var(--mute) 75%,transparent);stroke-width:.9}.rcap circle{fill:var(--mute)}.rcap text{font:600 9.5px var(--mono);fill:var(--mute);paint-order:stroke;stroke:var(--bg);stroke-width:2.5px;stroke-linejoin:round}
 .rline{fill:none;stroke:#f2c14e;stroke-width:2.6;stroke-linecap:round}.rpt{fill:var(--fg);stroke:var(--card);stroke-width:1.5}.rtx{fill:var(--fg);font:700 12px var(--mono);paint-order:stroke;stroke:var(--bg);stroke-width:3px}
 .rnight{fill:#000;opacity:.32}.rnight2{fill:#000;opacity:.18}
 .rline.n{stroke:#7b8ee6}.rline.d{stroke:#f2c14e}
@@ -373,7 +373,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v138'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v139'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -2162,6 +2162,8 @@ function subSolar(ms){const d=ms/864e5-10957.5,g=(357.529+.98560028*d)*RAD,q=280
   const ra=Math.atan2(Math.cos(e)*Math.sin(L),Math.cos(L)),dec=Math.asin(Math.sin(e)*Math.sin(L)),gmst=((18.697374558+24.06570982441908*d)%24+24)%24;
   let lo=ra/RAD-gmst*15;lo=((lo+540)%360)-180;return {la:dec/RAD,lo}}
 let rmTimer=null;
+const AP_CAPS='LHR,51.47,-0.45,1;CDG,49.01,2.55,1;BER,52.37,13.50,1;MAD,40.47,-3.56,1;FCO,41.80,12.25,1;SVO,55.97,37.41,1;ESB,40.13,32.99,1;CAI,30.12,31.41,1;RUH,24.96,46.70,1;AUH,24.43,54.65,1;IKA,35.42,51.15,1;DEL,28.56,77.10,1;PEK,40.08,116.58,1;HND,35.55,139.78,1;ICN,37.46,126.44,1;BKK,13.69,100.75,1;SIN,1.36,103.99,1;CGK,-6.13,106.66,1;CBR,-35.31,149.19,1;WLG,-41.33,174.81,2;IAD,38.95,-77.46,1;YOW,45.32,-75.67,1;MEX,19.44,-99.07,1;BSB,-15.87,-47.92,1;EZE,-34.82,-58.54,1;SCL,-33.39,-70.79,1;BOG,4.70,-74.15,1;LIM,-12.02,-77.11,1;PRY,-25.65,28.22,1;ABV,9.01,7.26,1;NBO,-1.32,36.93,1;ADD,8.98,38.80,1;ALG,36.69,3.22,1;RBA,34.05,-6.75,2;TUN,36.85,10.23,2;TIP,32.66,13.16,2;KRT,15.59,32.55,2;AMS,52.31,4.76,1;BRU,50.90,4.48,2;LUX,49.63,6.21,3;BRN,46.91,7.50,3;VIE,48.11,16.57,2;PRG,50.10,14.26,2;WAW,52.17,20.97,1;BUD,47.44,19.26,2;BTS,48.17,17.21,3;LJU,46.22,14.46,3;ZAG,45.74,16.07,3;BEG,44.82,20.31,2;SJJ,43.82,18.33,3;TGD,42.36,19.25,3;TIA,41.41,19.72,3;SKP,41.96,21.62,3;PRN,42.57,21.04,3;SOF,42.70,23.41,2;OTP,44.57,26.08,2;KIV,46.93,28.93,3;KBP,50.35,30.89,1;MSQ,53.88,28.03,2;VNO,54.63,25.29,3;RIX,56.92,23.97,3;TLL,59.41,24.83,3;HEL,60.32,24.96,2;ARN,59.65,17.92,2;OSL,60.20,11.08,2;CPH,55.62,12.66,2;KEF,63.99,-22.62,3;DUB,53.42,-6.27,2;LIS,38.77,-9.13,2;ATH,37.94,23.94,2;MLA,35.86,14.48,3;LCA,34.88,33.62,3;TBS,41.67,44.95,2;EVN,40.15,44.40,2;GYD,40.47,50.05,2;TLV,32.01,34.89,2;AMM,31.72,35.99,2;BEY,33.82,35.49,2;DAM,33.41,36.52,2;BGW,33.26,44.23,2;KWI,29.24,47.97,2;BAH,26.27,50.63,3;DOH,25.27,51.61,2;MCT,23.59,58.28,2;SAH,15.48,44.22,3;KBL,34.57,69.21,2;ISB,33.55,72.83,2;TAS,41.26,69.28,2;ASB,37.99,58.36,3;DYU,38.54,68.83,3;FRU,43.06,74.48,3;NQZ,51.02,71.47,2;ULN,47.84,106.77,2;KTM,27.70,85.36,2;DAC,23.84,90.40,2;CMB,7.18,79.88,3;MLE,4.19,73.53,3;PBH,27.40,89.42,3;RGN,16.91,96.13,3;NYT,19.62,96.20,3;HAN,21.22,105.81,2;VTE,17.99,102.56,3;PNH,11.55,104.84,3;KUL,2.75,101.71,2;MNL,14.51,121.02,1;TPE,25.08,121.23,3;FNJ,39.22,125.67,3;BWN,4.94,114.93,3;DIL,-8.55,125.53,3;POM,-9.44,147.22,3;NAN,-17.76,177.44,3;SUV,-18.04,178.56,3;ACC,5.61,-0.17,2;ABJ,5.26,-3.93,3;DSS,14.67,-17.07,2;BKO,12.53,-7.95,3;OUA,12.35,-1.51,3;NIM,13.48,2.18,3;NDJ,12.13,15.03,3;NKC,18.31,-15.97,3;BJL,13.34,-16.65,3;CKY,9.58,-13.61,3;FNA,8.62,-13.20,3;ROB,6.23,-10.36,3;LFW,6.17,1.25,3;COO,6.36,2.38,3;NSI,3.72,11.55,3;LBV,0.46,9.41,3;SSG,3.76,8.71,3;BZV,-4.25,15.25,3;FIH,-4.39,15.44,2;BGF,4.40,18.52,3;LAD,-8.86,13.23,2;WDH,-22.48,17.47,3;GBE,-24.56,25.92,3;HRE,-17.93,31.09,3;LUN,-15.33,28.45,3;LLW,-13.79,33.78,3;MPM,-25.92,32.57,3;DAR,-6.88,39.20,3;DOD,-6.17,35.75,3;EBB,0.04,32.44,2;KGL,-1.97,30.14,3;BJM,-3.32,29.32,3;JUB,4.87,31.60,3;ASM,15.29,38.91,3;JIB,11.55,43.16,3;MGQ,2.01,45.30,3;TNR,-18.80,47.48,3;MRU,-20.43,57.68,3;SEZ,-4.67,55.52,3;HAV,22.99,-82.41,2;KIN,17.94,-76.79,3;SDQ,18.43,-69.67,3;PAP,18.58,-72.29,3;PTY,9.07,-79.38,2;SJO,9.99,-84.21,3;MGA,12.14,-86.17,3;TGU,14.06,-87.22,3;SAL,13.44,-89.06,3;GUA,14.58,-90.53,3;BZE,17.54,-88.31,3;CCS,10.60,-66.99,2;UIO,-0.13,-78.36,2;LPB,-16.51,-68.19,2;ASU,-25.24,-57.52,3;MVD,-34.84,-56.03,2;GEO,6.50,-58.25,3;PBM,5.45,-55.19,3;NAS,25.04,-77.47,3;POS,10.60,-61.34,3;BGI,13.07,-59.49,3';
+let apCaps=null;const capList=()=>apCaps||(apCaps=AP_CAPS.split(';').map(s=>{const[c,la,lo,t]=s.split(',');return{c,la:+la,lo:+lo,t:+t}}));
 function drawRoute(box,world,a,b,G,tl,opt){opt=opt||{};box._args=[world,a,b,G,tl];const W=box.clientWidth||340,H=opt.H||Math.round(Math.min(220,Math.max(150,W*.5)));
   if(!rmFeats)rmFeats=topojson.feature(world,world.objects.countries).features.filter(f=>f.id!=='010');
   const A=[G[a].lo,G[a].la],B=[G[b].lo,G[b].la],line={type:'LineString',coordinates:[A,B]};
@@ -2180,6 +2182,12 @@ function drawRoute(box,world,a,b,G,tl,opt){opt=opt||{};box._args=[world,a,b,G,tl
     nightG.append('path').datum(d3.geoCircle().center([s.lo+180,-s.la]).radius(90)()).attr('class','rnight').attr('d',path);
     nightG.append('path').datum(d3.geoCircle().center([s.lo+180,-s.la]).radius(84)()).attr('class','rnight2').attr('d',path)};
   drawNight();clearInterval(box._rt);box._rt=setInterval(()=>{if(!box.isConnected){clearInterval(box._rt);return}drawNight()},60000);
+  /* başkent havalimanları: küçük kartta rotaya yakın olanlar, tam ekranda yakınlaştırdıkça artanlar */
+  const capG=svg.append('g').attr('class','rcaps'),caps=[];{const km=gcKm(G[a],G[b]),near=Math.max(250,km*.14),samp=Array.from({length:41},(_,i)=>gcPoint(G[a],G[b],i/40));
+    for(const c of capList()){if(c.c===a||c.c===b)continue;const d=Math.min(...samp.map(s=>gcKm(s,c)));if(!opt.zoom&&d>near)continue;if(d>9000)continue;
+      const [x,y]=proj([c.lo,c.la]);if(!opt.zoom&&(x<4||x>W-4||y<4||y>H-4))continue;
+      const g=capG.append('g').attr('class','rcap rpin').attr('data-ax',x).attr('data-ay',y);g.append('circle').attr('cx',x).attr('cy',y).attr('r',2.2);g.append('text').attr('x',x+5).attr('y',y+3.5).text(c.c);
+      caps.push({n:g.node(),x,y,t:opt.zoom?c.t:Math.min(c.t,2)-(d<near*.5?1:0),d})}}
   if(tl){for(const r of tl.runs)svg.append('path').datum({type:'LineString',coordinates:r.pts.map(p=>[p.lo,p.la])}).attr('class','rline'+(r.nt?' n':' d')).attr('d',path);
     const rmLbl=[];for(const e of tl.ev){const [x,y]=proj([e.lo,e.la]);const g=svg.append('g').attr('class','rsun rpin').attr('data-ax',x).attr('data-ay',y);g.append('circle').attr('cx',x).attr('cy',y).attr('r',7);
       g.append('path').attr('d',`M${x-3.2} ${y+1.6}A3.2 3.2 0 0 1 ${x+3.2} ${y+1.6}Z`);
@@ -2188,9 +2196,17 @@ function drawRoute(box,world,a,b,G,tl,opt){opt=opt||{};box._args=[world,a,b,G,tl
   else svg.append('path').datum(line).attr('class','rline').attr('d',path);
   for(const [c,p] of [[a,A],[b,B]]){const [x,y]=proj(p);svg.append('circle').attr('class','rpt rpin').attr('data-ax',x).attr('data-ay',y).attr('cx',x).attr('cy',y).attr('r',4.5);
     const left=x>W*.75;svg.append('text').attr('class','rtx rpin').attr('data-ax',x).attr('data-ay',y).attr('x',x+(left?-9:9)).attr('y',y+4).attr('text-anchor',left?'end':'start').text(c)}
+  /* başkent kodları çakışmasın: önce önemli olanlar, meydan ve güneş etiketlerinin üstüne binmesin */
+  const fixed=[[A,a],[B,b]].map(([p])=>proj(p)).concat(tl?tl.ev.map(e=>proj([e.lo,e.la])):[]);
+  caps.sort((p,q)=>p.t-q.t||p.d-q.d);
+  const declutter=(t)=>{const k=t?t.k:1,lim=!opt.zoom?9:k>=4?3:k>=1.8?2:1,put=[];let shown=0;const maxN=opt.zoom?999:7;
+    for(const c of caps){const sx=t?t.applyX(c.x):c.x,sy=t?t.applyY(c.y):c.y;
+      let ok=c.t<=lim&&shown<maxN&&!fixed.some(f=>{const fx=t?t.applyX(f[0]):f[0],fy=t?t.applyY(f[1]):f[1];return Math.abs(fx-sx-12)<34&&Math.abs(fy-sy)<14})&&!put.some(p=>Math.abs(p[0]-sx)<30&&Math.abs(p[1]-sy)<12);
+      if(ok){put.push([sx,sy]);shown++}c.n.style.display=ok?'':'none'}};
+  declutter(null);
   if(opt.zoom){const pins=svg.selectAll('.rpin').nodes().map(n=>[n,+n.dataset.ax,+n.dataset.ay]);
     const z=d3.zoom().scaleExtent([Math.min(1,Math.min(W,H)/(2*Math.PI*proj.scale())*1.08),60]).translateExtent([[-W*8,-H*8],[W*9,H*9]]).on('zoom',ev=>{const t=ev.transform;svg.attr('transform',t);
-      for(const [n,x,y] of pins)n.setAttribute('transform',`translate(${x} ${y}) scale(${1/t.k}) translate(${-x} ${-y})`)});
+      for(const [n,x,y] of pins)n.setAttribute('transform',`translate(${x} ${y}) scale(${1/t.k}) translate(${-x} ${-y})`);declutter(t)});
     svg0.call(z);box._z=z;box._svg=svg0}}
 /* rota haritasını tam ekran aç: iki parmakla / tekerlekle yakınlaştır, sürükle */
 function openRouteZoom(){const src=$('#rmap');if(!src||!src._args)return;const [world,a,b,G,tl]=src._args;
