@@ -395,7 +395,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v150'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v151'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -964,13 +964,13 @@ function editFlight(id){
     const run=async files=>{files=[...files].filter(Boolean);if(!files.length)return;const a=($('#f_dep').value||'').trim().toUpperCase(),b=($('#f_arr').value||'').trim().toUpperCase();
       const pdf=files.find(isPdf);ob.classList.add('busy');
       try{let r,pts;
-        if(pdf){r=await ofpParse(pdf);if(r.dep!==a||r.arr!==b){toast(`Bu plan ${r.dep}–${r.arr} için, uçuş ${a||'?'}–${b||'?'}. Rota eklenmedi`);return}pts=r.pts}
-        else{toast('Fotoğraf okunuyor…');{const o=toMin($('#f_off').value),n=toMin($('#f_on').value),bd=o!=null&&n!=null?blockOf($('#f_off').value,$('#f_on').value):0;r=await ofpParseImgs(files.filter(x=>!isPdf(x)),pct=>{const t=$('#toast');if(t&&t.classList.contains('show'))t.firstChild.textContent='Fotoğraf okunuyor… %'+pct},bd?bd-20:0)}
+        const G0=apGeoMap();if(pdf){r=await ofpParse(pdf,G0[a],G0[b]);if(r.dep!==a||r.arr!==b){toast(`Bu plan ${r.dep}–${r.arr} için, uçuş ${a||'?'}–${b||'?'}. Rota eklenmedi`);return}pts=r.pts}
+        else{toast('Fotoğraf okunuyor…');{const o=toMin($('#f_off').value),n=toMin($('#f_on').value),bd=o!=null&&n!=null?blockOf($('#f_off').value,$('#f_on').value):0;r=await ofpParseImgs(files.filter(x=>!isPdf(x)),pct=>{const t=$('#toast');if(t&&t.classList.contains('show'))t.firstChild.textContent='Fotoğraf okunuyor… %'+pct},bd?bd-20:0,G0[a],G0[b])}
           if(r.dep&&r.arr&&(r.dep!==a||r.arr!==b)){toast(`Bu plan ${r.dep}–${r.arr} için, uçuş ${a||'?'}–${b||'?'}. Rota eklenmedi`);return}
-          pts=r.pts;const old=addMode?rteGet(f.rte,a,b):null;if(old){const all=[...old,...pts].sort((x,y)=>x.t-y.t),m=[];for(const x of all)if(!m.length||Math.abs(m[m.length-1].t-x.t)>.002)m.push(x);pts=m}}
+          pts=r.pts;const old=addMode&&!r.fromRt?rteGet(f.rte,a,b):null;if(old){const all=[...old,...pts].sort((x,y)=>x.t-y.t),m=[];for(const x of all)if(!m.length||Math.abs(m[m.length-1].t-x.t)>.002)m.push(x);pts=m}}
         f.rte=ofpStr(a,b,pts);nightCache.clear();upd();
         const dm=r.date&&r.date.match(/^(\d{2})([A-Z]{3})(\d{2})$/),pd=dm?`20${dm[3]}-${M[dm[2]]}-${dm[1]}`:'';
-        toast(`Plan rotası ${addMode&&!pdf?'güncellendi':'eklendi'} · ${pts.length} nokta${!pdf?' (fotoğraftan, eksik sayfa varsa arası düz çizilir)':''}${pd&&pd!==$('#f_date').value?' · plan tarihi farklı ('+pd.split('-').reverse().join('.')+')':''} · kaydetmeyi unutma`)}
+        toast(r.fromRt?`Rota satırından çizildi · ${r.fromRt.crd} koordinat noktası${r.fromRt.known?', '+r.fromRt.known+' bilinen nokta':''}${r.fromRt.unk?' · yeri bilinmeyen '+r.fromRt.unk+' nokta düz geçildi':''} · kaydetmeyi unutma`:`Plan rotası ${addMode&&!pdf?'güncellendi':'eklendi'} · ${pts.length} nokta${!pdf?' (fotoğraftan, eksik sayfa varsa arası düz çizilir)':''}${pd&&pd!==$('#f_date').value?' · plan tarihi farklı ('+pd.split('-').reverse().join('.')+')':''} · kaydetmeyi unutma`)}
       catch(err){toast(err&&err.message&&/bulunamad|okunamad|indirilemedi/.test(err.message)?err.message:'Uçuş planı okunamadı')}finally{ob.classList.remove('busy')}};
     ['#rofpi','#rofpg','#rofpc'].forEach(s=>$(s).onchange=e=>run(e.target.files))}
   const shot=$('#shot'),sb=$('#scan');sb.onclick=()=>fileSheet('Resimden tarat','Check-In / CrewApp ekran görüntüsü ya da görev ekranı','#shotg','#shotc','#shot');
@@ -2207,6 +2207,9 @@ function mkRoute(p,q,w){if(!w)return{gc:true,pos:t=>gcPoint(p,q,t),line:[[p.lo,p
    PDF'te metin doğrudan okunur; fotoğrafta (kamera/galeri) önce yazı tanıma yapılır, birkaç sayfa ayrı ayrı çekilebilir. */
 function ofpLines(lines,st){const ll=(d,m,t,neg)=>(+d+(+(m+'.'+t))/60)*(neg?-1:1),fx=s=>s.replace(/[OD]/g,'0').replace(/[Il|]/g,'1').replace(/S/g,'5').replace(/B/g,'8');
   for(let i=0;i<lines.length&&!st.done;i++){const L=lines[i];if(/ALTERNATE\s+ROUTE|ALTN\s+ROUTE\s+SECTION/.test(L))return;
+    /* "DEST ROUTE TEXT": nokta isimleri ve koordinat noktaları (65N010W gibi) */
+    if(st.rt==null&&/DEST\s*ROUTE\s*TEXT/.test(L)){st.rt='';st.rtOn=true;const rest=L.split(/TEXT\s*:?/)[1];if(rest)st.rt+=' '+rest;continue}
+    if(st.rtOn){if(!L||/^F\d{3}\b|DEST\s*ALTN|ALTN|RTNG|THIS LOG/.test(L)){st.rtOn=false}else{st.rt+=' '+L;continue}}
     if(!st.dep){const m=L.match(/\b[A-Z]{4}\/([A-Z]{3})\s+\d{4}\/[PM]\d/);if(m){for(let k=i+1;k<Math.min(lines.length,i+4);k++){const n=lines[k].match(/\b[A-Z]{4}\/([A-Z]{3})\b/);if(n&&n[1]!==m[1]){st.dep=m[1];st.arr=n[1];break}}}
       const d=L.match(/\b(\d{2}[A-Z]{3}\d{2})\(/);if(d&&!st.date)st.date=d[1]}
     const c=L.match(/([NS])\s?([0-9OIlSB]{5})\s?([EWF])\s?([0-9OIlSB]{6})(?![0-9])/);if(!c)continue;
@@ -2216,23 +2219,39 @@ function ofpLines(lines,st){const ll=(d,m,t,neg)=>(+d+(+(m+'.'+t))/60)*(neg?-1:1
     if(Math.abs(la)>90||Math.abs(lo)>180||+a.slice(2,4)>59||+b.slice(3,5)>59)continue;
     const l2=fx(lines[i-1]||'').replace(/[^0-9A-Z./ ]/g,' ').replace(/\s+/g,' ').trim().match(/\b(\d{3,4}) (\d{4}) \d{3,7}$/),ac=l2&&+l2[2].slice(2)<60?+l2[2].slice(0,2)*60+ +l2[2].slice(2):null;
     if(st.pdf&&st.w.length&&rm>st.w[st.w.length-1].rm)continue;
+    {const t3=String(lines[i-2]||'').replace(/[|}{\[\]]/g,' ').trim().split(/\s+/),nm=t3[1];if(nm&&/^[A-Z]{2,5}$/.test(nm)&&!/^(FIR|UIR|TOC|TOD|CLB|DSC|DCT|ETP|EEP|EXP|TDP)$/.test(nm))(st.names=st.names||[]).push([nm,la,lo])}
     st.w.push({la,lo,rm,T:ac!=null?ac+rm:null});if(st.pdf&&rm===0)st.done=true}}
-function ofpFinish(st,needHdr){const w=[];for(const x of st.w.sort((a,b)=>b.rm-a.rm))if(!w.length||w[w.length-1].rm!==x.rm)w.push(x);
-  if((needHdr&&(!st.dep||!st.arr))||w.length<2)throw new Error(st.img?'Fotoğrafta nav log noktaları (LAT/LONG) okunamadı':'Bu dosyada uçuş planı rotası bulunamadı');
+/* öğrenilen nokta isimleri (bu cihazda): taranan her nav log'daki isim ve koordinatlar saklanır */
+function wptDb(){try{return JSON.parse(localStorage.getItem('wptDb')||'{}')}catch{return{}}}
+function wptLearn(names){if(!names||!names.length)return 0;const db=wptDb();let n=0;for(const [nm,la,lo] of names){const a=db[nm]||(db[nm]=[]);if(!a.some(c=>gcKm({la:c[0],lo:c[1]},{la,lo})<8)){a.push([+la.toFixed(3),+lo.toFixed(3)]);n++}}
+  try{localStorage.setItem('wptDb',JSON.stringify(db))}catch{}return n}
+/* rota satırından nokta listesi: koordinat noktaları doğrudan, isimli noktalar öğrenilenlerden (aynı isim birden çok yerdeyse bir önceki noktaya en yakını) */
+function rtPoints(rt,p,q){const db=wptDb(),out=[];let prev=p,known=0,unk=0,crd=0;
+  for(let tk of String(rt||'').toUpperCase().split(/\s+/)){tk=tk.replace(/[^A-Z0-9\/]/g,'');if(!tk)continue;tk=tk.split('/')[0];
+    const tz=/^[0-9OD]{2,4}[NS][0-9OD]{3,6}[EW]$/.test(tk)?tk.replace(/[OD]/g,'0'):tk;let m=tz.match(/^(\d{2})(\d{2})?([NS])(\d{3})(\d{2})?([EW])$/)||tz.match(/^(\d{2})()([NS])0(\d{3})()([EW])$/);
+    if(m){const la=(+m[1]+(m[2]?+m[2]/60:0))*(m[3]==='S'?-1:1),lo=(+m[4]+(m[5]?+m[5]/60:0))*(m[6]==='W'?-1:1);if(Math.abs(la)<=90&&Math.abs(lo)<=180){out.push({la,lo});prev={la,lo};crd++}continue}
+    if(tk==='DCT'||/^[A-Z]{4}R?\d{2}[LRC]?$/.test(tk)||/^[A-Z]{1,3}\d{1,4}[A-Z]?$/.test(tk)||/^[A-Z]{2,5}\d[A-Z]?$/.test(tk))continue;
+    if(!/^[A-Z]{2,5}$/.test(tk))continue;const c=db[tk];
+    if(c&&c.length){let best=null,bd=1e9;for(const x of c){const d=gcKm(prev,{la:x[0],lo:x[1]});if(d<bd){bd=d;best=x}}if(best&&bd<3500){out.push({la:best[0],lo:best[1]});prev={la:best[0],lo:best[1]};known++;continue}}unk++}
+  const W=[p,...out,q];let tot=0;const cum=[0];for(let i=1;i<W.length;i++){tot+=gcKm(W[i-1],W[i]);cum.push(tot)}
+  return{pts:out.map((x,i)=>({la:x.la,lo:x.lo,t:tot?cum[i+1]/tot:0})),known,unk,crd}}
+function ofpFinish(st,needHdr,p,q){const learned=wptLearn(st.names);const w=[];for(const x of st.w.sort((a,b)=>b.rm-a.rm))if(!w.length||w[w.length-1].rm!==x.rm)w.push(x);
+  if(w.length<2&&st.rt&&p&&q){const r=rtPoints(st.rt,p,q);if(r.pts.length)return{dep:st.dep,arr:st.arr,date:st.date,pts:r.pts,fromRt:r,learned}}
+  if((needHdr&&(!st.dep||!st.arr))||w.length<2)throw new Error(st.img?(st.rt?'Rota satırındaki noktaların yeri bilinmiyor. LAT/LONG yazan nav log sayfalarını çek; bir kez taranan noktalar sonra öğrenilmiş olur':'Fotoğrafta nav log noktaları (LAT/LONG) ya da rota satırı okunamadı'):`Bu dosyada uçuş planı rotası bulunamadı (${st.np||0} sayfa, ${st.nl||0} satır yazı, ${st.w.length} nokta${st.dep?', '+st.dep+'–'+st.arr:''})`);
   const Ts=w.map(x=>x.T).filter(x=>x>0).sort((a,b)=>a-b),T=Ts.length?Ts[Ts.length>>1]:Math.max(w[0].rm+5,st.Tf||0);
-  const pts=w.map(x=>({la:x.la,lo:x.lo,t:Math.max(0,Math.min(1,1-x.rm/T))}));return{dep:st.dep,arr:st.arr,date:st.date,trip:T,pts}}
+  const pts=w.map(x=>({la:x.la,lo:x.lo,t:Math.max(0,Math.min(1,1-x.rm/T))}));return{dep:st.dep,arr:st.arr,date:st.date,trip:T,pts,learned}}
 const ofpStr=(dep,arr,pts)=>dep+'-'+arr+'|'+pts.map(x=>x.la.toFixed(3)+','+x.lo.toFixed(3)+','+Math.round(x.t*1000)).join(';');
-async function ofpParse(file){const pdfjs=await loadPdfjs(),doc=await pdfjs.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise,st={w:[],pdf:true};
+async function ofpParse(file,p,q){const pdfjs=await loadPdfjs(),doc=await pdfjs.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise,st={w:[],pdf:true,np:doc.numPages,nl:0};
   for(let pn=1;pn<=Math.min(doc.numPages,60)&&!st.done;pn++){const pg=await doc.getPage(pn),tc=await pg.getTextContent(),rows=new Map();
     for(const it of tc.items){const s=it.str||'';if(!s.trim())continue;const y=Math.round(it.transform[5]/2);let r=rows.get(y);if(!r)rows.set(y,r=[]);r.push([it.transform[4],s])}
-    ofpLines([...rows.entries()].sort((a,b)=>b[0]-a[0]).map(([,r])=>r.sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join(' ').replace(/\s+/g,' ').trim()),st)}
-  return ofpFinish(st,true)}
-async function ofpParseImgs(files,onPct,Tf){const st={w:[],img:true,Tf};let k=0;
+    st.nl+=rows.size;ofpLines([...rows.entries()].sort((a,b)=>b[0]-a[0]).map(([,r])=>r.sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join(' ').replace(/\s+/g,' ').trim()),st)}
+  return ofpFinish(st,true,p,q)}
+async function ofpParseImgs(files,onPct,Tf,p,q){const st={w:[],img:true,Tf};let k=0;
   /* önce gri/kontrastlı ve büyütülmüş resimle, sadece büyük harf ve rakam okunarak; nokta bulunamazsa resmin kendisiyle bir kez daha */
   const N=files.length*2;for(const f of files){const n0=st.w.length,pr=p=>onPct&&onPct(Math.round((k+p/100)/N*100));
     for(const pass of [0,1]){let src=f,opt={psm:6};if(pass===0){try{src=await rosterCanvas(f,2600);opt={roster:true}}catch{src=f}}
-      const o=await ocrImage(src,pr,opt);k++;ofpLines(String(o.text||'').split(/\r?\n/).map(s=>s.replace(/\s+/g,' ').trim()).filter(Boolean),st);if(st.w.length-n0>=3){k+=1-pass;break}}}
-  return ofpFinish(st,false)}
+      const o=await ocrImage(src,pr,opt);k++;ofpLines(String(o.text||'').split(/\r?\n/).map(s=>s.replace(/\s+/g,' ').trim()).filter(Boolean),st);if(st.w.length-n0>=3||(st.rt&&st.rt.length>20)){k+=1-pass;break}}}
+  return ofpFinish(st,false,p,q)}
 /* Sadece haritadaki gün doğumu/batımı, imsak, iftar yerleri için (logbook gece süresi bundan etkilenmez).
    Kalkış: off-block'tan ortalama 15 dk sonra (taksi). Bu süre boyunca uçak kalkış meydanında sayılır; rota zamanı kalkıştan on-block'a kadar yayılır.
    blk: blok süresi içindeki dakika, dur: blok süresi → rota üzerindeki oran (0–1) */
