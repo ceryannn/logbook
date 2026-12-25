@@ -370,6 +370,7 @@ textarea{min-height:90px;resize:vertical}
 .card p{margin:0 0 10px}
 .toast{position:fixed;left:16px;right:16px;margin:0 auto;max-width:440px;bottom:calc(150px + env(safe-area-inset-bottom,0px));background:var(--tbg);color:#eef4fb;border:1px solid var(--tline);border-left:4px solid var(--tbar);border-radius:10px;padding:13px 14px 13px 16px;box-shadow:0 10px 30px rgba(6,18,34,.35);display:flex;align-items:center;gap:14px;font:500 14.5px/1.45 var(--sans);z-index:30;opacity:0;transform:translateY(10px);transition:opacity .2s,transform .2s;pointer-events:none}
 .toast.show{opacity:1;transform:none;pointer-events:auto}
+.toast.thin{max-width:max-content;padding:7px 16px;border-radius:20px;border-left-width:1px;font-size:13.5px;box-shadow:0 6px 18px rgba(6,18,34,.3)}
 .toast span{flex:1;min-width:0;overflow-wrap:anywhere}
 .toast button{flex:none;background:rgba(255,255,255,.12);color:#fff;border:0;border-radius:8px;padding:8px 14px;font:700 14px var(--sans);cursor:pointer}
 .toast button:active{background:rgba(255,255,255,.22)}
@@ -397,7 +398,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v153'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v154'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -616,9 +617,9 @@ function isoMinus(days){const d=new Date();d.setDate(d.getDate()-days);return `$
 const low=s=>String(s||'').toLocaleLowerCase('tr');
 /* Kısa onaylar kendiliğinden kaybolur; sonuç ve uyarı mesajları Tamam'a basılana kadar durur */
 const TOAST_AUTO=/^(Kaydedildi|Uçuş silindi|Pilot silindi|Not silindi|PIN kaydedildi|Değişiklik yok|Bağlantı kesildi|Her şey güncel|Bu cihaz zaten bağlı|Fotoğraf kaydedildi|OMTS (var|yok|bilinmiyor) olarak kaydedildi|kartına bağlandı|için kart açıldı|\d+:\d\d \S+ eklendi)$/;
-function toast(t,ms){const e=$('#toast');clearTimeout(e._t);e.innerHTML='';const s=document.createElement('span');s.textContent=t;e.append(s);
+function toast(t,ms,o){const e=$('#toast');clearTimeout(e._t);e.innerHTML='';e.classList.toggle('thin',!!(o&&o.light));const s=document.createElement('span');s.textContent=t;e.append(s);
   const hide=()=>{clearTimeout(e._t);e.classList.remove('show')};
-  if(TOAST_AUTO.test(t))e._t=setTimeout(hide,ms||2200);
+  if((o&&o.light)||TOAST_AUTO.test(t))e._t=setTimeout(hide,ms||2200);
   else{const b=document.createElement('button');b.type='button';b.textContent='Tamam';b.onclick=hide;e.append(b)}
   e.classList.add('show')}
 function uniq(arr){return [...new Set(arr.filter(Boolean))].sort((a,b)=>a.localeCompare(b,'tr'))}
@@ -953,7 +954,7 @@ function editFlight(id){
       if(!card._sub){card._sub=()=>{if(!card.isConnected){LIVE.subs.delete(card._sub);clearInterval(card._nt);liveGC();return}const c=card._ctx;if(!c)return;const bx=$('#rmap');bx._liveDraw&&bx._liveDraw();liveInfo($('#rlive'),c.RT);$('#rlocb').classList.toggle('on',LIVE.watch!=null)};LIVE.subs.add(card._sub);
         card._nt=setInterval(()=>{if(!card.isConnected){clearInterval(card._nt);return}card._ctx&&nowMark($('#rtl'),card._ctx.tm);if(posMode()==='calc')card._sub()},30000)}
       card._ctx={A,B,tm,RT};{const pb=$('#rposb'),sync=()=>{const c=posMode()==='calc';pb.classList.toggle('calc',c);pb.title=c?'Konum: saate göre hesaplanan (GPS için dokun)':'Konum: GPS (hesaplanan için dokun)'};sync();
-        pb.onclick=e=>{e.stopPropagation();const c=posMode()!=='calc';try{localStorage.setItem('posMode',c?'calc':'gps')}catch{}sync();if(!c)liveStart();card._sub();toast(c?'Konum: saate göre hesaplanan':'Konum: GPS')}}{const ey=$('#reyeb');ey.hidden=!(tl&&tl.fast&&tl.fast.length);card.classList.toggle('nofast',!fastOn());ey.onclick=e=>{e.stopPropagation();const on=!fastOn();try{localStorage.setItem('showFast',on?'1':'0')}catch{}card.classList.toggle('nofast',!on)}}lb.onclick=e=>{e.stopPropagation();liveStart()};lb.classList.toggle('on',LIVE.watch!=null);liveInfo(lv,RT);
+        pb.onclick=e=>{e.stopPropagation();const c=posMode()!=='calc';try{localStorage.setItem('posMode',c?'calc':'gps')}catch{}sync();if(!c)liveStart();card._sub();toast(c?'Konum: saate göre hesaplanan':'Konum: GPS',2000,{light:true})}}{const ey=$('#reyeb');ey.hidden=!(tl&&tl.fast&&tl.fast.length);card.classList.toggle('nofast',!fastOn());ey.onclick=e=>{e.stopPropagation();const on=!fastOn();try{localStorage.setItem('showFast',on?'1':'0')}catch{}card.classList.toggle('nofast',!on)}}lb.onclick=e=>{e.stopPropagation();liveStart()};lb.classList.toggle('on',LIVE.watch!=null);liveInfo(lv,RT);
       const box=$('#rmap');box.onclick=openRouteZoom;try{const world=await loadWorld();if(my!==tok)return;drawRoute(box,world,a,b,G,tl,{R:RT})}catch{if(my===tok)box.innerHTML=`<div class="rnomap">${esc(a)} → ${esc(b)}</div>`}};
     ['#f_dep','#f_arr','#f_date','#f_off','#f_on'].forEach(s=>{const e=$(s);if(e){e.addEventListener('input',()=>setTimeout(upd,0));e.addEventListener('change',()=>setTimeout(upd,0))}});upd();
     /* Uçuş planı (OFP PDF) tara: rota plan noktalarından çizilir, gece/gündüz ve gün doğumu/batımı bu rotaya göre hesaplanır */
@@ -961,7 +962,7 @@ function editFlight(id){
     const pick=add=>{om.hidden=true;addMode=!!add;['#rofpi','#rofpg','#rofpc'].forEach(s=>$(s).value='');fileSheet('Uçuş planı tara','PDF ya da nav log sayfalarının (LAT/LONG yazan) fotoğrafı. Birden çok sayfa seçebilirsin.','#rofpg','#rofpc','#rofpi')};
     ob.onclick=e=>{e.stopPropagation();if(ob.classList.contains('busy'))return;if(f.rte){om.hidden=!om.hidden;return}pick()};
     om.onclick=e=>e.stopPropagation();om.querySelector('[data-a=new]').onclick=()=>pick(false);om.querySelector('[data-a=add]').onclick=()=>pick(true);
-    om.querySelector('[data-a=del]').onclick=()=>{om.hidden=true;delete f.rte;nightCache.clear();upd();toast('Plan rotası kaldırıldı · kaydetmeyi unutma')};
+    om.querySelector('[data-a=del]').onclick=()=>{om.hidden=true;delete f.rte;nightCache.clear();upd();toast('Plan rotası kaldırıldı · kaydetmeyi unutma',2800,{light:true})};
     document.addEventListener('click',()=>{if(om.isConnected)om.hidden=true});
     const M={JAN:'01',FEB:'02',MAR:'03',APR:'04',MAY:'05',JUN:'06',JUL:'07',AUG:'08',SEP:'09',OCT:'10',NOV:'11',DEC:'12'};
     const run=async files=>{files=[...files].filter(Boolean);if(!files.length)return;const a=($('#f_dep').value||'').trim().toUpperCase(),b=($('#f_arr').value||'').trim().toUpperCase();
@@ -2313,7 +2314,7 @@ function nowMark(rtl,tm){rtl.querySelectorAll('.rnow,.rtk .now').forEach(n=>n.re
 /* alt bilgi satırı */
 function liveInfo(el,RT){const B=RT.pos(1);
   if(posMode()==='calc'){const P=calcPos(),c=$('#rcard')&&$('#rcard')._ctx;if(!P){el.hidden=true;return}el.hidden=false;const rr=liveOnRoute(RT,P),rem=(rr?rr.rem:gcKm(P,B))/1.852,on=c&&c.tm?new Date(c.tm.t0+c.tm.dur*6e4).toISOString().slice(11,16):'';
-    el.innerHTML=`<div><span class="l">Konum</span><b style="font-size:15px">Saate göre</b><small>GPS değil, hesaplanan</small></div><div></div><div><span class="l">Kalan</span><b>${Math.round(rem).toLocaleString('tr-TR')}</b><i>nm</i>${on?`<small>on-block ${on} UTC</small>`:''}</div>`;return}let P=LIVE.pos;if(!P&&LIVE.err==null&&LIVE.watch==null){el.hidden=true;return}el.hidden=false;
+    el.innerHTML=`<div><span class="l">Konum</span><b style="font-size:15px">Saate göre</b><small>GPS değil</small></div><div></div><div><span class="l">Kalan</span><b>${Math.round(rem).toLocaleString('tr-TR')}</b><i>nm</i>${on?`<small>on-block ${on}</small>`:''}</div>`;return}let P=LIVE.pos;if(!P&&LIVE.err==null&&LIVE.watch==null){el.hidden=true;return}el.hidden=false;
   if(!P){el.innerHTML=`<div class="rlmsg">${LIVE.err===1?'Konum izni verilmedi. Tarayıcı ayarlarından konuma izin ver.':LIVE.err!=null?'Konum alınamıyor. Uçakta GPS sinyali için telefonu pencereye yakın tut.':'Konum aranıyor…'}</div>`;return}
   const kt=P.spd!=null?Math.round(P.spd*1.94384):null,ft=P.alt!=null?Math.round(P.alt*3.28084):null,rr=liveOnRoute(RT),rem=(rr&&rr.on?rr.rem:gcKm(P,B))/1.852,eta=kt>40?new Date(Date.now()+rem/kt*36e5).toISOString().slice(11,16):null;
   el.innerHTML=`<div><span class="l">Yer hızı</span><b>${kt!=null?kt:'—'}</b><i>kt</i></div><div><span class="l">İrtifa</span><b>${ft!=null&&ft>1500?'FL'+String(Math.round(ft/100)).padStart(3,'0'):ft!=null?ft.toLocaleString('tr-TR'):'—'}</b>${ft!=null?`<small>${ft.toLocaleString('tr-TR')} ft GPS</small>`:''}</div><div><span class="l">Kalan</span><b>${Math.round(rem).toLocaleString('tr-TR')}</b><i>nm</i>${eta?`<small>tahmini varış ${eta} UTC</small>`:''}</div>`}
