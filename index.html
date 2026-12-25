@@ -374,7 +374,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v140'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v141'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -2247,7 +2247,7 @@ function drawGlobe(box,world,a,b,G,tl){const W=box.clientWidth||360,H=box.client
   const place=(n,p)=>{const v=vis(p);n.style.display=v?'':'none';if(v){const [x,y]=proj(p);n.setAttribute('transform',`translate(${x.toFixed(1)} ${y.toFixed(1)})`);return[x,y]}return null};
   let raf=0;const render=()=>{raf=0;sph.attr('d',path);grat.attr('d',path);land.attr('d',path);nightP();lineP.attr('d',d=>path(d.g));
     const fixed=[];for(const o of aps){const q=place(o.n,o.p);if(q)fixed.push(q)}for(const o of suns){const q=place(o.n,o.p);if(q)fixed.push(q)}
-    const span=Math.min(W,H)/proj.scale()*57.3,lim=span>45?1:span>16?2:3,put=[];
+    const span=Math.min(W,H)/proj.scale()*57.3,lim=span>75?1:span>32?2:3,put=[];
     for(const c of caps){let q=null;if(c.t<=lim)q=place(c.n,[c.lo,c.la]);
       if(q&&(fixed.some(f=>Math.abs(f[0]-q[0]+12)<36&&Math.abs(f[1]-q[1])<14)||put.some(f=>Math.abs(f[0]-q[0])<30&&Math.abs(f[1]-q[1])<12)||q[0]<0||q[0]>W||q[1]<0||q[1]>H))q=null;
       if(q)put.push(q);else c.n.style.display='none'}};
