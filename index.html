@@ -395,7 +395,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v151'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v152'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -2243,8 +2243,9 @@ function ofpFinish(st,needHdr,p,q){const learned=wptLearn(st.names);const w=[];f
 const ofpStr=(dep,arr,pts)=>dep+'-'+arr+'|'+pts.map(x=>x.la.toFixed(3)+','+x.lo.toFixed(3)+','+Math.round(x.t*1000)).join(';');
 async function ofpParse(file,p,q){const pdfjs=await loadPdfjs(),doc=await pdfjs.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise,st={w:[],pdf:true,np:doc.numPages,nl:0};
   for(let pn=1;pn<=Math.min(doc.numPages,60)&&!st.done;pn++){const pg=await doc.getPage(pn),tc=await pg.getTextContent(),rows=new Map();
-    for(const it of tc.items){const s=it.str||'';if(!s.trim())continue;const y=Math.round(it.transform[5]/2);let r=rows.get(y);if(!r)rows.set(y,r=[]);r.push([it.transform[4],s])}
-    st.nl+=rows.size;ofpLines([...rows.entries()].sort((a,b)=>b[0]-a[0]).map(([,r])=>r.sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join(' ').replace(/\s+/g,' ').trim()),st)}
+    /* PDF okuyucunun sürümüne göre yazı parça parça (harf harf) gelebilir: aradaki boşluğa bakarak birleştir */
+    for(const it of tc.items){const s=it.str||'';if(!s.trim())continue;const y=Math.round(it.transform[5]/2);let r=rows.get(y);if(!r)rows.set(y,r=[]);const fs=Math.hypot(it.transform[2],it.transform[3])||it.height||8;r.push([it.transform[4],s,it.width||s.length*fs*.6,fs])}
+    st.nl+=rows.size;ofpLines([...rows.entries()].sort((a,b)=>b[0]-a[0]).map(([,r])=>{r.sort((a,b)=>a[0]-b[0]);let o='',end=null;for(const [x,s,w,fs] of r){o+=(end!=null&&x-end>fs*.25?' ':'')+s;end=x+w}return o.replace(/\s+/g,' ').trim()}),st)}
   return ofpFinish(st,true,p,q)}
 async function ofpParseImgs(files,onPct,Tf,p,q){const st={w:[],img:true,Tf};let k=0;
   /* önce gri/kontrastlı ve büyütülmüş resimle, sadece büyük harf ve rakam okunarak; nokta bulunamazsa resmin kendisiyle bir kez daha */
