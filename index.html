@@ -255,6 +255,7 @@ input[type=search]::-webkit-search-cancel-button:hover{opacity:1}
 .rzhd{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line)}.rzhd b{flex:1;font:600 16px var(--mono)}
 .rzbt{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--fg);font-size:20px;line-height:1;cursor:pointer}.rzx{margin-left:6px;font-size:24px}
 .rzmap{flex:1;min-height:0;overflow:hidden;touch-action:none}.rzmap svg{display:block;width:100%;height:100%;cursor:grab}.rztl{padding:10px 14px 14px;border-top:1px solid var(--line)}
+.rglobe{fill:color-mix(in srgb,var(--card) 55%,var(--bg));stroke:var(--line)}.rgrat{fill:none;stroke:var(--line);stroke-width:.4;opacity:.6}.rzmap svg .rcap text,.rzmap svg .rst,.rzmap svg .rtx{user-select:none}
 .rz path.rland,.rz path.rline,.rz .rnight,.rz .rnight2{vector-effect:non-scaling-stroke}.rsea{fill:var(--bg)}.rland{fill:var(--chip);stroke:color-mix(in srgb,var(--mute) 75%,transparent);stroke-width:.9}.rcap circle{fill:var(--mute)}.rcap text{font:600 9.5px var(--mono);fill:var(--mute);paint-order:stroke;stroke:var(--bg);stroke-width:2.5px;stroke-linejoin:round}
 .rline{fill:none;stroke:#f2c14e;stroke-width:2.6;stroke-linecap:round}.rpt{fill:var(--fg);stroke:var(--card);stroke-width:1.5}.rtx{fill:var(--fg);font:700 12px var(--mono);paint-order:stroke;stroke:var(--bg);stroke-width:3px}
 .rnight{fill:#000;opacity:.32}.rnight2{fill:#000;opacity:.18}
@@ -373,7 +374,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v139'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v140'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -2216,8 +2217,53 @@ function openRouteZoom(){const src=$('#rmap');if(!src||!src._args)return;const [
   const kd=e=>{if(e.key==='Escape')history.back()};const pop=()=>close();
   history.pushState({...(history.state||{}),rz:1},'');window.addEventListener('popstate',pop);document.addEventListener('keydown',kd);
   ov.querySelector('.rzx').onclick=()=>history.back();
-  drawRoute(box,world,a,b,G,tl,{H:box.clientHeight,zoom:true});
-  ov.querySelectorAll('[data-z]').forEach(bt=>bt.onclick=()=>{const k=+bt.dataset.z,s=box._svg.transition().duration(250);if(k)box._z.scaleBy(s,k>0?1.8:1/1.8);else box._z.transform(s,d3.zoomIdentity)})}
+  const gl=drawGlobe(box,world,a,b,G,tl);
+  ov.querySelectorAll('[data-z]').forEach(bt=>bt.onclick=()=>{const k=+bt.dataset.z;if(k)gl.zoomBy(k>0?1.8:1/1.8);else gl.reset()})}
+/* tam ekran: döndürülebilir dünya küresi. Tek parmak/fare ile çevir, iki parmak/tekerlek ile yakınlaştır */
+function drawGlobe(box,world,a,b,G,tl){const W=box.clientWidth||360,H=box.clientHeight||600;
+  if(!rmFeats)rmFeats=topojson.feature(world,world.objects.countries).features.filter(f=>f.id!=='010');
+  const A=[G[a].lo,G[a].la],B=[G[b].lo,G[b].la],ip=d3.geoInterpolate(A,B),mid=ip(.5),ang=d3.geoDistance(A,B)*180/Math.PI;
+  const ring=d3.geoCircle().center(mid).radius(Math.max(2.5,ang*.27))().coordinates[0];
+  const proj=d3.geoOrthographic().rotate([-mid[0],-mid[1]]).clipAngle(90).precision(.4);
+  proj.fitExtent([[40,40],[W-40,H-40]],{type:'MultiPoint',coordinates:[...Array.from({length:21},(_,i)=>ip(i/20)),...ring]});
+  const sMin=Math.min(W,H)/2*.9,s0=Math.max(sMin,proj.scale()),sMax=s0*60,c0=proj.translate(),r0=proj.rotate();
+  proj.scale(s0).translate([W/2,H/2]);const path=d3.geoPath(proj);
+  box.innerHTML='';const svg=d3.select(box).append('svg').attr('viewBox',`0 0 ${W} ${H}`).attr('role','img').attr('aria-label',`${a} – ${b} dünya küresi`);
+  const sph=svg.append('path').datum({type:'Sphere'}).attr('class','rglobe');
+  const grat=svg.append('path').datum(d3.geoGraticule10()).attr('class','rgrat');
+  const land=svg.append('g').selectAll('path').data(rmFeats).join('path').attr('class','rland');
+  const nightG=svg.append('g');let nightD=[];const setNight=()=>{const s=subSolar(Date.now()),c=[s.lo+180,-s.la];nightD=[[90,'rnight'],[84,'rnight2']].map(([r,cl])=>({g:d3.geoCircle().center(c).radius(r)(),cl}))};setNight();
+  const nightP=()=>nightG.selectAll('path').data(nightD).join('path').attr('class',d=>d.cl).attr('d',d=>path(d.g));
+  clearInterval(box._rt);box._rt=setInterval(()=>{if(!box.isConnected){clearInterval(box._rt);return}setNight();nightP()},60000);
+  const lines=tl?tl.runs.map(r=>({g:{type:'LineString',coordinates:r.pts.map(p=>[p.lo,p.la])},cl:'rline'+(r.nt?' n':' d')})):[{g:{type:'LineString',coordinates:[A,B]},cl:'rline'}];
+  const lineP=svg.append('g').selectAll('path').data(lines).join('path').attr('class',d=>d.cl);
+  const capG=svg.append('g').attr('class','rcaps');
+  const caps=capList().filter(c=>c.c!==a&&c.c!==b).map(c=>{const g=capG.append('g').attr('class','rcap');g.append('circle').attr('r',2.2);g.append('text').attr('x',5).attr('y',3.5).text(c.c);return{...c,n:g.node()}});
+  const suns=(tl?tl.ev:[]).map(e=>{const g=svg.append('g').attr('class','rsun');g.append('circle').attr('r',7);g.append('path').attr('d','M-3.2 1.6A3.2 3.2 0 0 1 3.2 1.6Z');
+    g.append('path').attr('class','ar').attr('d',e.up?'M0 -1.5V-11M-2.5 -8.5L0 -11L2.5 -8.5':'M0 -11V-3M-2.5 -5.5L0 -3L2.5 -5.5');
+    g.append('text').attr('class','rst').attr('x',11).attr('y',-6).text(new Date(e.t).toISOString().slice(11,16));return{p:[e.lo,e.la],n:g.node()}});
+  const aps=[[a,A],[b,B]].map(([c,p])=>{const g=svg.append('g');g.append('circle').attr('class','rpt').attr('r',4.5);g.append('text').attr('class','rtx').attr('x',9).attr('y',4).text(c);return{p,n:g.node()}});
+  const vis=p=>{const r=proj.rotate();return d3.geoDistance(p,[-r[0],-r[1]])<Math.PI/2-.02};
+  const place=(n,p)=>{const v=vis(p);n.style.display=v?'':'none';if(v){const [x,y]=proj(p);n.setAttribute('transform',`translate(${x.toFixed(1)} ${y.toFixed(1)})`);return[x,y]}return null};
+  let raf=0;const render=()=>{raf=0;sph.attr('d',path);grat.attr('d',path);land.attr('d',path);nightP();lineP.attr('d',d=>path(d.g));
+    const fixed=[];for(const o of aps){const q=place(o.n,o.p);if(q)fixed.push(q)}for(const o of suns){const q=place(o.n,o.p);if(q)fixed.push(q)}
+    const span=Math.min(W,H)/proj.scale()*57.3,lim=span>45?1:span>16?2:3,put=[];
+    for(const c of caps){let q=null;if(c.t<=lim)q=place(c.n,[c.lo,c.la]);
+      if(q&&(fixed.some(f=>Math.abs(f[0]-q[0]+12)<36&&Math.abs(f[1]-q[1])<14)||put.some(f=>Math.abs(f[0]-q[0])<30&&Math.abs(f[1]-q[1])<12)||q[0]<0||q[0]>W||q[1]<0||q[1]>H))q=null;
+      if(q)put.push(q);else c.n.style.display='none'}};
+  const req=()=>{if(!raf)raf=requestAnimationFrame(render)};
+  render();
+  const setScale=s=>{proj.scale(Math.max(sMin,Math.min(sMax,s)));req()};
+  const ptrs=new Map();let pinch0=null;const el=svg.node();
+  el.addEventListener('pointerdown',e=>{el.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,[e.clientX,e.clientY]);if(ptrs.size===2){const [p,q]=[...ptrs.values()];pinch0={d:Math.hypot(p[0]-q[0],p[1]-q[1]),s:proj.scale()}}});
+  el.addEventListener('pointermove',e=>{const old=ptrs.get(e.pointerId);if(!old)return;const nw=[e.clientX,e.clientY];ptrs.set(e.pointerId,nw);
+    if(ptrs.size===2&&pinch0){const [p,q]=[...ptrs.values()];setScale(pinch0.s*Math.hypot(p[0]-q[0],p[1]-q[1])/pinch0.d);return}
+    if(ptrs.size===1){const k=W/box.getBoundingClientRect().width,f=57.3/proj.scale()*k,r=proj.rotate();proj.rotate([r[0]+(nw[0]-old[0])*f,Math.max(-89,Math.min(89,r[1]-(nw[1]-old[1])*f)),r[2]]);req()}});
+  const up=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch0=null};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
+  el.addEventListener('wheel',e=>{e.preventDefault();setScale(proj.scale()*Math.exp(-e.deltaY*.0015))},{passive:false});
+  el.addEventListener('dblclick',()=>setScale(proj.scale()*1.8));
+  const anim=(s1,r1)=>{const sA=proj.scale(),rA=proj.rotate(),ri=d3.interpolate(rA,r1||rA),t0=performance.now();const st=now=>{const t=Math.min(1,(now-t0)/280),e=t*(2-t);proj.scale(sA*Math.pow(s1/sA,e));proj.rotate(ri(e));render();if(t<1)requestAnimationFrame(st)};requestAnimationFrame(st)};
+  return{zoomBy:f=>anim(Math.max(sMin,Math.min(sMax,proj.scale()*f))),reset:()=>anim(s0,r0),proj}}
 function apGeoMap(){if(apGeo)return apGeo;apGeo={};AP_GEO.split(';').forEach(s=>{const[c,la,lo,cc]=s.split(',');apGeo[c]={la:+la,lo:+lo,cc,tz:AP_TZOV[c]||CC_TZ[cc]}});return apGeo}
 /* Harita şeklindeki ülke anahtarı: ISO sayısal kod; kodu olmayanlar adla */
 function featKey(f){const n=f.properties&&f.properties.name;return n==='N. Cyprus'?'K':n==='Kosovo'?'X':f.id||({France:'250',Norway:'578'})[n]||null}
