@@ -399,7 +399,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v158'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v159'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -954,7 +954,7 @@ function editFlight(id){
       const rtl=$('#rtl'),lb=$('#rlocb'),lv=$('#rlive'),A=G[a],B=G[b];nowMark(rtl,tm);
       if(tm&&posMode()!=='calc'){const now=Date.now();if(now>tm.t0-90*6e4&&now<tm.t0+tm.dur*6e4+60*6e4)liveStart()}
       if(!card._sub){card._sub=()=>{if(!card.isConnected){LIVE.subs.delete(card._sub);clearInterval(card._nt);liveGC();return}const c=card._ctx;if(!c)return;const bx=$('#rmap');bx._liveDraw&&bx._liveDraw();liveInfo($('#rlive'),c.RT);nowMark($('#rtl'),c.tm);gpsMark($('#rtl'),c.tm,c.RT);{const z=document.querySelector('.rzov .rztl');if(z)z.innerHTML=$('#rtl').innerHTML}$('#rlocb').classList.toggle('on',LIVE.watch!=null)};LIVE.subs.add(card._sub);
-        card._nt=setInterval(()=>{if(!card.isConnected){clearInterval(card._nt);return}card._sub()},30000)}
+        card._nt=setInterval(()=>{if(!card.isConnected){clearInterval(card._nt);return}liveEmit()},10000)}
       card._ctx={A,B,tm,RT};gpsMark(rtl,tm,RT);{const pb=$('#rposb'),m=posMode();pb.classList.toggle('calc',m==='calc');pb.classList.toggle('both',m==='both');pb.title='Konum kaynağı: GPS → hesaplanan → ikisi birden';
         pb.onclick=e=>{e.stopPropagation();posSet(POS_NEXT[posMode()])}}{const ey=$('#reyeb');ey.hidden=!(tl&&tl.fast&&tl.fast.length);card.classList.toggle('nofast',!fastOn());ey.onclick=e=>{e.stopPropagation();const on=!fastOn();try{localStorage.setItem('showFast',on?'1':'0')}catch{}card.classList.toggle('nofast',!on)}}lb.onclick=e=>{e.stopPropagation();liveStart()};lb.classList.toggle('on',LIVE.watch!=null);liveInfo(lv,RT);
       const box=$('#rmap');box.onclick=openRouteZoom;try{const world=await loadWorld();if(my!==tok)return;drawRoute(box,world,a,b,G,tl,{R:RT})}catch{if(my===tok)box.innerHTML=`<div class="rnomap">${esc(a)} → ${esc(b)}</div>`}};
@@ -2207,9 +2207,9 @@ function locTime(ms,tz){if(!tz)return null;try{const p={};new Intl.DateTimeForma
    pos(t): uçuşun t (0–1) anındaki yer. Plan noktalarının zamanı nav log'daki kalan süreden gelir. */
 function rteGet(s,a,b){if(!s)return null;const i=s.indexOf('|');if(i<0||s.slice(0,i)!==a+'-'+b)return null;
   const w=s.slice(i+1).split(';').map(x=>{const[la,lo,t]=x.split(',').map(Number);return{la,lo,t:t/1000}}).filter(x=>isFinite(x.la)&&isFinite(x.lo)&&isFinite(x.t));return w.length>1?w:null}
-function mkRoute(p,q,w){if(!w)return{gc:true,pos:t=>gcPoint(p,q,t),line:[[p.lo,p.la],[q.lo,q.la]],km:gcKm(p,q)};
+function mkRoute(p,q,w){if(!w)return{gc:true,pos:t=>gcPoint(p,q,t),line:[[p.lo,p.la],[q.lo,q.la]],verts:[{la:p.la,lo:p.lo,t:0},{la:q.la,lo:q.lo,t:1}],km:gcKm(p,q)};
   const W=[{la:p.la,lo:p.lo,t:0},...w.filter(x=>x.t>0&&x.t<1),{la:q.la,lo:q.lo,t:1}];let km=0;for(let i=1;i<W.length;i++)km+=gcKm(W[i-1],W[i]);
-  return{gc:false,n:w.length,km,line:W.map(x=>[x.lo,x.la]),pos:t=>{let i=0;while(i<W.length-2&&W[i+1].t<t)i++;const a=W[i],b=W[i+1],d=b.t-a.t;return gcPoint(a,b,d>0?Math.min(1,Math.max(0,(t-a.t)/d)):0)}}}
+  return{gc:false,n:w.length,km,verts:W,line:W.map(x=>[x.lo,x.la]),pos:t=>{let i=0;while(i<W.length-2&&W[i+1].t<t)i++;const a=W[i],b=W[i+1],d=b.t-a.t;return gcPoint(a,b,d>0?Math.min(1,Math.max(0,(t-a.t)/d)):0)}}}
 /* THY OFP: başlıktan kalkış/varış, nav log'dan her noktanın enlem-boylamı ve kalan süresi (REMT).
    PDF'te metin doğrudan okunur; fotoğrafta (kamera/galeri) önce yazı tanıma yapılır, birkaç sayfa ayrı ayrı çekilebilir. */
 function ofpLines(lines,st){const ll=(d,m,t,neg)=>(+d+(+(m+'.'+t))/60)*(neg?-1:1),fx=s=>s.replace(/[OD]/g,'0').replace(/[Il|]/g,'1').replace(/S/g,'5').replace(/B/g,'8');
@@ -2300,12 +2300,12 @@ function calcPos(){const c=$('#rcard')&&$('#rcard')._ctx;if(!c||!c.tm||!c.RT)ret
 const curPos=()=>posMode()==='calc'?calcPos():(LIVE.pos||(posMode()==='both'?calcPos():null));
 /* rotada nerede: en yakın nokta (0–1) ve rotaya uzaklık */
 function liveOnRoute(RT,P){P=P||curPos();if(!P)return null;let best=1e9,bf=0;for(let i=0;i<=300;i++){const q=RT.pos(i/300),d=gcKm(q,P);if(d<best){best=d;bf=i/300}}
-  let rem=0,pr=P;for(let i=Math.ceil(bf*300);i<=300;i++){const q=RT.pos(i/300);rem+=gcKm(pr,q);pr=q}return{f:bf,off:best,rem,on:best<Math.max(150,RT.km*.08)}}
+  let rem=0,pr=P;for(const v of RT.verts){if(v.t<=bf)continue;rem+=gcKm(pr,v);pr=v}return{f:bf,off:best,rem,on:best<Math.max(150,RT.km*.08)}}
 /* harita katmanı: kalan rota kesik, doğruluk halkası, yönü gösteren uçak */
 function drawLive(g,proj,RT,vis){g.selectAll('*').remove();const B=RT.pos(1),path=d3.geoPath(proj),md=posMode();
   const P=md==='calc'?calcPos():LIVE.pos,C=md==='both'?calcPos():null;
   const plane=(P,main)=>{const p=[P.lo,P.la];if(vis&&!vis(p))return;const [x,y]=proj(p);if(!isFinite(x))return;const r=main?liveOnRoute(RT,P):null;
-    if(main&&r&&r.on&&r.f<1){const co=[p];for(let i=Math.ceil(r.f*120);i<=120;i++){const q=RT.pos(i/120);co.push([q.lo,q.la])}const gj={type:'LineString',coordinates:co};
+    if(main&&r&&r.on&&r.f<1){const q0=RT.pos(r.f),co=[[q0.lo,q0.la]];for(const v of RT.verts)if(v.t>r.f)co.push([v.lo,v.la]);const gj={type:'LineString',coordinates:co};
       g.insert('path',':first-child').attr('class','rrem').attr('d',path(gj));g.insert('path',':first-child').attr('class','rremd').attr('d',path(gj))}
     if(P.acc>300)g.append('path').attr('class','racc').attr('d',path(d3.geoCircle().center(p).radius(Math.min(5,P.acc/111320))()));
     if(main)g.append('circle').attr('class','rhalo').attr('cx',x).attr('cy',y).attr('r',13);
