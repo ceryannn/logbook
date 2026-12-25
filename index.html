@@ -399,7 +399,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v157'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v158'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -953,9 +953,9 @@ function editFlight(id){
       $('#rtl').innerHTML=tl?tl.bar:'';{const no=tl&&nightOf({date:dt,off:$('#f_off').value,on:$('#f_on').value,dep:a,arr:b,rte:f.rte}),ng=no?no.n:tl?tl.night:0;const rd=$('#rdn');if(tl){rd.innerHTML=`<span class="dn" title="Gece"><svg viewBox="0 0 24 24" class="mo"><path d="M10 4a8 8 0 1 0 10 10A6.5 6.5 0 0 1 10 4z"/></svg>${hm(ng)}</span><span class="dn" title="Gündüz"><svg viewBox="0 0 24 24" class="su"><circle cx="12" cy="12" r="4.6"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg>${hm(tm.dur-ng)}</span>`;rd.setAttribute('aria-label',`Gece ${hm(ng)}, gündüz ${hm(tm.dur-ng)}`)}else{rd.textContent='Mesafe';rd.removeAttribute('aria-label')}}
       const rtl=$('#rtl'),lb=$('#rlocb'),lv=$('#rlive'),A=G[a],B=G[b];nowMark(rtl,tm);
       if(tm&&posMode()!=='calc'){const now=Date.now();if(now>tm.t0-90*6e4&&now<tm.t0+tm.dur*6e4+60*6e4)liveStart()}
-      if(!card._sub){card._sub=()=>{if(!card.isConnected){LIVE.subs.delete(card._sub);clearInterval(card._nt);liveGC();return}const c=card._ctx;if(!c)return;const bx=$('#rmap');bx._liveDraw&&bx._liveDraw();liveInfo($('#rlive'),c.RT);nowMark($('#rtl'),c.tm);gpsMark($('#rtl'),c.tm,c.RT);$('#rlocb').classList.toggle('on',LIVE.watch!=null)};LIVE.subs.add(card._sub);
-        card._nt=setInterval(()=>{if(!card.isConnected){clearInterval(card._nt);return}card._ctx&&nowMark($('#rtl'),card._ctx.tm);if(posMode()!=='gps')card._sub()},30000)}
-      card._ctx={A,B,tm,RT};{const pb=$('#rposb'),m=posMode();pb.classList.toggle('calc',m==='calc');pb.classList.toggle('both',m==='both');pb.title='Konum kaynağı: GPS → hesaplanan → ikisi birden';
+      if(!card._sub){card._sub=()=>{if(!card.isConnected){LIVE.subs.delete(card._sub);clearInterval(card._nt);liveGC();return}const c=card._ctx;if(!c)return;const bx=$('#rmap');bx._liveDraw&&bx._liveDraw();liveInfo($('#rlive'),c.RT);nowMark($('#rtl'),c.tm);gpsMark($('#rtl'),c.tm,c.RT);{const z=document.querySelector('.rzov .rztl');if(z)z.innerHTML=$('#rtl').innerHTML}$('#rlocb').classList.toggle('on',LIVE.watch!=null)};LIVE.subs.add(card._sub);
+        card._nt=setInterval(()=>{if(!card.isConnected){clearInterval(card._nt);return}card._sub()},30000)}
+      card._ctx={A,B,tm,RT};gpsMark(rtl,tm,RT);{const pb=$('#rposb'),m=posMode();pb.classList.toggle('calc',m==='calc');pb.classList.toggle('both',m==='both');pb.title='Konum kaynağı: GPS → hesaplanan → ikisi birden';
         pb.onclick=e=>{e.stopPropagation();posSet(POS_NEXT[posMode()])}}{const ey=$('#reyeb');ey.hidden=!(tl&&tl.fast&&tl.fast.length);card.classList.toggle('nofast',!fastOn());ey.onclick=e=>{e.stopPropagation();const on=!fastOn();try{localStorage.setItem('showFast',on?'1':'0')}catch{}card.classList.toggle('nofast',!on)}}lb.onclick=e=>{e.stopPropagation();liveStart()};lb.classList.toggle('on',LIVE.watch!=null);liveInfo(lv,RT);
       const box=$('#rmap');box.onclick=openRouteZoom;try{const world=await loadWorld();if(my!==tok)return;drawRoute(box,world,a,b,G,tl,{R:RT})}catch{if(my===tok)box.innerHTML=`<div class="rnomap">${esc(a)} → ${esc(b)}</div>`}};
     ['#f_dep','#f_arr','#f_date','#f_off','#f_on','#f_tko','#f_ldg'].forEach(s=>{const e=$(s);if(e){e.addEventListener('input',()=>setTimeout(upd,0));e.addEventListener('change',()=>setTimeout(upd,0))}});upd();
