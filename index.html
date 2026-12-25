@@ -390,7 +390,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v147'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v148'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -2226,8 +2226,11 @@ async function ofpParseImgs(files,onPct,Tf){const st={w:[],img:true,Tf};let k=0;
   for(const f of files){const o=await ocrImage(f,p=>onPct&&onPct(Math.round((k+p/100)/files.length*100)),{psm:6});k++;
     ofpLines(String(o.text||'').split(/\r?\n/).map(s=>s.replace(/\s+/g,' ').trim()).filter(Boolean),st)}
   return ofpFinish(st,false)}
+/* Kalkış: off-block'tan ortalama 15 dk sonra (taksi). Bu süre boyunca uçak kalkış meydanında sayılır; rota zamanı kalkıştan on-block'a kadar yayılır.
+   blk: blok süresi içindeki dakika, dur: blok süresi → rota üzerindeki oran (0–1) */
+const TAXI_OUT=15;function airFrac(blk,dur){const tx=Math.min(TAXI_OUT,dur*.25);return blk<=tx?0:Math.min(1,(blk-tx)/(dur-tx))}
 function routeDayNight(p,q,tm,RT){if(!tm||!p||!q)return null;RT=RT||mkRoute(p,q);const N=Math.max(60,Math.min(400,Math.round(tm.dur/2))),pts=[];
-  for(let i=0;i<=N;i++){const f=i/N,pos=RT.pos(f),t=tm.t0+f*tm.dur*6e4;pts.push({f,lo:pos.lo,la:pos.la,t,nt:sunElev(t,pos.la,pos.lo)<NIGHT_EL})}
+  for(let i=0;i<=N;i++){const f=i/N,pos=RT.pos(airFrac(f*tm.dur,tm.dur)),t=tm.t0+f*tm.dur*6e4;pts.push({f,lo:pos.lo,la:pos.la,t,nt:sunElev(t,pos.la,pos.lo)<NIGHT_EL})}
   const runs=[];for(const pt of pts){const r=runs[runs.length-1];if(r&&r.nt===pt.nt)r.pts.push(pt);else{if(r)r.pts.push(pt);runs.push({nt:pt.nt,pts:[pt]})}}
   const ev=[];for(let i=1;i<runs.length;i++){const pt=runs[i].pts[0];ev.push({up:!runs[i].nt,lo:pt.lo,la:pt.la,t:pt.t,f:pt.f})}
   let night=0;for(const x of runs)if(x.nt)night+=(x.pts[x.pts.length-1].f-x.pts[0].f)*tm.dur;night=Math.round(night);
@@ -2523,10 +2526,10 @@ const NIGHT_EL=-6,nightCache=new Map();
 /* {n: gece dakikası, ln: iniş gece mi} ya da hesaplanamazsa null */
 function nightOf(f){if(!f||f.sim||!f.date)return null;const a=toMin(f.off),b=toMin(f.on);if(a==null||b==null)return null;
   const G=apGeoMap(),p=G[String(f.dep||'').toUpperCase()],q=G[String(f.arr||'').toUpperCase()];if(!p||!q)return null;
-  const key=f.date+f.off+f.on+f.dep+f.arr+(f.rte?f.rte.length+f.rte.slice(-12):'');if(nightCache.has(key))return nightCache.get(key);
+  const key='tx'+TAXI_OUT+f.date+f.off+f.on+f.dep+f.arr+(f.rte?f.rte.length+f.rte.slice(-12):'');if(nightCache.has(key))return nightCache.get(key);
   const dur=blockOf(f.off,f.on),t0=Date.parse(f.date+'T00:00:00Z')+a*6e4;if(!dur||isNaN(t0))return null;
   const STEP=2;let n=0;const RT=mkRoute(p,q,rteGet(f.rte,String(f.dep).toUpperCase(),String(f.arr).toUpperCase()));
-  for(let s=0;s<dur;s+=STEP){const len=Math.min(STEP,dur-s),m=s+len/2,pos=RT.pos(m/dur);if(sunElev(t0+m*6e4,pos.la,pos.lo)<NIGHT_EL)n+=len}
+  for(let s=0;s<dur;s+=STEP){const len=Math.min(STEP,dur-s),m=s+len/2,pos=RT.pos(airFrac(m,dur));if(sunElev(t0+m*6e4,pos.la,pos.lo)<NIGHT_EL)n+=len}
   const r={n:Math.round(Math.min(n,dur)),ln:sunElev(t0+dur*6e4,q.la,q.lo)<NIGHT_EL};nightCache.set(key,r);return r}
 /* ---------- Logbook çıktısı (EASA düzeni, yazdır → PDF olarak kaydet) ---------- */
 const PDF_ROWS=24;const PDF_COLS=[6.2,3.6,3.6,3.6,3.6,6.2,5.6,5.6,5.6,7.6,3.4,3.4,5.2,5.6,5.4,5.4,2.8,3,4.2,4.2,6];
