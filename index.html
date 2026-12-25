@@ -280,7 +280,8 @@ input[type=search]::-webkit-search-cancel-button:hover{opacity:1}
 .rtk{position:relative;height:16px;margin-top:4px;font:12px var(--mono);color:var(--mute)}.rtk span{position:absolute;top:0}.rtk span.m{transform:translateX(-50%)}.rloc{margin-top:1px;font-size:11px}.rloc b{font-weight:600;color:var(--fg)}
 .rnomap{padding:22px;text-align:center;font:700 15px var(--mono);color:var(--mute)}
 .rdist{display:flex;justify-content:space-between;align-items:baseline;padding:10px 14px;border-top:1px solid var(--line);font-size:14px}.rdist .l{color:var(--mute)}.rdist b{color:var(--accent);font:700 16px var(--mono)}.rdist span span{color:var(--mute)}
-.rdist>span{white-space:nowrap}.rdist{gap:8px}@media (max-width:460px){.rdist{font-size:13px}.rdist b{font-size:15px}.rdist #rdv>span:not(.rplan){display:none}}
+.rdist>span{white-space:nowrap}.rdist{gap:8px}@media (max-width:460px){.rdist b{font-size:15px}}
+.rdist .dn{display:inline-flex;align-items:center;gap:5px;font:600 14px var(--mono);color:var(--fg);margin-right:12px}.rdist .dn svg{width:16px;height:16px}.rdist .mo{fill:#6575bd}.rdist .su{fill:#cfa646;stroke:#cfa646;stroke-width:2;stroke-linecap:round}
 .blkbox{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 14px;display:block;line-height:1.5}
 .oic{width:30px;height:30px;flex:none;border-radius:9px;background:color-mix(in srgb,var(--accent) 22%,var(--card));color:var(--accent);display:flex;align-items:center;justify-content:center;align-self:center}.oic svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #orphb{align-items:center;gap:12px}#orphb>.oic{flex:0 0 30px;width:30px}#orphb>span:last-child{flex:1;min-width:0}
@@ -389,7 +390,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v145'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v146'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -939,7 +940,7 @@ function editFlight(id){
       const ob=$('#rofpb');ob.classList.toggle('on',!RT.gc);ob.title=RT.gc?'Uçuş planı tara (rota)':'Plan rotası yüklü';
       const dt=$('#f_date').value,o=toMin($('#f_off').value),n=toMin($('#f_on').value),dur=o!=null&&n!=null?blockOf($('#f_off').value,$('#f_on').value):0;
       const tm=dt&&dur?{t0:Date.parse(dt+'T00:00:00Z')+o*6e4,dur}:null,tl=routeDayNight(G[a],G[b],tm,RT);
-      $('#rtl').innerHTML=tl?tl.bar:'';{const no=tl&&nightOf({date:dt,off:$('#f_off').value,on:$('#f_on').value,dep:a,arr:b,rte:f.rte}),ng=no?no.n:tl?tl.night:0;$('#rdn').textContent=tl?`Gece ${hm(ng)} · Gündüz ${hm(tm.dur-ng)}`:'Mesafe'}
+      $('#rtl').innerHTML=tl?tl.bar:'';{const no=tl&&nightOf({date:dt,off:$('#f_off').value,on:$('#f_on').value,dep:a,arr:b,rte:f.rte}),ng=no?no.n:tl?tl.night:0;const rd=$('#rdn');if(tl){rd.innerHTML=`<span class="dn" title="Gece"><svg viewBox="0 0 24 24" class="mo"><path d="M10 4a8 8 0 1 0 10 10A6.5 6.5 0 0 1 10 4z"/></svg>${hm(ng)}</span><span class="dn" title="Gündüz"><svg viewBox="0 0 24 24" class="su"><circle cx="12" cy="12" r="4.6"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg>${hm(tm.dur-ng)}</span>`;rd.setAttribute('aria-label',`Gece ${hm(ng)}, gündüz ${hm(tm.dur-ng)}`)}else{rd.textContent='Mesafe';rd.removeAttribute('aria-label')}}
       const rtl=$('#rtl'),lb=$('#rlocb'),lv=$('#rlive'),A=G[a],B=G[b];nowMark(rtl,tm);
       if(tm){const now=Date.now();if(now>tm.t0-90*6e4&&now<tm.t0+tm.dur*6e4+60*6e4)liveStart()}
       if(!card._sub){card._sub=()=>{if(!card.isConnected){LIVE.subs.delete(card._sub);clearInterval(card._nt);liveGC();return}const c=card._ctx;if(!c)return;const bx=$('#rmap');bx._liveDraw&&bx._liveDraw();liveInfo($('#rlive'),c.RT);$('#rlocb').classList.toggle('on',LIVE.watch!=null)};LIVE.subs.add(card._sub);
