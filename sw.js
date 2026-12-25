@@ -1,4 +1,5 @@
-const CACHE = 'logbook-v143';
+const CACHE = 'logbook-v144';
+const LIBS = 'logbook-libs'; // harita verisi ve kütüphaneler: sürüm değişince silinmez, uçakta internetsiz de harita açılır
 const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -7,7 +8,7 @@ self.addEventListener('install', e => {
 
 self.addEventListener('activate', e => {
   e.waitUntil(
-    caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE && k !== 'share-inbox').map(k => caches.delete(k))))
+    caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE && k !== LIBS && k !== 'share-inbox').map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -34,7 +35,7 @@ self.addEventListener('fetch', e => {
     (new URL(e.request.url).origin === self.location.origin
       ? fetch(e.request.url, { cache: 'no-cache', credentials: 'same-origin' })
       : fetch(e.request))
-      .then(r => { const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); return r; })
+      .then(r => { if (r.ok || r.type === 'opaque') { const copy = r.clone(); const same = new URL(e.request.url).origin === self.location.origin; caches.open(same ? CACHE : LIBS).then(c => c.put(e.request, copy)); } return r; })
       // İnternet yoksa önbellekten; sayfa açılışında bulunamazsa uygulamanın kendisi, diğer isteklerde hata (uygulama sayfası başka isteğe cevap olarak gitmesin)
       .catch(() => caches.match(e.request).then(r => r || (e.request.mode === 'navigate' ? caches.match('./index.html') : Response.error())))
   );
