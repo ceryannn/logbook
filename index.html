@@ -402,7 +402,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v174'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v175'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -909,8 +909,9 @@ function editSwipe(dir,dx0){const m=$('#main'),W=window.innerWidth||400,r=swipeT
   document.addEventListener('touchstart',e=>{ok=false;lock=0;dx=0;if(view!=='editFlight'||!editCurId||e.touches.length!==1||document.querySelector('.rzov'))return;const t=e.target,a=document.activeElement;
     if(a&&t===a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;if(t.closest('.rzov,.rofpm,.sugg'))return;ok=true;sx=e.touches[0].clientX;sy=e.touches[0].clientY;st=Date.now();swipeY0=window.scrollY},{passive:true});
   document.addEventListener('touchmove',e=>{if(!ok)return;const t=e.touches[0];dx=t.clientX-sx;const dy=t.clientY-sy;
-    if(!lock){if(Math.abs(dy)>12&&Math.abs(dy)>Math.abs(dx)){ok=false;return}if(Math.abs(dx)>12&&Math.abs(dx)>Math.abs(dy)*1.2){lock=1;if(swipeY0!=null)window.scrollTo(0,swipeY0)}else return}
-    if(e.cancelable)e.preventDefault(); /* yana kaydırırken sayfa aşağı-yukarı oynamasın */
+    /* yön ilk birkaç pikselde belirlenir: tarayıcı dikey kaydırmaya başlamadan yana kilitlenir */
+    if(!lock){const ax=Math.abs(dx),ay=Math.abs(dy);if(ax<6&&ay<6)return;if(ax>ay*1.2){lock=1}else{ok=false;return}}
+    if(e.cancelable)e.preventDefault();else if(swipeY0!=null&&Math.abs(window.scrollY-swipeY0)>1)window.scrollTo(0,swipeY0); /* yana kaydırırken sayfa aşağı-yukarı oynamasın */
     const el=m();if(el){el.style.transition='none';el.style.transform=`translateX(${dx*.9}px)`;el.style.opacity=String(1-Math.min(.5,Math.abs(dx)/(window.innerWidth||400)*.6))}},{passive:false});
   const end=e=>{if(!ok)return;ok=false;if(!lock)return;const W=window.innerWidth||400,v=Math.abs(dx)/Math.max(1,Date.now()-st);
     if(Math.abs(dx)>W*.22||(v>.5&&Math.abs(dx)>50))editSwipe(dx<0?1:-1,dx);else{const el=m();if(el){el.style.transition='transform .25s cubic-bezier(.2,.8,.2,1),opacity .25s';el.style.transform='';el.style.opacity='';setTimeout(()=>{el.style.transition=''},260)}}};
