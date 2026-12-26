@@ -402,7 +402,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v183'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v184'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -893,7 +893,16 @@ function drawRows(){
 /* ---------- Uçuş ekle / düzenle ---------- */
 /* uçuş sayfasında sağa/sola kaydırma: kronolojik olarak önceki / sonraki uçuş */
 let editDirty=false,editCurId=null,swipeKeep=null,swipeY0=null,swipeKeepB=false;
-const scrollFreeze=on=>{const d=document.documentElement;d.style.overflow=on?'hidden':'';d.style.overscrollBehavior=on?'none':''}; /* body'ye uygulanınca üst başlık kayboluyordu */
+/* Yana kaydırırken sayfayı kilitle: gövde sabitlenir (telefonun kendi dikey kaydırması devam etse bile sayfa oynamaz),
+   üst başlık bu sürede ekrana sabitlenir ki kaybolmasın. Kilit kalkınca sayfa aynı konuma döner. */
+let frz=null;
+function scrollFreeze(on,y0){const b=document.body,hd=document.querySelector('header');
+  if(on){if(frz)return;const y=y0!=null?y0:window.scrollY,H=hd?hd.offsetHeight:0;frz={y};
+    if(hd){hd.style.position='fixed';hd.style.top='0';hd.style.left='0';hd.style.right='0'}
+    b.style.position='fixed';b.style.left='0';b.style.right='0';b.style.top=(-y)+'px';b.style.paddingTop=H+'px';b.style.overscrollBehavior='none';return}
+  if(!frz)return;const y=frz.toY!=null?frz.toY:frz.y;frz=null;
+  b.style.position=b.style.left=b.style.right=b.style.top=b.style.paddingTop=b.style.overscrollBehavior='';
+  if(hd)hd.style.position=hd.style.top=hd.style.left=hd.style.right='';window.scrollTo(0,y)}
 function swipeTarget(dir){if(view!=='editFlight'||!editCurId)return{msg:null};if(editDirty)return{msg:'Kaydedilmemiş değişiklik var · önce kaydet'};
   const L=[...flights].sort((a,b)=>String(a.date).localeCompare(String(b.date))||String(a.off||'').localeCompare(String(b.off||''))),i=L.findIndex(f=>f.id===editCurId);if(i<0)return{msg:null};
   const n=L[i+dir];return n?{n}:{msg:dir>0?'Bu en son uçuş':'Bu ilk uçuş'}}
@@ -911,11 +920,11 @@ function editSwipe(dir,dx0){const m=$('#main'),W=window.innerWidth||400,r=swipeT
     if(a&&t===a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;if(t.closest('.rzov,.rofpm,.sugg'))return;ok=true;sx=e.touches[0].clientX;sy=e.touches[0].clientY;st=Date.now();swipeY0=window.scrollY},{passive:true});
   document.addEventListener('touchmove',e=>{if(!ok)return;const t=e.touches[0];dx=t.clientX-sx;const dy=t.clientY-sy;
     /* yön ilk birkaç pikselde belirlenir: tarayıcı dikey kaydırmaya başlamadan yana kilitlenir */
-    if(!lock){const ax=Math.abs(dx),ay=Math.abs(dy);if(ax<6&&ay<6)return;if(ax>ay*1.2){lock=1;scrollFreeze(true);if(swipeY0!=null)window.scrollTo(0,swipeY0)}else{ok=false;return}}
+    if(!lock){const ax=Math.abs(dx),ay=Math.abs(dy);if(ax<6&&ay<6)return;if(ax>ay*1.2){lock=1;scrollFreeze(true,swipeY0)}else{ok=false;return}}
     if(e.cancelable)e.preventDefault();else if(swipeY0!=null&&Math.abs(window.scrollY-swipeY0)>1)window.scrollTo(0,swipeY0); /* yana kaydırırken sayfa aşağı-yukarı oynamasın */
     const el=m();if(el){el.style.transition='none';el.style.transform=`translateX(${dx*.9}px)`;el.style.opacity=String(1-Math.min(.5,Math.abs(dx)/(window.innerWidth||400)*.6))}},{passive:false});
-  const end=e=>{if(!ok)return;ok=false;if(!lock)return;setTimeout(()=>scrollFreeze(false),450);const W=window.innerWidth||400,v=Math.abs(dx)/Math.max(1,Date.now()-st);
-    if(Math.abs(dx)>W*.22||(v>.5&&Math.abs(dx)>50))editSwipe(dx<0?1:-1,dx);else{const el=m();if(el){el.style.transition='transform .25s cubic-bezier(.2,.8,.2,1),opacity .25s';el.style.transform='';el.style.opacity='';setTimeout(()=>{el.style.transition=''},260)}}};
+  const end=e=>{if(!ok)return;ok=false;if(!lock)return;const W=window.innerWidth||400,v=Math.abs(dx)/Math.max(1,Date.now()-st);
+    if(Math.abs(dx)>W*.22||(v>.5&&Math.abs(dx)>50)){const tg=swipeTarget(dx<0?1:-1);setTimeout(()=>scrollFreeze(false),tg.n?600:300);editSwipe(dx<0?1:-1,dx)}else{setTimeout(()=>scrollFreeze(false),300);const el=m();if(el){el.style.transition='transform .25s cubic-bezier(.2,.8,.2,1),opacity .25s';el.style.transform='';el.style.opacity='';setTimeout(()=>{el.style.transition=''},260)}}};
   document.addEventListener('touchend',end,{passive:true});document.addEventListener('touchcancel',()=>{scrollFreeze(false);if(lock){const el=m();if(el){el.style.transform='';el.style.opacity=''}}ok=false},{passive:true})}
 function editFlight(id){
   view='editFlight';document.querySelectorAll('nav button').forEach(b=>b.classList.remove('on'));$('#fab').hidden=true;{const k=swipeKeep;swipeKeep=null;if(!k)$('#main').style.minHeight='';const toY=()=>k?k.y:0,t0=Date.now();window.scrollTo(0,toY());requestAnimationFrame(()=>window.scrollTo(0,toY()));
