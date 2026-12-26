@@ -270,7 +270,7 @@ input[type=search]::-webkit-search-cancel-button:hover{opacity:1}
 .nofast .rfast,.nofast .rft,.nofast .rfl{display:none}
 .rfast circle{fill:var(--card);stroke-width:1.5}.rfast.imsak circle{stroke:#b9a3d6}.rfast .fi{fill:#b9a3d6}.rfast.iftar circle{stroke:#e0905a}.rfast .fs{fill:none;stroke:#e0905a;stroke-width:1.5;stroke-linecap:round}
 .rft{font:600 10.5px var(--mono);paint-order:stroke;stroke:var(--bg);stroke-width:2.5px;stroke-linejoin:round}.rft.imsak{fill:#b9a3d6}.rft.iftar{fill:#e0905a}
-.rfl{position:absolute;top:7px;width:2px;height:16px;margin-left:-1px;border-radius:1px;pointer-events:none}.rfl.imsak{background:#b9a3d6}.rfl.iftar{background:#e0905a}.rtk .rflt{font-weight:600}.rtk .rflt.imsak{color:#b9a3d6}.rtk .rflt.iftar{color:#e0905a}.nofast .rtk .rflt{display:none}
+.rfl{position:absolute;top:7px;width:2px;height:16px;margin-left:-1px;border-radius:1px;pointer-events:none}.rfl.imsak{background:#b9a3d6}.rfl.iftar{background:#e0905a}.rtk .rflt{font-weight:600}.rtk .rflt.imsak{color:#b9a3d6}.rtk .rflt.iftar{color:#e0905a}.nofast .rtk .rflt{display:none}.rtk span.byev{visibility:hidden}.rtk span.rsev{color:#d9b25a}.rtk span.byfast{visibility:hidden}.nofast .rtk span.byfast:not(.byev){visibility:visible}
 .rposb{position:absolute;top:72px;right:8px;z-index:2;width:26px;height:26px;border-radius:8px;border:0;padding:0;background:color-mix(in srgb,var(--card) 80%,transparent);display:flex;align-items:center;justify-content:center;cursor:pointer}.rposb svg{width:16px;height:16px;fill:none;stroke:#4a90e2;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.rposb .clk,.rposb .bth{display:none}.rposb.calc .sat,.rposb.both .sat{display:none}.rposb.calc .clk{display:block}.rposb.both .bth{display:block}.rlocb[hidden]{display:none}
 .rlivel .rplane.calc{fill:#dfe7f1;stroke:#8aa4c8}
 .rlocb{position:absolute;top:40px;right:8px;z-index:2;width:26px;height:26px;border-radius:8px;border:0;padding:0;background:color-mix(in srgb,var(--card) 80%,transparent);display:flex;align-items:center;justify-content:center;cursor:pointer}
@@ -400,7 +400,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v164'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v165'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -2280,7 +2280,8 @@ function routeDayNight(p,q,tm,RT){if(!tm||!p||!q)return null;RT=RT||mkRoute(p,q)
   let night=0;for(const x of runs)if(x.nt)night+=(x.pts[x.pts.length-1].f-x.pts[0].f)*tm.dur;night=Math.round(night);
   const hh=t=>new Date(t).toISOString().slice(11,16);
   const bar=`<div class="rbar">${runs.map(x=>`<span class="${x.nt?'n':'d'}" style="flex:${Math.max(.001,x.pts[x.pts.length-1].f-x.pts[0].f)}"></span>`).join('')}</div>
-    <div class="rtk"><span style="left:0">${hh(tm.t0)}</span>${(()=>{let last=0;return ev.filter(e=>{if(e.f<.14||e.f>.86||e.f-last<.13)return false;last=e.f;return true})})().map(e=>`<span style="left:${(e.f*100).toFixed(1)}%" class="m">${hh(e.t)}</span>`).join('')}<span style="right:0">${hh(tm.t0+tm.dur*6e4)}</span></div>${(()=>{const l0=locTime(tm.t0,p.tz),l1=locTime(tm.t0+tm.dur*6e4,q.tz);if(!l0&&!l1)return'';return `<div class="rtk rloc">${l0?`<span style="left:0"><b>${l0.t} L</b> (${l0.o})</span>`:''}${l1?`<span style="right:0"><b>${l1.t} L</b> (${l1.o})</span>`:''}</div>`})()}`;
+    ${(()=>{let last=-1;const es=ev.filter(e=>{if(e.f<.02||e.f>.98||e.f-last<.13)return false;last=e.f;return true}),s0=es.some(e=>e.f<.13),s1=es.some(e=>e.f>.87);
+  return `<div class="rtk"><span style="left:0"${s0?' class="byev"':''}>${hh(tm.t0)}</span>${es.map(e=>`<span style="left:${(Math.min(.94,Math.max(.06,e.f))*100).toFixed(1)}%" class="m rsev">${hh(e.t)}</span>`).join('')}<span style="right:0"${s1?' class="byev"':''}>${hh(tm.t0+tm.dur*6e4)}</span></div>`})()}${(()=>{const l0=locTime(tm.t0,p.tz),l1=locTime(tm.t0+tm.dur*6e4,q.tz);if(!l0&&!l1)return'';return `<div class="rtk rloc">${l0?`<span style="left:0"><b>${l0.t} L</b> (${l0.o})</span>`:''}${l1?`<span style="right:0"><b>${l1.t} L</b> (${l1.o})</span>`:''}</div>`})()}`;
   return {runs,ev,night,fast,bar:bar+fast.map(e=>`<i class="rfl ${e.k}" style="left:calc(14px + (100% - 28px) * ${e.f.toFixed(4)})" title="${e.k==='imsak'?'İmsak':'İftar'} ${hh(e.t)}"></i>`).join('')}}
 /* şu anki güneşin tepede olduğu nokta (gece yarımküresi bunun tam karşısı) */
 function subSolar(ms){const d=ms/864e5-10957.5,g=(357.529+.98560028*d)*RAD,q=280.459+.98564736*d,L=(q+1.915*Math.sin(g)+.02*Math.sin(2*g))*RAD,e=(23.439-3.6e-7*d)*RAD;
@@ -2327,8 +2328,8 @@ function nowMark(rtl,tm){rtl.querySelectorAll('.rnow:not(.gps),.rtk .now').forEa
     const s=document.createElement('span');s.className='m now';s.style.left=`${(Math.min(.9,Math.max(.1,f))*100).toFixed(1)}%`;s.textContent='şimdi '+new Date(now).toISOString().slice(11,16);tk.appendChild(s)}}
 /* zaman çubuğunda imsak/iftar saatleri: çizginin altında, haritadaki renkte; yakındaki diğer saat yazıları gizlenir */
 function fastLbl(rtl,tl){const tk=rtl.querySelector('.rtk');if(!tk||!tl||!tl.fast)return;
-  for(const e of tl.fast){const f=e.f;tk.querySelectorAll('span').forEach(s=>{if(s.classList.contains('rflt'))return;const l=parseFloat(s.style.left);if(s.classList.contains('m')&&Math.abs(l/100-f)<.13)s.style.visibility='hidden';
-      if((s.style.left==='0px'||s.style.left==='0')&&f<.13)s.style.visibility='hidden';if((s.style.right==='0px'||s.style.right==='0')&&f>.87)s.style.visibility='hidden'});
+  for(const e of tl.fast){const f=e.f;tk.querySelectorAll('span').forEach(s=>{if(s.classList.contains('rflt'))return;const l=parseFloat(s.style.left);if(s.classList.contains('m')&&Math.abs(l/100-f)<.13)s.classList.add('byfast');
+      if((s.style.left==='0px'||s.style.left==='0')&&f<.13)s.classList.add('byfast');if((s.style.right==='0px'||s.style.right==='0')&&f>.87)s.classList.add('byfast')});
     const s=document.createElement('span');s.className='m rflt '+e.k;s.style.left=`${(Math.min(.95,Math.max(.05,f))*100).toFixed(1)}%`;s.textContent=new Date(e.t).toISOString().slice(11,16);s.title=e.k==='imsak'?'İmsak':'İftar';tk.appendChild(s)}}
 /* zaman çubuğunda GPS konumu: rotadaki yeri, take-off/landing saatlerine göre çubuktaki yere çevrilir */
 function gpsMark(rtl,tm,RT){rtl.querySelectorAll('.rnow.gps').forEach(n=>n.remove());const md=posMode();if(!tm||!RT||md==='calc'||!LIVE.pos)return;const r=liveOnRoute(RT,LIVE.pos);if(!r||!r.on)return;
