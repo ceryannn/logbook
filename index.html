@@ -401,7 +401,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v169'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v170'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -891,14 +891,14 @@ function drawRows(){
 
 /* ---------- Uçuş ekle / düzenle ---------- */
 /* uçuş sayfasında sağa/sola kaydırma: kronolojik olarak önceki / sonraki uçuş */
-let editDirty=false,editCurId=null;
+let editDirty=false,editCurId=null,swipeKeep=null;
 function swipeTarget(dir){if(view!=='editFlight'||!editCurId)return{msg:null};if(editDirty)return{msg:'Kaydedilmemiş değişiklik var · önce kaydet'};
   const L=[...flights].sort((a,b)=>String(a.date).localeCompare(String(b.date))||String(a.off||'').localeCompare(String(b.off||''))),i=L.findIndex(f=>f.id===editCurId);if(i<0)return{msg:null};
   const n=L[i+dir];return n?{n}:{msg:dir>0?'Bu en son uçuş':'Bu ilk uçuş'}}
 function editSwipe(dir,dx0){const m=$('#main'),W=window.innerWidth||400,r=swipeTarget(dir);
   const back=()=>{if(!m)return;m.style.transition='transform .25s cubic-bezier(.2,.8,.2,1),opacity .25s';m.style.transform='';m.style.opacity='';setTimeout(()=>{m.style.transition=''},260)};
   if(!r.n){back();if(r.msg)toast(r.msg,1800,{light:true});return}
-  const go=()=>{history.replaceState({...(history.state||{}),v:'editFlight',id:r.n.id},'');editFlight(r.n.id)};
+  const go=()=>{const de=document.documentElement;swipeKeep={y:window.scrollY,bottom:window.scrollY+window.innerHeight>=de.scrollHeight-40};history.replaceState({...(history.state||{}),v:'editFlight',id:r.n.id},'');editFlight(r.n.id)};
   if(!m||matchMedia('(prefers-reduced-motion: reduce)').matches){go();if(m){m.style.transform='';m.style.opacity=''}return}
   m.style.transition='transform .2s ease-in,opacity .2s';m.style.transform=`translateX(${dir>0?-W:W}px)`;m.style.opacity='.2';
   setTimeout(()=>{go();m.style.transition='none';m.style.transform=`translateX(${dir>0?W*.6:-W*.6}px)`;m.style.opacity='.2';void m.offsetWidth;
@@ -914,7 +914,7 @@ function editSwipe(dir,dx0){const m=$('#main'),W=window.innerWidth||400,r=swipeT
     if(Math.abs(dx)>W*.22||(v>.5&&Math.abs(dx)>50))editSwipe(dx<0?1:-1,dx);else{const el=m();if(el){el.style.transition='transform .25s cubic-bezier(.2,.8,.2,1),opacity .25s';el.style.transform='';el.style.opacity='';setTimeout(()=>{el.style.transition=''},260)}}};
   document.addEventListener('touchend',end,{passive:true});document.addEventListener('touchcancel',()=>{if(lock){const el=m();if(el){el.style.transform='';el.style.opacity=''}}ok=false},{passive:true})}
 function editFlight(id){
-  view='editFlight';document.querySelectorAll('nav button').forEach(b=>b.classList.remove('on'));$('#fab').hidden=true;window.scrollTo(0,0);requestAnimationFrame(()=>window.scrollTo(0,0)); /* uçuş sayfası hep en üstten açılsın */
+  view='editFlight';document.querySelectorAll('nav button').forEach(b=>b.classList.remove('on'));$('#fab').hidden=true;{const k=swipeKeep;swipeKeep=null;const toY=()=>k?(k.bottom?document.documentElement.scrollHeight:k.y):0;window.scrollTo(0,toY());requestAnimationFrame(()=>window.scrollTo(0,toY()));if(k)setTimeout(()=>window.scrollTo(0,toY()),120)} /* uçuş sayfası en üstten açılır; kaydırarak geçince aynı yerde kalır */
   const ex=flights.find(f=>f.id===id), last=flights.find(x=>!x.sim)||{};
   const f=ex?{...ex}:{id:newId('f'),date:isoToday(),flt:'',dep:last.arr||'',arr:'',off:'',on:'',ac:last.ac||'',reg:'',role:'CPT',pf:'FO',p1:'SELF',p2:'',p3:'',p4:'',js:'',ins:'',rem:''};
   setHeader(ex?'Uçuşu düzenle':'Yeni uçuş',true);
