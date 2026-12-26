@@ -400,7 +400,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v162'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v163'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -453,7 +453,8 @@ async function applyStep(from,to,msg1,msgN){const items=from.pop();if(!items){un
     if(old===undefined){if(at>=0)setArr(k,arr.filter(r=>r.id!==id));mark(k,id)}
     else{const rec=JSON.parse(old);if(k==='f')normF(rec);if(at>=0)arr[at]=rec;else arr.push(rec);mark(k,id,rec)}}
   undoing=true;try{sortF();await save();fillLists()}finally{undoing=false}
-  to.push(inv);undoBtn();const n=items.length;toast(n>1?n+' '+msgN:msg1);refresh()}
+  to.push(inv);undoBtn();const n=items.length;toast(n>1?n+' '+msgN:msg1);refresh();try{editHook&&editHook()}catch{}}
+let editHook=null;
 const undo=()=>applyStep(undoStack,redoStack,'Geri alındı','değişiklik geri alındı');
 const redo=()=>applyStep(redoStack,undoStack,'İleri alındı','değişiklik ileri alındı');
 const pendCount=()=>Object.keys(pending).length;
@@ -962,10 +963,13 @@ function editFlight(id){
     ['#f_dep','#f_arr','#f_date','#f_off','#f_on','#f_tko','#f_ldg'].forEach(s=>{const e=$(s);if(e){e.addEventListener('input',()=>setTimeout(upd,0));e.addEventListener('change',()=>setTimeout(upd,0))}});upd();
     /* Uçuş planı (OFP PDF) tara: rota plan noktalarından çizilir, gece/gündüz ve gün doğumu/batımı bu rotaya göre hesaplanır */
     const ob=$('#rofpb'),om=$('#rofpm');let addMode=false;
+    /* kayıtlı uçuşta plan rotası hemen kaydedilir: üstteki geri al / ileri al ile geri alınabilir */
+    const persistRte=async()=>{const rec=flights.find(x=>x.id===f.id);if(!rec)return false;if(f.rte)rec.rte=f.rte;else delete rec.rte;mark('f',rec.id,rec);await save();return true};
+    editHook=()=>{if(view!=='editFlight'||!$('#rcard'))return;const rec=flights.find(x=>x.id===f.id);if(!rec)return;if(rec.rte)f.rte=rec.rte;else delete f.rte;nightCache.clear();upd()};
     const pick=add=>{om.hidden=true;addMode=!!add;['#rofpi','#rofpg','#rofpc'].forEach(s=>$(s).value='');fileSheet('Uçuş planı tara','PDF ya da nav log sayfalarının (LAT/LONG yazan) fotoğrafı. Birden çok sayfa seçebilirsin.','#rofpg','#rofpc','#rofpi')};
     ob.onclick=e=>{e.stopPropagation();if(ob.classList.contains('busy'))return;if(f.rte){om.hidden=!om.hidden;return}pick()};
     om.onclick=e=>e.stopPropagation();om.querySelector('[data-a=new]').onclick=()=>pick(false);om.querySelector('[data-a=add]').onclick=()=>pick(true);
-    om.querySelector('[data-a=del]').onclick=()=>{om.hidden=true;delete f.rte;nightCache.clear();upd();toast('Plan rotası kaldırıldı · kaydetmeyi unutma',2800,{light:true})};
+    om.querySelector('[data-a=del]').onclick=async()=>{om.hidden=true;delete f.rte;nightCache.clear();upd();const sv=await persistRte();toast(sv?'Plan rotası kaldırıldı · geri almak için üstteki ↶':'Plan rotası kaldırıldı · kaydetmeyi unutma',2800,{light:true})};
     document.addEventListener('click',()=>{if(om.isConnected)om.hidden=true});
     const M={JAN:'01',FEB:'02',MAR:'03',APR:'04',MAY:'05',JUN:'06',JUL:'07',AUG:'08',SEP:'09',OCT:'10',NOV:'11',DEC:'12'};
     const run=async files=>{files=[...files].filter(Boolean);if(!files.length)return;const a=($('#f_dep').value||'').trim().toUpperCase(),b=($('#f_arr').value||'').trim().toUpperCase();
@@ -975,9 +979,9 @@ function editFlight(id){
         else{toast('Fotoğraf okunuyor…');{const o=toMin($('#f_off').value),n=toMin($('#f_on').value),bd=o!=null&&n!=null?blockOf($('#f_off').value,$('#f_on').value):0;r=await ofpParseImgs(files.filter(x=>!isPdf(x)),pct=>{const t=$('#toast');if(t&&t.classList.contains('show'))t.firstChild.textContent='Fotoğraf okunuyor… %'+pct},bd?bd-20:0,G0[a],G0[b])}
           if(r.dep&&r.arr&&(r.dep!==a||r.arr!==b)){toast(`Bu plan ${r.dep}–${r.arr} için, uçuş ${a||'?'}–${b||'?'}. Rota eklenmedi`);return}
           pts=r.pts;const old=addMode&&!r.fromRt?rteGet(f.rte,a,b):null;if(old){const all=[...old,...pts].sort((x,y)=>x.t-y.t),m=[];for(const x of all)if(!m.length||Math.abs(m[m.length-1].t-x.t)>.002)m.push(x);pts=m}}
-        f.rte=ofpStr(a,b,pts);nightCache.clear();upd();
+        f.rte=ofpStr(a,b,pts);nightCache.clear();upd();const sv=await persistRte();
         const dm=r.date&&r.date.match(/^(\d{2})([A-Z]{3})(\d{2})$/),pd=dm?`20${dm[3]}-${M[dm[2]]}-${dm[1]}`:'';
-        toast(r.fromRt?`Rota satırından çizildi · ${r.fromRt.crd} koordinat noktası${r.fromRt.known?', '+r.fromRt.known+' bilinen nokta':''}${r.fromRt.unk?' · yeri bilinmeyen '+r.fromRt.unk+' nokta düz geçildi':''} · kaydetmeyi unutma`:`Plan rotası ${addMode&&!pdf?'güncellendi':'eklendi'} · ${pts.length} nokta${!pdf?' (fotoğraftan, eksik sayfa varsa arası düz çizilir)':''}${pd&&pd!==$('#f_date').value?' · plan tarihi farklı ('+pd.split('-').reverse().join('.')+')':''} · kaydetmeyi unutma`)}
+        const tail=sv?'':' · kaydetmeyi unutma';toast(r.fromRt?`Rota satırından çizildi · ${r.fromRt.crd} koordinat noktası${r.fromRt.known?', '+r.fromRt.known+' bilinen nokta':''}${r.fromRt.unk?' · yeri bilinmeyen '+r.fromRt.unk+' nokta düz geçildi':''}${tail}`:`Plan rotası ${addMode&&!pdf?'güncellendi':'eklendi'} · ${pts.length} nokta${!pdf?' (fotoğraftan, eksik sayfa varsa arası düz çizilir)':''}${pd&&pd!==$('#f_date').value?' · plan tarihi farklı ('+pd.split('-').reverse().join('.')+')':''}${tail}`,4500,{light:true})}
       catch(err){toast(err&&err.message&&/bulunamad|okunamad|indirilemedi/.test(err.message)?err.message:'Uçuş planı okunamadı')}finally{ob.classList.remove('busy')}};
     ['#rofpi','#rofpg','#rofpc'].forEach(s=>$(s).onchange=e=>run(e.target.files))}
   const shot=$('#shot'),sb=$('#scan');sb.onclick=()=>fileSheet('Resimden tarat','Check-In / CrewApp ekran görüntüsü ya da görev ekranı','#shotg','#shotc','#shot');
