@@ -372,6 +372,7 @@ textarea{min-height:90px;resize:vertical}
 .card p{margin:0 0 10px}
 .toast{position:fixed;left:16px;right:16px;margin:0 auto;max-width:440px;bottom:calc(150px + env(safe-area-inset-bottom,0px));background:var(--tbg);color:#eef4fb;border:1px solid var(--tline);border-left:4px solid var(--tbar);border-radius:10px;padding:13px 14px 13px 16px;box-shadow:0 10px 30px rgba(6,18,34,.35);display:flex;align-items:center;gap:14px;font:500 14.5px/1.45 var(--sans);z-index:30;opacity:0;transform:translateY(10px);transition:opacity .2s,transform .2s;pointer-events:none}
 .toast.show{opacity:1;transform:none;pointer-events:auto}
+.rzov{}html,body,#main{overflow-anchor:none}
 .swl{animation:swl .22s ease-out}.swr{animation:swr .22s ease-out}@keyframes swl{from{opacity:.3;transform:translateX(40px)}to{opacity:1;transform:none}}@keyframes swr{from{opacity:.3;transform:translateX(-40px)}to{opacity:1;transform:none}}@media (prefers-reduced-motion:reduce){.swl,.swr{animation:none}}
 .toast.thin{max-width:max-content;padding:7px 16px;border-radius:20px;border-left-width:1px;font-size:13.5px;box-shadow:0 6px 18px rgba(6,18,34,.3)}
 .toast span{flex:1;min-width:0;overflow-wrap:anywhere}
@@ -401,7 +402,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v173'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v174'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -917,7 +918,8 @@ function editSwipe(dir,dx0){const m=$('#main'),W=window.innerWidth||400,r=swipeT
 function editFlight(id){
   view='editFlight';document.querySelectorAll('nav button').forEach(b=>b.classList.remove('on'));$('#fab').hidden=true;{const k=swipeKeep;swipeKeep=null;const toY=()=>k?k.y:0,t0=Date.now();window.scrollTo(0,toY());requestAnimationFrame(()=>window.scrollTo(0,toY()));
     /* harita ve kartlar sonradan yüklenince sayfa kaymasın: kısa süre aynı konumu koru (kullanıcı dokunursa bırak) */
-    if(k){let touched=false;const stop=()=>{touched=true};document.addEventListener('touchstart',stop,{once:true,passive:true});document.addEventListener('wheel',stop,{once:true,passive:true});[120,300,600,1000].forEach(ms=>setTimeout(()=>{if(!touched&&view==='editFlight')window.scrollTo(0,toY())},ms))}} /* uçuş sayfası en üstten açılır; kaydırarak geçince aynı yerde kalır */
+    if(k){let touched=false;const stop=()=>{touched=true};document.addEventListener('touchstart',stop,{once:true,passive:true});document.addEventListener('wheel',stop,{once:true,passive:true});
+      const hold=()=>{if(touched||view!=='editFlight'||Date.now()-t0>1200)return;if(Math.abs(window.scrollY-toY())>1)window.scrollTo(0,toY());requestAnimationFrame(hold)};requestAnimationFrame(hold)}} /* uçuş sayfası en üstten açılır; kaydırarak geçince aynı yerde kalır */
   const ex=flights.find(f=>f.id===id), last=flights.find(x=>!x.sim)||{};
   const f=ex?{...ex}:{id:newId('f'),date:isoToday(),flt:'',dep:last.arr||'',arr:'',off:'',on:'',ac:last.ac||'',reg:'',role:'CPT',pf:'FO',p1:'SELF',p2:'',p3:'',p4:'',js:'',ins:'',rem:''};
   setHeader(ex?'Uçuşu düzenle':'Yeni uçuş',true);
