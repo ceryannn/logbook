@@ -372,6 +372,7 @@ textarea{min-height:90px;resize:vertical}
 .card p{margin:0 0 10px}
 .toast{position:fixed;left:16px;right:16px;margin:0 auto;max-width:440px;bottom:calc(150px + env(safe-area-inset-bottom,0px));background:var(--tbg);color:#eef4fb;border:1px solid var(--tline);border-left:4px solid var(--tbar);border-radius:10px;padding:13px 14px 13px 16px;box-shadow:0 10px 30px rgba(6,18,34,.35);display:flex;align-items:center;gap:14px;font:500 14.5px/1.45 var(--sans);z-index:30;opacity:0;transform:translateY(10px);transition:opacity .2s,transform .2s;pointer-events:none}
 .toast.show{opacity:1;transform:none;pointer-events:auto}
+.swl{animation:swl .22s ease-out}.swr{animation:swr .22s ease-out}@keyframes swl{from{opacity:.3;transform:translateX(40px)}to{opacity:1;transform:none}}@keyframes swr{from{opacity:.3;transform:translateX(-40px)}to{opacity:1;transform:none}}@media (prefers-reduced-motion:reduce){.swl,.swr{animation:none}}
 .toast.thin{max-width:max-content;padding:7px 16px;border-radius:20px;border-left-width:1px;font-size:13.5px;box-shadow:0 6px 18px rgba(6,18,34,.3)}
 .toast span{flex:1;min-width:0;overflow-wrap:anywhere}
 .toast button{flex:none;background:rgba(255,255,255,.12);color:#fff;border:0;border-radius:8px;padding:8px 14px;font:700 14px var(--sans);cursor:pointer}
@@ -400,7 +401,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v167'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v168'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -889,6 +890,16 @@ function drawRows(){
 }
 
 /* ---------- Uçuş ekle / düzenle ---------- */
+/* uçuş sayfasında sağa/sola kaydırma: kronolojik olarak önceki / sonraki uçuş */
+let editDirty=false,editCurId=null;
+function editSwipe(dir){if(view!=='editFlight'||!editCurId)return;if(editDirty){toast('Kaydedilmemiş değişiklik var · önce kaydet',2200,{light:true});return}
+  const L=[...flights].sort((a,b)=>String(a.date).localeCompare(String(b.date))||String(a.off||'').localeCompare(String(b.off||''))),i=L.findIndex(f=>f.id===editCurId);if(i<0)return;
+  const n=L[i+dir];if(!n){toast(dir>0?'Bu en son uçuş':'Bu ilk uçuş',1500,{light:true});return}
+  history.replaceState({...(history.state||{}),v:'editFlight',id:n.id},'');editFlight(n.id);
+  const m=$('#main');if(m){m.classList.remove('swl','swr');void m.offsetWidth;m.classList.add(dir>0?'swl':'swr')}}
+{let sx=0,sy=0,st=0,ok=false;
+  document.addEventListener('touchstart',e=>{ok=false;if(view!=='editFlight'||e.touches.length!==1||document.querySelector('.rzov'))return;const t=e.target;if(t.closest('input,textarea,select,.rzov,.lst,.sugg,[contenteditable]'))return;ok=true;sx=e.touches[0].clientX;sy=e.touches[0].clientY;st=Date.now()},{passive:true});
+  document.addEventListener('touchend',e=>{if(!ok)return;ok=false;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(Date.now()-st>700||Math.abs(dx)<70||Math.abs(dy)>Math.abs(dx)*.5)return;editSwipe(dx<0?1:-1)},{passive:true})}
 function editFlight(id){
   view='editFlight';document.querySelectorAll('nav button').forEach(b=>b.classList.remove('on'));$('#fab').hidden=true;window.scrollTo(0,0);requestAnimationFrame(()=>window.scrollTo(0,0)); /* uçuş sayfası hep en üstten açılsın */
   const ex=flights.find(f=>f.id===id), last=flights.find(x=>!x.sim)||{};
@@ -1031,6 +1042,7 @@ function editFlight(id){
     return [...m].filter(([r])=>fold(r).replace(/^tc-?/,'').includes(q)).sort((a,b)=>b[1].d.localeCompare(a[1].d)).slice(0,40).map(([r,v])=>({value:r,sub:v.n+' uçuş · son '+trDate(v.d)}))});
   if(ex){const d=$('#del');d.onclick=async()=>{if(!d.classList.contains('arm')){d.classList.add('arm');d.textContent='Emin misin? Silmek için tekrar dokun';return}
     flights=flights.filter(x=>x.id!==f.id);mark('f',f.id);await save();toast('Uçuş silindi');back()}}
+  editDirty=false;editCurId=id||null;$('#frm').addEventListener('input',e=>{if(!e.target.closest('#rcard'))editDirty=true});
   $('#frm').onsubmit=async e=>{e.preventDefault();
     for(const k of ['date','flt','dep','arr','off','on','reg','p1','p2','p3','p4','js','ins','rem'])f[k]=$('#f_'+k).value.trim();
     for(const k of ['tko','ldg']){const v=isSim()?'':$('#f_'+k).value.trim();if(v)f[k]=v;else delete f[k]}
