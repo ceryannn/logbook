@@ -401,7 +401,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v171'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v172'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -891,14 +891,14 @@ function drawRows(){
 
 /* ---------- Uçuş ekle / düzenle ---------- */
 /* uçuş sayfasında sağa/sola kaydırma: kronolojik olarak önceki / sonraki uçuş */
-let editDirty=false,editCurId=null,swipeKeep=null,swipeY0=null;
+let editDirty=false,editCurId=null,swipeKeep=null,swipeY0=null,swipeKeepB=false;
 function swipeTarget(dir){if(view!=='editFlight'||!editCurId)return{msg:null};if(editDirty)return{msg:'Kaydedilmemiş değişiklik var · önce kaydet'};
   const L=[...flights].sort((a,b)=>String(a.date).localeCompare(String(b.date))||String(a.off||'').localeCompare(String(b.off||''))),i=L.findIndex(f=>f.id===editCurId);if(i<0)return{msg:null};
   const n=L[i+dir];return n?{n}:{msg:dir>0?'Bu en son uçuş':'Bu ilk uçuş'}}
 function editSwipe(dir,dx0){const m=$('#main'),W=window.innerWidth||400,r=swipeTarget(dir);
   const back=()=>{if(!m)return;m.style.transition='transform .25s cubic-bezier(.2,.8,.2,1),opacity .25s';m.style.transform='';m.style.opacity='';setTimeout(()=>{m.style.transition=''},260)};
   if(!r.n){back();if(r.msg)toast(r.msg,1800,{light:true});return}
-  const go=()=>{const de=document.documentElement,y=swipeY0!=null?swipeY0:window.scrollY;swipeY0=null;swipeKeep={y,bottom:y>60&&y+window.innerHeight>=de.scrollHeight-40};history.replaceState({...(history.state||{}),v:'editFlight',id:r.n.id},'');editFlight(r.n.id)};
+  const go=()=>{const de=document.documentElement,y=swipeY0!=null?swipeY0:window.scrollY;swipeY0=null;swipeKeep={y,bottom:y>60&&y+window.innerHeight>=de.scrollHeight-40};m.style.minHeight=m.offsetHeight+'px';clearTimeout(m._mh);m._mh=setTimeout(()=>{const atB=window.scrollY+window.innerHeight>=de.scrollHeight-40;m.style.minHeight='';if(swipeKeepB&&atB)window.scrollTo(0,de.scrollHeight)},1500);swipeKeepB=swipeKeep.bottom;history.replaceState({...(history.state||{}),v:'editFlight',id:r.n.id},'');editFlight(r.n.id)};
   if(!m||matchMedia('(prefers-reduced-motion: reduce)').matches){go();if(m){m.style.transform='';m.style.opacity=''}return}
   m.style.transition='transform .2s ease-in,opacity .2s';m.style.transform=`translateX(${dir>0?-W:W}px)`;m.style.opacity='.2';
   setTimeout(()=>{go();m.style.transition='none';m.style.transform=`translateX(${dir>0?W*.6:-W*.6}px)`;m.style.opacity='.2';void m.offsetWidth;
@@ -914,7 +914,7 @@ function editSwipe(dir,dx0){const m=$('#main'),W=window.innerWidth||400,r=swipeT
     if(Math.abs(dx)>W*.22||(v>.5&&Math.abs(dx)>50))editSwipe(dx<0?1:-1,dx);else{const el=m();if(el){el.style.transition='transform .25s cubic-bezier(.2,.8,.2,1),opacity .25s';el.style.transform='';el.style.opacity='';setTimeout(()=>{el.style.transition=''},260)}}};
   document.addEventListener('touchend',end,{passive:true});document.addEventListener('touchcancel',()=>{if(lock){const el=m();if(el){el.style.transform='';el.style.opacity=''}}ok=false},{passive:true})}
 function editFlight(id){
-  view='editFlight';document.querySelectorAll('nav button').forEach(b=>b.classList.remove('on'));$('#fab').hidden=true;{const k=swipeKeep;swipeKeep=null;const toY=()=>k?(k.bottom?document.documentElement.scrollHeight:k.y):0,t0=Date.now();window.scrollTo(0,toY());requestAnimationFrame(()=>window.scrollTo(0,toY()));
+  view='editFlight';document.querySelectorAll('nav button').forEach(b=>b.classList.remove('on'));$('#fab').hidden=true;{const k=swipeKeep;swipeKeep=null;const toY=()=>k?k.y:0,t0=Date.now();window.scrollTo(0,toY());requestAnimationFrame(()=>window.scrollTo(0,toY()));
     /* harita ve kartlar sonradan yüklenince sayfa kaymasın: kısa süre aynı konumu koru (kullanıcı dokunursa bırak) */
     if(k){let touched=false;const stop=()=>{touched=true};document.addEventListener('touchstart',stop,{once:true,passive:true});document.addEventListener('wheel',stop,{once:true,passive:true});[120,300,600,1000].forEach(ms=>setTimeout(()=>{if(!touched&&view==='editFlight')window.scrollTo(0,toY())},ms))}} /* uçuş sayfası en üstten açılır; kaydırarak geçince aynı yerde kalır */
   const ex=flights.find(f=>f.id===id), last=flights.find(x=>!x.sim)||{};
@@ -985,7 +985,7 @@ function editFlight(id){
         card._nt=setInterval(()=>{if(!card.isConnected){clearInterval(card._nt);return}liveEmit()},10000)}
       card._ctx={A,B,tm,RT};gpsMark(rtl,tm,RT);{const pb=$('#rposb'),m=posMode();pb.classList.toggle('calc',m==='calc');pb.classList.toggle('both',m==='both');pb.title='Konum kaynağı: GPS → hesaplanan → ikisi birden';
         pb.onclick=e=>{e.stopPropagation();posSet(POS_NEXT[posMode()])}}{const ey=$('#reyeb');ey.hidden=!(tl&&tl.fast&&tl.fast.length);card.classList.toggle('nofast',!fastOn());ey.onclick=e=>{e.stopPropagation();const on=!fastOn();try{localStorage.setItem('showFast',on?'1':'0')}catch{}card.classList.toggle('nofast',!on)}}lb.onclick=e=>{e.stopPropagation();liveStart()};lb.classList.toggle('on',LIVE.watch!=null);liveInfo(lv,RT);
-      const box=$('#rmap');box.onclick=openRouteZoom;try{const world=await loadWorld();if(my!==tok)return;drawRoute(box,world,a,b,G,tl,{R:RT})}catch{if(my===tok)box.innerHTML=`<div class="rnomap">${esc(a)} → ${esc(b)}</div>`}};
+      const box=$('#rmap');box.onclick=openRouteZoom;if(!box.firstChild)box.style.minHeight=Math.round(Math.min(220,Math.max(150,(box.clientWidth||340)*.5)))+'px';try{const world=await loadWorld();if(my!==tok)return;drawRoute(box,world,a,b,G,tl,{R:RT})}catch{if(my===tok)box.innerHTML=`<div class="rnomap">${esc(a)} → ${esc(b)}</div>`}};
     ['#f_dep','#f_arr','#f_date','#f_off','#f_on','#f_tko','#f_ldg'].forEach(s=>{const e=$(s);if(e){e.addEventListener('input',()=>setTimeout(upd,0));e.addEventListener('change',()=>setTimeout(upd,0))}});upd();
     /* Uçuş planı (OFP PDF) tara: rota plan noktalarından çizilir, gece/gündüz ve gün doğumu/batımı bu rotaya göre hesaplanır */
     const ob=$('#rofpb'),om=$('#rofpm');let addMode=false;
