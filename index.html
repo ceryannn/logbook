@@ -270,7 +270,7 @@ input[type=search]::-webkit-search-cancel-button:hover{opacity:1}
 .nofast .rfast,.nofast .rft,.nofast .rfl{display:none}
 .rfast circle{fill:var(--card);stroke-width:1.5}.rfast.imsak circle{stroke:#b9a3d6}.rfast .fi{fill:#b9a3d6}.rfast.iftar circle{stroke:#e0905a}.rfast .fs{fill:none;stroke:#e0905a;stroke-width:1.5;stroke-linecap:round}
 .rft{font:600 10.5px var(--mono);paint-order:stroke;stroke:var(--bg);stroke-width:2.5px;stroke-linejoin:round}.rft.imsak{fill:#b9a3d6}.rft.iftar{fill:#e0905a}
-.rfl{position:absolute;top:7px;width:2px;height:16px;margin-left:-1px;border-radius:1px;pointer-events:none}.rfl.imsak{background:#b9a3d6}.rfl.iftar{background:#e0905a}
+.rfl{position:absolute;top:7px;width:2px;height:16px;margin-left:-1px;border-radius:1px;pointer-events:none}.rfl.imsak{background:#b9a3d6}.rfl.iftar{background:#e0905a}.rtk .rflt{font-weight:600}.rtk .rflt.imsak{color:#b9a3d6}.rtk .rflt.iftar{color:#e0905a}.nofast .rtk .rflt{display:none}
 .rposb{position:absolute;top:72px;right:8px;z-index:2;width:26px;height:26px;border-radius:8px;border:0;padding:0;background:color-mix(in srgb,var(--card) 80%,transparent);display:flex;align-items:center;justify-content:center;cursor:pointer}.rposb svg{width:16px;height:16px;fill:none;stroke:#4a90e2;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.rposb .clk,.rposb .bth{display:none}.rposb.calc .sat,.rposb.both .sat{display:none}.rposb.calc .clk{display:block}.rposb.both .bth{display:block}.rlocb[hidden]{display:none}
 .rlivel .rplane.calc{fill:#dfe7f1;stroke:#8aa4c8}
 .rlocb{position:absolute;top:40px;right:8px;z-index:2;width:26px;height:26px;border-radius:8px;border:0;padding:0;background:color-mix(in srgb,var(--card) 80%,transparent);display:flex;align-items:center;justify-content:center;cursor:pointer}
@@ -400,7 +400,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v163'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v164'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -952,7 +952,7 @@ function editFlight(id){
       const ob=$('#rofpb');ob.classList.toggle('on',!RT.gc);ob.title=RT.gc?'Uçuş planı tara (rota)':'Plan rotası yüklü';
       const dt=$('#f_date').value,o=toMin($('#f_off').value),n=toMin($('#f_on').value),dur=o!=null&&n!=null?blockOf($('#f_off').value,$('#f_on').value):0;
       const tm=dt&&dur?(()=>{const x={t0:Date.parse(dt+'T00:00:00Z')+o*6e4,dur},rel=v=>{const m=toMin(v);if(m==null)return null;const d=((m-o)%1440+1440)%1440;return d<=dur?d:null},ta=rel($('#f_tko').value),la=rel($('#f_ldg').value);if(ta!=null)x.a0=ta;if(la!=null&&(ta==null||la>ta))x.a1=la;return x})():null,tl=routeDayNight(G[a],G[b],tm,RT);
-      $('#rtl').innerHTML=tl?tl.bar:'';{const no=tl&&nightOf({date:dt,off:$('#f_off').value,on:$('#f_on').value,dep:a,arr:b,rte:f.rte}),ng=no?no.n:tl?tl.night:0;const rd=$('#rdn');if(tl){rd.innerHTML=`<span class="dn" title="Gece"><svg viewBox="0 0 24 24" class="mo"><path d="M10 4a8 8 0 1 0 10 10A6.5 6.5 0 0 1 10 4z"/></svg>${hm(ng)}</span><span class="dn" title="Gündüz"><svg viewBox="0 0 24 24" class="su"><circle cx="12" cy="12" r="4.6"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg>${hm(tm.dur-ng)}</span>`;rd.setAttribute('aria-label',`Gece ${hm(ng)}, gündüz ${hm(tm.dur-ng)}`)}else{rd.textContent='Mesafe';rd.removeAttribute('aria-label')}}
+      $('#rtl').innerHTML=tl?tl.bar:'';fastLbl($('#rtl'),tl);{const no=tl&&nightOf({date:dt,off:$('#f_off').value,on:$('#f_on').value,dep:a,arr:b,rte:f.rte}),ng=no?no.n:tl?tl.night:0;const rd=$('#rdn');if(tl){rd.innerHTML=`<span class="dn" title="Gece"><svg viewBox="0 0 24 24" class="mo"><path d="M10 4a8 8 0 1 0 10 10A6.5 6.5 0 0 1 10 4z"/></svg>${hm(ng)}</span><span class="dn" title="Gündüz"><svg viewBox="0 0 24 24" class="su"><circle cx="12" cy="12" r="4.6"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg>${hm(tm.dur-ng)}</span>`;rd.setAttribute('aria-label',`Gece ${hm(ng)}, gündüz ${hm(tm.dur-ng)}`)}else{rd.textContent='Mesafe';rd.removeAttribute('aria-label')}}
       const rtl=$('#rtl'),lb=$('#rlocb'),lv=$('#rlive'),A=G[a],B=G[b];nowMark(rtl,tm);
       if(tm&&posMode()!=='calc'){const now=Date.now();if(now>tm.t0-90*6e4&&now<tm.t0+tm.dur*6e4+60*6e4)liveStart()}
       if(!card._sub){card._sub=()=>{if(!card.isConnected){LIVE.subs.delete(card._sub);clearInterval(card._nt);liveGC();return}const c=card._ctx;if(!c)return;const bx=$('#rmap');bx._liveDraw&&bx._liveDraw();liveInfo($('#rlive'),c.RT);nowMark($('#rtl'),c.tm);gpsMark($('#rtl'),c.tm,c.RT);{const z=document.querySelector('.rzov .rztl');if(z)z.innerHTML=$('#rtl').innerHTML;const zl=document.querySelector('.rzov .rzlive');if(zl){zl.innerHTML=$('#rlive').innerHTML;zl.hidden=$('#rlive').hidden}}$('#rlocb').classList.toggle('on',LIVE.watch!=null)};LIVE.subs.add(card._sub);
@@ -2325,6 +2325,11 @@ function nowMark(rtl,tm){rtl.querySelectorAll('.rnow:not(.gps),.rtk .now').forEa
   const tk=rtl.querySelector('.rtk');if(tk){tk.querySelectorAll('span').forEach(s=>{const l=parseFloat(s.style.left);if(s.classList.contains('m')&&Math.abs(l/100-f)<.16)s.style.visibility='hidden'});
     tk.querySelectorAll('span').forEach(s=>{if((s.style.left==='0px'||s.style.left==='0')&&f<.22)s.style.visibility='hidden';if((s.style.right==='0px'||s.style.right==='0')&&f>.78)s.style.visibility='hidden'});
     const s=document.createElement('span');s.className='m now';s.style.left=`${(Math.min(.9,Math.max(.1,f))*100).toFixed(1)}%`;s.textContent='şimdi '+new Date(now).toISOString().slice(11,16);tk.appendChild(s)}}
+/* zaman çubuğunda imsak/iftar saatleri: çizginin altında, haritadaki renkte; yakındaki diğer saat yazıları gizlenir */
+function fastLbl(rtl,tl){const tk=rtl.querySelector('.rtk');if(!tk||!tl||!tl.fast)return;
+  for(const e of tl.fast){const f=e.f;tk.querySelectorAll('span').forEach(s=>{if(s.classList.contains('rflt'))return;const l=parseFloat(s.style.left);if(s.classList.contains('m')&&Math.abs(l/100-f)<.13)s.style.visibility='hidden';
+      if((s.style.left==='0px'||s.style.left==='0')&&f<.13)s.style.visibility='hidden';if((s.style.right==='0px'||s.style.right==='0')&&f>.87)s.style.visibility='hidden'});
+    const s=document.createElement('span');s.className='m rflt '+e.k;s.style.left=`${(Math.min(.95,Math.max(.05,f))*100).toFixed(1)}%`;s.textContent=new Date(e.t).toISOString().slice(11,16);s.title=e.k==='imsak'?'İmsak':'İftar';tk.appendChild(s)}}
 /* zaman çubuğunda GPS konumu: rotadaki yeri, take-off/landing saatlerine göre çubuktaki yere çevrilir */
 function gpsMark(rtl,tm,RT){rtl.querySelectorAll('.rnow.gps').forEach(n=>n.remove());const md=posMode();if(!tm||!RT||md==='calc'||!LIVE.pos)return;const r=liveOnRoute(RT,LIVE.pos);if(!r||!r.on)return;
   const a0=tm.a0||0,a1=tm.a1||tm.dur,f=(a0+r.f*(a1-a0))/tm.dur;if(!(f>=0&&f<=1))return;
