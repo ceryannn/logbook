@@ -400,7 +400,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v166'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v167'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -2151,7 +2151,8 @@ function editPlane(id){const flights=flownF();
   setHeader(id,true);
   const first=fl.length?fl[fl.length-1].date:'',pf=fl.filter(f=>f.pf==='SELF').length;
   let night=0,km=0;fl.forEach(f=>{const r=nightOf(f);if(r)night+=r.n;km+=distKm(f.dep,f.arr)});
-  const ap={};fl.forEach(f=>{for(const k of ['dep','arr']){const c=String(f[k]||'').toUpperCase();if(c)ap[c]=(ap[c]||0)+1}});
+  /* sadece inilen meydanlar (varış) */
+  const ap={};fl.forEach(f=>{const c=String(f.arr||'').toUpperCase();if(c)ap[c]=(ap[c]||0)+1});
   const aps=Object.entries(ap).sort((a,b)=>b[1]-a[1]);
   const pc={};fl.forEach(f=>{const seen=new Set();for(const s of SLOTS){const v=String(f[s]||'').trim(),k=fold(v);if(!k||k==='self'||seen.has(k))continue;seen.add(k);(pc[k]||(pc[k]={n:0,name:v})).n++}});
   const topP=Object.values(pc).sort((a,b)=>b.n-a.n).slice(0,5);
@@ -2163,7 +2164,7 @@ function editPlane(id){const flights=flownF();
     <div class="tile"><div class="l">Uçuş</div><div class="v">${fl.length.toLocaleString('tr-TR')}</div><div class="s">${pf} PF</div></div>
     <div class="tile"><div class="l">Toplam süre</div><div class="v">${hm(e.m)}</div><div class="s">Gece ${hm(night)}</div></div>
     <div class="tile"><div class="l">Son uçuş</div><div class="v sm">${trDate(fl[0].date)}</div><div class="s">${esc(fl[0].dep||'')}→${esc(fl[0].arr||'')}${fl[0].flt?' · '+esc(fl[0].flt):''}</div></div>
-    <div class="tile"><div class="l">Mesafe</div><div class="v sm">${fmtInt(km)}<small> km</small></div><div class="s">${aps.length} farklı meydan</div></div>
+    <div class="tile"><div class="l">Mesafe</div><div class="v sm">${fmtInt(km)}<small> km</small></div><div class="s">${aps.length} farklı meydana iniş</div></div>
   </div>
   <h3 class="sec">Bu uçakla gittiğin meydanlar</h3><div class="apchips">${aps.map(([c,n])=>`<button type="button" data-c="${esc(c)}"><b>${esc(c)}</b><span>${n}</span></button>`).join('')}</div>
   ${topP.length?`<h3 class="sec">Bu uçakta en çok uçtuğun pilotlar</h3><div class="list">${topP.map(p=>`<div class="row nolink"><div class="route" style="font:600 15px var(--sans)">${esc(titleTR(p.name)||p.name)}</div><div class="blk" style="font-size:13px">${p.n} uçuş</div></div>`).join('')}</div>`:''}`:''}
