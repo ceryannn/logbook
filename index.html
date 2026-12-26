@@ -372,7 +372,7 @@ textarea{min-height:90px;resize:vertical}
 .card p{margin:0 0 10px}
 .toast{position:fixed;left:16px;right:16px;margin:0 auto;max-width:440px;bottom:calc(150px + env(safe-area-inset-bottom,0px));background:var(--tbg);color:#eef4fb;border:1px solid var(--tline);border-left:4px solid var(--tbar);border-radius:10px;padding:13px 14px 13px 16px;box-shadow:0 10px 30px rgba(6,18,34,.35);display:flex;align-items:center;gap:14px;font:500 14.5px/1.45 var(--sans);z-index:30;opacity:0;transform:translateY(10px);transition:opacity .2s,transform .2s;pointer-events:none}
 .toast.show{opacity:1;transform:none;pointer-events:auto}
-.rzov{}html,body,#main{overflow-anchor:none}
+.rzov{}html,body,#main{overflow-anchor:none}#main{touch-action:pan-y pinch-zoom}
 .swl{animation:swl .22s ease-out}.swr{animation:swr .22s ease-out}@keyframes swl{from{opacity:.3;transform:translateX(40px)}to{opacity:1;transform:none}}@keyframes swr{from{opacity:.3;transform:translateX(-40px)}to{opacity:1;transform:none}}@media (prefers-reduced-motion:reduce){.swl,.swr{animation:none}}
 .toast.thin{max-width:max-content;padding:7px 16px;border-radius:20px;border-left-width:1px;font-size:13.5px;box-shadow:0 6px 18px rgba(6,18,34,.3)}
 .toast span{flex:1;min-width:0;overflow-wrap:anywhere}
@@ -402,7 +402,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v175'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v176'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -893,6 +893,7 @@ function drawRows(){
 /* ---------- Uçuş ekle / düzenle ---------- */
 /* uçuş sayfasında sağa/sola kaydırma: kronolojik olarak önceki / sonraki uçuş */
 let editDirty=false,editCurId=null,swipeKeep=null,swipeY0=null,swipeKeepB=false;
+const scrollFreeze=on=>{const d=document.documentElement,b=document.body;d.style.overflow=b.style.overflow=on?'hidden':'';d.style.overscrollBehavior=on?'none':''};
 function swipeTarget(dir){if(view!=='editFlight'||!editCurId)return{msg:null};if(editDirty)return{msg:'Kaydedilmemiş değişiklik var · önce kaydet'};
   const L=[...flights].sort((a,b)=>String(a.date).localeCompare(String(b.date))||String(a.off||'').localeCompare(String(b.off||''))),i=L.findIndex(f=>f.id===editCurId);if(i<0)return{msg:null};
   const n=L[i+dir];return n?{n}:{msg:dir>0?'Bu en son uçuş':'Bu ilk uçuş'}}
@@ -910,12 +911,12 @@ function editSwipe(dir,dx0){const m=$('#main'),W=window.innerWidth||400,r=swipeT
     if(a&&t===a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;if(t.closest('.rzov,.rofpm,.sugg'))return;ok=true;sx=e.touches[0].clientX;sy=e.touches[0].clientY;st=Date.now();swipeY0=window.scrollY},{passive:true});
   document.addEventListener('touchmove',e=>{if(!ok)return;const t=e.touches[0];dx=t.clientX-sx;const dy=t.clientY-sy;
     /* yön ilk birkaç pikselde belirlenir: tarayıcı dikey kaydırmaya başlamadan yana kilitlenir */
-    if(!lock){const ax=Math.abs(dx),ay=Math.abs(dy);if(ax<6&&ay<6)return;if(ax>ay*1.2){lock=1}else{ok=false;return}}
+    if(!lock){const ax=Math.abs(dx),ay=Math.abs(dy);if(ax<6&&ay<6)return;if(ax>ay*1.2){lock=1;scrollFreeze(true);if(swipeY0!=null)window.scrollTo(0,swipeY0)}else{ok=false;return}}
     if(e.cancelable)e.preventDefault();else if(swipeY0!=null&&Math.abs(window.scrollY-swipeY0)>1)window.scrollTo(0,swipeY0); /* yana kaydırırken sayfa aşağı-yukarı oynamasın */
     const el=m();if(el){el.style.transition='none';el.style.transform=`translateX(${dx*.9}px)`;el.style.opacity=String(1-Math.min(.5,Math.abs(dx)/(window.innerWidth||400)*.6))}},{passive:false});
-  const end=e=>{if(!ok)return;ok=false;if(!lock)return;const W=window.innerWidth||400,v=Math.abs(dx)/Math.max(1,Date.now()-st);
+  const end=e=>{if(!ok)return;ok=false;if(!lock)return;setTimeout(()=>scrollFreeze(false),450);const W=window.innerWidth||400,v=Math.abs(dx)/Math.max(1,Date.now()-st);
     if(Math.abs(dx)>W*.22||(v>.5&&Math.abs(dx)>50))editSwipe(dx<0?1:-1,dx);else{const el=m();if(el){el.style.transition='transform .25s cubic-bezier(.2,.8,.2,1),opacity .25s';el.style.transform='';el.style.opacity='';setTimeout(()=>{el.style.transition=''},260)}}};
-  document.addEventListener('touchend',end,{passive:true});document.addEventListener('touchcancel',()=>{if(lock){const el=m();if(el){el.style.transform='';el.style.opacity=''}}ok=false},{passive:true})}
+  document.addEventListener('touchend',end,{passive:true});document.addEventListener('touchcancel',()=>{scrollFreeze(false);if(lock){const el=m();if(el){el.style.transform='';el.style.opacity=''}}ok=false},{passive:true})}
 function editFlight(id){
   view='editFlight';document.querySelectorAll('nav button').forEach(b=>b.classList.remove('on'));$('#fab').hidden=true;{const k=swipeKeep;swipeKeep=null;const toY=()=>k?k.y:0,t0=Date.now();window.scrollTo(0,toY());requestAnimationFrame(()=>window.scrollTo(0,toY()));
     /* harita ve kartlar sonradan yüklenince sayfa kaymasın: kısa süre aynı konumu koru (kullanıcı dokunursa bırak) */

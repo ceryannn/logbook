@@ -1,4 +1,4 @@
-const CACHE = 'logbook-v175';
+const CACHE = 'logbook-v176';
 const LIBS = 'logbook-libs'; // harita verisi ve kütüphaneler: sürüm değişince silinmez, uçakta internetsiz de harita açılır
 const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
