@@ -28,7 +28,8 @@ body{background:var(--bg);color:var(--fg);font:15px/1.4 var(--sans);-webkit-tap-
 header{position:sticky;top:0;z-index:5;background:var(--accent);color:var(--accent-fg);
   padding:calc(env(safe-area-inset-top,0px) + 12px) max(16px,env(safe-area-inset-right,0px)) 12px max(16px,env(safe-area-inset-left,0px));
   display:flex;align-items:center;gap:12px}
-header h1{font-size:18px;margin:0;flex:1;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}header h1.fttl{font-size:15.5px;letter-spacing:0;font-variant-numeric:tabular-nums;white-space:pre-line;line-height:1.2}header h1.fttl::first-line{font-size:15.5px}@media (max-width:380px){header h1.fttl{font-size:14px}}
+header h1{font-size:18px;margin:0;flex:1;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}header h1.fttl2{display:flex;flex-direction:column;gap:3px;line-height:1.1}header h1.fttl2 .fr{font-size:18px;font-weight:700;color:#fff;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}header h1.fttl2 .fs{display:flex;align-items:center;gap:7px;font:500 12px var(--mono);color:rgba(255,255,255,.82);white-space:nowrap}header h1.fttl2 .fk{font-weight:700;font-size:11.5px;color:#fff;background:rgba(255,255,255,.22);padding:2px 8px;border-radius:10px}
+header h1.fttl{font-size:15.5px;letter-spacing:0;font-variant-numeric:tabular-nums;white-space:pre-line;line-height:1.2}header h1.fttl::first-line{font-size:15.5px}@media (max-width:380px){header h1.fttl{font-size:14px}}
 header button{background:transparent;border:0;color:inherit;font-size:15px;padding:6px 4px}
 #sync{background:rgba(255,255,255,.18);border-radius:999px;padding:4px 10px;font:600 12px var(--sans);white-space:nowrap}
 #undo:disabled,#redo:disabled{opacity:.35}#redo{display:flex;align-items:center;justify-content:center;width:34px;height:30px;padding:0;margin-right:6px;border-radius:999px;background:rgba(255,255,255,.18)}#redo[hidden]{display:none}#redo svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
@@ -402,7 +403,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v184'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v185'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -694,7 +695,7 @@ let view='list', shown=60, query='', noteQuery='', pilotQuery='', pilotShown=60;
 const TABS=['list','stats','pilots','planes','notes','map','settings'];
 const EYE='<svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
   EYE_OFF='<svg viewBox="0 0 24 24"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.1M6.6 6.6C3.9 8.4 2 12 2 12s3.6 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
-function setHeader(title,back,act){$('#ttl').textContent=title;$('#ttl').classList.toggle('fttl',view==='editFlight'&&/^(\d{2}\.\d{2}\.\d{2}|[A-Z]{2}\d)/.test(title));$('#back').hidden=!back;const h=$('#hdrAct');h.hidden=!act;
+function setHeader(title,back,act){$('#ttl').textContent=title;$('#ttl').className='';$('#ttl').classList.toggle('fttl',view==='editFlight'&&/^(\d{2}\.\d{2}\.\d{2}|[A-Z]{2}\d)/.test(title));$('#back').hidden=!back;const h=$('#hdrAct');h.hidden=!act;
   if(act){const sh=/gizle/i.test(act.label);h.innerHTML=sh?EYE_OFF:EYE;h.title=act.label;h.setAttribute('aria-label',act.label);h.classList.toggle('on',sh);h.onclick=act.fn}}
 let showNotes=false, pinOK=false;
 const pinRec=()=>settings.find(s=>s.id==='pin');
@@ -933,7 +934,9 @@ function editFlight(id){
       const hold=()=>{if(touched||view!=='editFlight'||Date.now()-t0>1200)return;if(Math.abs(window.scrollY-toY())>1)window.scrollTo(0,toY());requestAnimationFrame(hold)};requestAnimationFrame(hold)}} /* uçuş sayfası en üstten açılır; kaydırarak geçince aynı yerde kalır */
   const ex=flights.find(f=>f.id===id), last=flights.find(x=>!x.sim)||{};
   const f=ex?{...ex}:{id:newId('f'),date:isoToday(),flt:'',dep:last.arr||'',arr:'',off:'',on:'',ac:last.ac||'',reg:'',role:'CPT',pf:'FO',p1:'SELF',p2:'',p3:'',p4:'',js:'',ins:'',rem:''};
-  setHeader(ex?(()=>{const d=String(ex.date||'').split('-'),fl=String(ex.flt||'').trim().toUpperCase(),r=[ex.dep,ex.arr].filter(Boolean).map(s=>String(s).toUpperCase()).join('-');const l1=[d.length===3?`${d[2]}.${d[1]}.${d[0].slice(2)}`:'',fl?(/^\d/.test(fl)?'TK'+fl:fl):''].filter(Boolean).join(' ');return [l1,r].filter(Boolean).join('\n')||'Uçuşu düzenle'})():'Yeni uçuş',true);
+  setHeader(ex?'Uçuş':'Yeni uçuş',true);
+  if(ex){const d=String(ex.date||'').split('-'),fl=String(ex.flt||'').trim().toUpperCase(),dep=String(ex.dep||'').toUpperCase(),arr=String(ex.arr||'').toUpperCase(),t=$('#ttl');
+    t.className='fttl2';t.innerHTML=`<span class="fr">${esc(dep||'?')} → ${esc(arr||'?')}</span><span class="fs">${d.length===3?`${d[2]}.${d[1]}.${d[0].slice(2)}`:''}${fl?`<span class="fk">${esc(/^\d/.test(fl)?'TK'+fl:fl)}</span>`:''}</span>`}
   const inp=(k,lab,extra='',after='')=>`<label>${lab}<input id="f_${k}" value="${esc(['off','on','tko','ldg'].includes(k)?padT(f[k]||''):f[k]||'')}" ${extra}>${after}</label>`;
   const cinp=(k,lab)=>`<label><span class="lhd">${lab}${['p1','p2','p3','p4'].includes(k)?`<span class="crt" id="cr_${k}" hidden><button type="button" data-r="PF" aria-label="PF (uçuran)">PF</button><button type="button" data-r="PM" aria-label="PM (izleyen)">PM</button></span>`:''}</span><span class="crewin"><button type="button" class="cav" id="av_${k}" aria-label="Pilotun sayfasını aç"></button><input id="f_${k}" value="${esc(f[k])}" autocomplete="off"><button type="button" class="cclr" data-k="${k}" aria-label="İsmi sil" hidden>×</button></span></label>`;
   const typeOpts=[...TYPE_ORDER];if(f.ac&&!f.sim&&!typeOpts.includes(f.ac))typeOpts.push(f.ac);
