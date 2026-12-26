@@ -402,7 +402,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v180'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v181'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -893,8 +893,7 @@ function drawRows(){
 /* ---------- Uçuş ekle / düzenle ---------- */
 /* uçuş sayfasında sağa/sola kaydırma: kronolojik olarak önceki / sonraki uçuş */
 let editDirty=false,editCurId=null,swipeKeep=null,swipeY0=null,swipeKeepB=false;
-/* yana kaydırırken: overflow'u kapatmak üst başlığı (sticky) bozuyordu; sadece kenar zıplamasını kapat */
-const scrollFreeze=on=>{document.documentElement.style.overscrollBehaviorY=on?'none':''};
+const scrollFreeze=on=>{const d=document.documentElement;d.style.overflowY=on?'hidden':'';d.style.overscrollBehaviorY=on?'none':''}; /* sadece html: body'ye dokunulursa yapışkan başlık bozuluyor */
 function swipeTarget(dir){if(view!=='editFlight'||!editCurId)return{msg:null};if(editDirty)return{msg:'Kaydedilmemiş değişiklik var · önce kaydet'};
   const L=[...flights].sort((a,b)=>String(a.date).localeCompare(String(b.date))||String(a.off||'').localeCompare(String(b.off||''))),i=L.findIndex(f=>f.id===editCurId);if(i<0)return{msg:null};
   const n=L[i+dir];return n?{n}:{msg:dir>0?'Bu en son uçuş':'Bu ilk uçuş'}}
