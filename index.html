@@ -405,7 +405,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v201'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v202'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -830,8 +830,8 @@ function perDiemUnits(h){if(h<6)return 0;if(h<=24)return 1;let u=Math.floor(h/24
 function payLay(ym){const fl=flights.filter(f=>!f.sim&&f.date&&f.off&&f.blk).map(f=>{const t0=Date.parse(f.date+'T'+padT(f.off)+':00Z');return {f,t0,t1:t0+f.blk*6e4}}).sort((a,b)=>a.t0-b.t0);
   const out=[];for(let i=0;i+1<fl.length;i++){const a=fl[i],b=fl[i+1],st=String(a.f.arr).toUpperCase();if(st==='IST'||st!==String(b.f.dep).toUpperCase())continue;
     const h=(b.t0-a.t1)/36e5;if(h<=0||h>24*20)continue;if(new Date(a.t1+3*36e5).toISOString().slice(0,7)!==ym)continue;const u=perDiemUnits(h);if(u)out.push({st,h,u})}return out}
-/* Yakıt parası için görev sayısı: üsten (IST) başlayan uçuşlar + IST'den kalkan pas uçuşlar */
-function payDuty(ym){const n=flights.filter(f=>!f.sim&&String(f.date).startsWith(ym)&&String(f.dep).toUpperCase()==='IST').length;
+/* Yakıt parası için görev sayısı: İstanbul'da havalimanına/eğitime her gidiş bir görev = IST kalkışlı uçuşlar + simülatör + IST'den kalkan pas uçuşlar */
+function payDuty(ym){const n=flights.filter(f=>String(f.date).startsWith(ym)&&(f.sim||String(f.dep).toUpperCase()==='IST')).length; /* simülatör günü de görev sayılır */
   const p=settings.filter(e=>e.kind==='month'&&e.ym===ym&&e.t==='Pas'&&/\bIST\s*→/.test(e.n||'')).length;return n+p}
 /* Bir ayın tahmini brütü (vergi hariç); vergi matrahı = brüt × bordrodan çıkan oran */
 function payGross(ym){const r=payRec(),h=payHours(ym),hr=Math.floor((h.tot+30)/60),c=payCalc({...r,_hol:payHol(ym),_ym:ym,_gc:payDuty(ym),_lay:payLay(ym)},hr*60);return c.tot-c.har}
