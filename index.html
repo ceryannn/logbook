@@ -405,7 +405,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v196'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v197'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -772,7 +772,7 @@ function render(){({list:renderList,stats:renderStats,pilots:renderPilots,planes
    Tutarlar koda yazılmaz: kullanıcı girer, settings 'pay' kaydında (cihaz + kendi senkronu) durur. */
 const payRec=()=>settings.find(s=>s.id==='pay')||{};
 const payNum=v=>{v=String(v??'').trim().replace(/\s/g,'');if(!v)return 0;if(/,\d{1,2}$/.test(v))v=v.replace(/\./g,'').replace(',','.');else v=v.replace(/[.,](?=\d{3}(\D|$))/g,'').replace(',','.');const n=parseFloat(v);return isFinite(n)?n:0};
-const tl=n=>(Math.round(n*100)/100).toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const tl=n=>Math.round(n).toLocaleString('tr-TR'); /* maaş sayfasında kuruş gösterilmez */
 function payHours(ym){
   const ff=flownF().filter(f=>!f.sim&&String(f.date).startsWith(ym)), pr=ym>='2027-01'; /* 2027'den itibaren: planlanan blok, gerçekleşen daha uzunsa o */
   const fl=ff.reduce((s,f)=>s+(f.blk||0),0), px=pr?ff.reduce((s,f)=>s+Math.max(0,(f.pblk||0)-(f.blk||0)),0):0;
