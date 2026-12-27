@@ -406,7 +406,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v213'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v214'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -2902,8 +2902,12 @@ function apdgDraw(wind){const box=$('#apdg');if(!box||!APDG)return;const {d,g}=A
   for(const e of d.filter(e=>e.t==='taxiway'))svg+=`<polyline points="${pts(e.c)}" fill="none" stroke="#2c3d55" stroke-width="${Math.max(e.w||23,W/260).toFixed(0)}" stroke-linecap="round" stroke-linejoin="round"/>`;
   for(const e of d.filter(e=>e.t==='terminal'))svg+=`<polygon points="${pts(e.c)}" fill="#4a5f7d"/>`;
   rw.forEach((e,i)=>{const on=best&&best.i===i;svg+=`<polyline points="${pts(e.c)}" fill="${e.c.length>4&&e.c[0][0]===e.c[e.c.length-1][0]?'#5c6f88':'none'}" stroke="${on?'#3fae7a':'#5c6f88'}" stroke-width="${sw(e)}"/><polyline points="${pts(e.c)}" fill="none" stroke="#dce6f2" stroke-width="${(W/700).toFixed(1)}" stroke-dasharray="${(W/90).toFixed(0)} ${(W/90).toFixed(0)}" opacity=".7"/>`});
-  for(const en of ends){const [x,y]=P(en.p),r=(en.h+180)*Math.PI/180,off=fs*1.1,on=best&&best.i===en.i&&best.lab===en.lab;
-    svg+=`<text x="${(x+Math.sin(r)*off).toFixed(0)}" y="${(y-Math.cos(r)*off+fs*.35).toFixed(0)}" font-size="${fs.toFixed(0)}" fill="${on?'#6fd3a3':'#dce6f2'}" font-family="monospace" font-weight="700" text-anchor="middle">${esc(en.lab)}</text>`}
+  /* pist numaraları çakışmasın: her etiket için pist ekseni boyunca daha uzağa ve yana kaydırılmış yerler denenir */
+  const placed=[],hit=(a,b)=>Math.abs(a.x-b.x)<(a.w+b.w)/2+fs*.15&&Math.abs(a.y-b.y)<fs*1.05;
+  for(const en of ends){const [x,y]=P(en.p),r=(en.h+180)*Math.PI/180,ux=Math.sin(r),uy=-Math.cos(r),on=best&&best.i===en.i&&best.lab===en.lab,w=en.lab.length*fs*.62;let pos=null;
+    lp:for(const k of [1.1,2.2,3.3,4.4])for(const l of [0,-.8,.8,-1.6,1.6]){const c={x:x+ux*fs*k-uy*fs*l,y:y+uy*fs*k+ux*fs*l,w};if(!placed.some(p=>hit(p,c))){pos=c;break lp}}
+    if(!pos)pos={x:x+ux*fs*1.1,y:y+uy*fs*1.1,w};placed.push(pos);
+    svg+=`<text x="${pos.x.toFixed(0)}" y="${(pos.y+fs*.35).toFixed(0)}" font-size="${fs.toFixed(0)}" fill="${on?'#6fd3a3':'#dce6f2'}" font-family="monospace" font-weight="700" text-anchor="middle">${esc(en.lab)}</text>`}
   const cx=x1-fs*2.2,cy=y0+fs*2.2,R=fs*1.5;svg+=`<g transform="translate(${cx.toFixed(0)},${cy.toFixed(0)})"><text y="${(-R-fs*.25).toFixed(0)}" font-size="${(fs*.8).toFixed(0)}" fill="#8aa4c8" text-anchor="middle">K</text><circle r="${R.toFixed(0)}" fill="none" stroke="#2c3d55" stroke-width="${(W/400).toFixed(1)}"/>`;
   if(wind&&wind.d!=null&&wind.s>=1)svg+=`<g transform="rotate(${wind.d})"><path d="M0 ${(-R*.8).toFixed(0)} L0 ${(R*.75).toFixed(0)} M${(-R*.35).toFixed(0)} ${(R*.35).toFixed(0)} L0 ${(R*.8).toFixed(0)} L${(R*.35).toFixed(0)} ${(R*.35).toFixed(0)}" stroke="#e0b552" stroke-width="${(W/180).toFixed(1)}" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>`;
   svg+=`</g>${wind&&wind.d!=null?`<text x="${cx.toFixed(0)}" y="${(cy+R+fs).toFixed(0)}" font-size="${(fs*.75).toFixed(0)}" fill="#e0b552" text-anchor="middle">${String(wind.d).padStart(3,'0')}°/${wind.s}${wind.g?'G'+wind.g:''}kt</text>`:''}</svg>`;
@@ -2932,7 +2936,7 @@ function aptCard(code){const flights=flownF();
     <div class="tile"><div class="l">Son gidiş</div><div class="v sm">${last?trDate(last):'—'}</div><div class="s">${first?'İlk: '+trDate(first):''}</div></div>
   </div>
   ${g?`<h3 class="sec">Kroki</h3><div class="card apdg" id="apdg"><div class="apdgm">Yükleniyor…</div></div>`:''}
-  ${icao?`<h3 class="sec">Hava durumu (METAR / TAF)</h3><div class="card metar"><pre id="metar">Yükleniyor…</pre><div class="metarb"><button type="button" class="btn ghost" id="metarR">Yenile</button><a class="btn ghost" href="https://aviationweather.gov/data/metar/?ids=${encodeURIComponent(icao)}&taf=1" target="_blank" rel="noopener">METAR ve TAF sitesi</a><a class="btn ghost" href="https://atis.guru/atis/${encodeURIComponent(icao)}" target="_blank" rel="noopener">D-ATIS (atis.guru)</a></div></div>`:''}
+  ${icao?`<h3 class="sec">Hava durumu (METAR / TAF)</h3><div class="card metar"><pre id="metar">Yükleniyor…</pre><div class="metarb"><button type="button" class="btn ghost" id="metarR">Yenile</button><a class="btn ghost" href="https://aviationweather.gov/data/metar/?ids=${encodeURIComponent(icao)}&taf=1" target="_blank" rel="noopener">METAR ve TAF sitesi</a><button type="button" class="btn ghost" id="datisB">D-ATIS</button></div><div id="datisW" hidden style="margin-top:10px"><iframe id="datisF" title="D-ATIS" loading="lazy" referrerpolicy="no-referrer" style="width:100%;height:320px;border:0;border-radius:8px;background:#fff"></iframe><div class="apdgm">Kaynak: atis.guru (ACARS) · operasyonel kullanım için değil · ATIS ancak bir uçak istediyse güncel. Boş görünürse <a href="https://atis.guru/atis/${encodeURIComponent(icao)}" target="_blank" rel="noopener">sayfayı aç</a>.</div></div></div>`:''}
   <h3 class="sec">Notlar</h3>
   ${ns.map(n=>`<div class="note" data-id="${esc(n.id)}"><b>${esc(n.apt)}</b><p>${esc(n.note)}</p></div>`).join('')}
   <button type="button" class="btn ghost" id="apNote" style="width:100%">+ Not ekle</button>
@@ -2955,7 +2959,8 @@ function aptCard(code){const flights=flownF();
         const m=(j.metar||'').split('\n').filter(Boolean).slice(0,2).join('\n'),t=(j.taf||'').trim();
         put((m||'Bu meydan için son 3 saatte METAR yok.')+(t?'\n\nTAF\n'+t.replace(/\s+(?=(TEMPO|BECMG|FM\d|PROB\d))/g,'\n  '):''))}
       catch(e){put(e.net?'İnternet yok. METAR için internet gerekiyor.':'METAR alınamadı. Aşağıdaki siteden bakabilirsin.')}};
-    $('#metarR').onclick=load;load()}}
+    $('#metarR').onclick=load;load();
+    $('#datisB').onclick=()=>{const w=$('#datisW'),f=$('#datisF');w.hidden=!w.hidden;if(!w.hidden&&!f.src)f.src='https://atis.guru/atis/'+encodeURIComponent(icao)}}}
 let aptShown=100;
 let aptSort=(()=>{try{return localStorage.getItem('aptSort')||'most'}catch{return 'most'}})();
 function renderNotes(){
