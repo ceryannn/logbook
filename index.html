@@ -405,7 +405,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v210'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v211'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -1064,8 +1064,8 @@ function drawRows(){
 let editDirty=false,editCurId=null,swipeKeep=null,swipeY0=null,swipeKeepB=false;
 /* Yana kaydırırken sayfayı kilitle: gövde sabitlenir (telefonun kendi dikey kaydırması devam etse bile sayfa oynamaz),
    üst başlık bu sürede ekrana sabitlenir ki kaybolmasın. Kilit kalkınca sayfa aynı konuma döner. */
-let frz=null;
-function scrollFreeze(on,y0){const b=document.body,hd=document.querySelector('header');
+let frz=null;const IS_IOS=/iP(ad|hone|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function scrollFreeze(on,y0){if(IS_IOS)return; /* iPad/iPhone: yana kaydırmada touchmove engellemesi yeterli; gövdeyi sabitlemek üst/alt barları oynatıyor (Android'de gerekli) */const b=document.body,hd=document.querySelector('header');
   if(on){if(frz)return;const y=y0!=null?y0:window.scrollY,H=hd?hd.offsetHeight:0;frz={y};
     if(hd){hd.style.position='fixed';hd.style.top='0';hd.style.left='0';hd.style.right='0'}
     b.style.position='fixed';b.style.left='0';b.style.right='0';b.style.top=(-y)+'px';b.style.paddingTop=H+'px';b.style.overscrollBehavior='none';return}
