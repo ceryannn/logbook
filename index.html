@@ -292,7 +292,7 @@ input[type=search]::-webkit-search-cancel-button:hover{opacity:1}
 .rdist{display:flex;justify-content:space-between;align-items:baseline;padding:10px 14px;border-top:1px solid var(--line);font-size:14px}.rdist .l{color:var(--mute)}.rdist b{color:var(--accent);font:700 16px var(--mono)}.rdist span span{color:var(--mute)}
 .rdist>span{white-space:nowrap}.rdist{gap:8px}@media (max-width:460px){.rdist b{font-size:15px}}
 .rdist .dn{display:inline-flex;align-items:center;gap:5px;font:600 14px var(--mono);color:var(--fg);margin-right:12px}.rdist .dn svg{width:16px;height:16px}.rdist .mo{fill:#6575bd}.rdist .su{fill:#cfa646;stroke:#cfa646;stroke-width:2;stroke-linecap:round}
-.blkbox{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 14px;display:block;line-height:1.5}
+.pblkw{display:flex;align-items:center;gap:8px;margin-top:4px;font-size:13px;color:var(--mute)}.pblkw input{width:72px;padding:4px 8px;font:inherit;font-family:var(--mono)}.blkbox{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 14px;display:block;line-height:1.5}
 .oic{width:30px;height:30px;flex:none;border-radius:9px;background:color-mix(in srgb,var(--accent) 22%,var(--card));color:var(--accent);display:flex;align-items:center;justify-content:center;align-self:center}.oic svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #orphb{align-items:center;gap:12px}#orphb>.oic{flex:0 0 30px;width:30px}#orphb>span:last-child{flex:1;min-width:0}
 .lvseg{display:grid;grid-template-columns:1fr 1fr;margin:0 0 10px}.lvseg button{display:flex;align-items:center;justify-content:center;gap:7px;padding:9px;font-size:14px}.lvseg svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -405,7 +405,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v191'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v192'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -413,7 +413,7 @@ async function dbGet(k){const db=await idb();return new Promise(res=>{const q=db
 async function dbPut(k,v){const db=await idb();return new Promise((res,rej)=>{const t=db.transaction(ST,'readwrite');t.objectStore(ST).put(v,k);t.oncomplete=()=>res();t.onerror=()=>rej(t.error)})}
 
 let flights=[], notes=[], pilots=[], settings=[], planes=[];
-async function load(){flights=(await dbGet('flights'))||[];notes=(await dbGet('notes'))||[];pilots=(await dbGet('pilots'))||[];settings=(await dbGet('settings'))||[];planes=(await dbGet('planes'))||[];flights.forEach(f=>{if(f.off)f.off=padT(f.off);if(f.on)f.on=padT(f.on);if(f.tko)f.tko=padT(f.tko);if(f.ldg)f.ldg=padT(f.ldg)});
+async function load(){flights=(await dbGet('flights'))||[];notes=(await dbGet('notes'))||[];pilots=(await dbGet('pilots'))||[];settings=(await dbGet('settings'))||[];planes=(await dbGet('planes'))||[];flights.forEach(f=>{if(f.off)f.off=padT(f.off);if(f.blk&&!f.sim&&isPlanned(f)&&f.pblk!==f.blk)f.pblk=f.blk;if(f.on)f.on=padT(f.on);if(f.tko)f.tko=padT(f.tko);if(f.ldg)f.ldg=padT(f.ldg)});
   sync=(await dbGet('sync'))||null;pending=(await dbGet('pending'))||{};
   flights.forEach(normF);sortF();if(flights.length&&(await dbGet('fmt'))!==2){await saveData();await dbPut('fmt',2)}
   if(!(await dbGet('planMig'))){/* bugüne kadar eklenen planlı uçuşları işaretle */flights.filter(isPlanned).forEach(f=>{if(!f.plan){f.plan=1;mark('f',f.id,f)}});await saveData();await dbPut('planMig',1)}
@@ -774,11 +774,12 @@ const payRec=()=>settings.find(s=>s.id==='pay')||{};
 const payNum=v=>{v=String(v??'').trim().replace(/\s/g,'');if(!v)return 0;if(/,\d{1,2}$/.test(v))v=v.replace(/\./g,'').replace(',','.');else v=v.replace(/[.,](?=\d{3}(\D|$))/g,'').replace(',','.');const n=parseFloat(v);return isFinite(n)?n:0};
 const tl=n=>(Math.round(n*100)/100).toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2});
 function payHours(ym){
-  const fl=flownF().filter(f=>!f.sim&&String(f.date).startsWith(ym)).reduce((s,f)=>s+(f.blk||0),0);
+  const ff=flownF().filter(f=>!f.sim&&String(f.date).startsWith(ym)), pr=ym>='2027-01'; /* 2027'den itibaren: planlanan blok, gerçekleşen daha uzunsa o */
+  const fl=ff.reduce((s,f)=>s+(f.blk||0),0), px=pr?ff.reduce((s,f)=>s+Math.max(0,(f.pblk||0)-(f.blk||0)),0):0;
   const ent=settings.filter(s=>s.kind==='month'&&s.ym===ym);
   const pas=ent.filter(e=>e.t==='Pas').reduce((s,e)=>s+(+e.m||0),0), sim=ent.filter(e=>e.t!=='Pas').reduce((s,e)=>s+(+e.m||0),0);
   const pl=plannedIn(ym);const pm=pl.reduce((s,f)=>s+(f.blk||0),0);
-  return {fl,pas,sim,pm,pn:pl.length,tot:fl+pas+sim+pm}}
+  return {fl,px,pas,sim,pm,pn:pl.length,tot:fl+px+pas+sim+pm}}
 function payCalc(r,min){
   const H=min/60, taz=payNum(r.taz), unit=taz/70, puan=payNum(r.puan);
   const c70=puan?unit*puan:payNum(r.k70), hc=c70/70;
@@ -795,7 +796,7 @@ function renderPay(ym){
   const step=n=>{const x=new Date(d);x.setUTCMonth(x.getUTCMonth()+n);return x.toISOString().slice(0,7)};
   const hh=x=>hm(Math.round(x*60));
   const row=(a,b,v,dim)=>`<tr${dim?' class="dim"':''}><td>${a}</td><td class="r num">${b}</td><td class="r num">${tl(v)}</td></tr>`;
-  const parts=[`uçulan ${hm(h.fl)}`];if(h.pas)parts.push(`pas ${hm(h.pas)}`);if(h.sim)parts.push(`sim ${hm(h.sim)}`);if(h.pm)parts.push(`planlı ${hm(h.pm)} (${h.pn} uçuş)`);
+  const parts=[`uçulan ${hm(h.fl)}`];if(h.px)parts.push(`planlı blok farkı ${hm(h.px)}`);if(h.pas)parts.push(`pas ${hm(h.pas)}`);if(h.sim)parts.push(`sim ${hm(h.sim)}`);if(h.pm)parts.push(`planlı ${hm(h.pm)} (${h.pn} uçuş)`);
   main.innerHTML=`<div class="pyh"><button type="button" class="btn ghost" id="pyPrev" aria-label="Önceki ay">‹</button><b>${esc(mName)}</b><button type="button" class="btn ghost" id="pyNext" aria-label="Sonraki ay">›</button></div>
   <div class="big"><div class="l">Tahmini toplam brüt</div><div class="v">${c.ok?tl(c.tot)+' ₺':'—'}</div><div class="l" style="opacity:.8;text-transform:none;letter-spacing:0">Ücrete baz ${hr} saat (${hm(h.tot)}) · ${parts.join(' + ')}</div></div>
   ${c.ok?'':'<p class="pynote">Hesap için aşağıdaki ayarlara iş/uçuş tazminatını ve kredi puanını (ya da 70 saatlik kredili ücreti) gir.</p>'}
@@ -1016,7 +1017,7 @@ function editFlight(id){
     <div class="f2">${inp('dep','Kalkış','class="code" maxlength="4" autocapitalize="characters" spellcheck="false"',`<span class="city" id="c_dep">${esc(city(f.dep))}</span>`)}${inp('arr','Varış','class="code" maxlength="4" autocapitalize="characters" spellcheck="false"',`<span class="city" id="c_arr">${esc(city(f.arr))}</span>`)}</div>
     <div class="f2">${inp('off','Off-block (UTC)','type="time"')}<span class="nosim">${inp('tko','Take-off (UTC)','type="time"')}</span></div>
     <div class="f2">${inp('on','On-block (UTC)','type="time"')}<span class="nosim">${inp('ldg','LANDING (UTC)','type="time"')}</span></div>
-    <div class="blkbox"><span id="blkl">${f.sim?'Simülatör süresi':'Blok süre'}</span>: <span class="blkout" id="blk">${hm(blockOf(f.off,f.on)||(f.sim?(f.simt||240):f.blk))}</span><span class="nightl" id="nightl"></span></div>
+    <div class="blkbox"><span id="blkl">${f.sim?'Simülatör süresi':'Blok süre'}</span>: <span class="blkout" id="blk">${hm(blockOf(f.off,f.on)||(f.sim?(f.simt||240):f.blk))}</span><span class="nightl" id="nightl"></span>${f.sim?'':`<span class="pblkw"><label for="f_pblk">Planlı blok</label><input id="f_pblk" inputmode="decimal" autocomplete="off" placeholder="—" value="${f.pblk?hm(f.pblk):(f.blk&&isPlanned(f)?hm(f.blk):'')}" title="Ücret hesabında planlanan blok süre; gerçekleşen daha uzunsa o sayılır"></span>`}</div>
     <div class="f2"><label>Uçak tipi<select id="f_type">${typeOpts.map(t=>`<option${t===curType?' selected':''}>${esc(t)}</option>`).join('')}<option value="SIM"${curType==='SIM'?' selected':''}>SIM (simülatör)</option>${curType===''?'<option value="" selected>—</option>':''}</select></label>
       <span class="onlysim"><label>Simülatör tipi<select id="f_simt">${simOpts.map(t=>`<option${t===curSim?' selected':''}>${esc(t)}</option>`).join('')}</select></label></span>
       <span class="nosim regw">${inp('reg','Tescil','class="code" autocapitalize="characters" spellcheck="false"')}<button type="button" class="reglink" id="reglink" hidden>Uçak kartı ›</button><span class="regomts" id="regomts" hidden></span></span></div>
@@ -1142,10 +1143,10 @@ function editFlight(id){
     for(const k of ['date','flt','dep','arr','off','on','reg','p1','p2','p3','p4','js','ins','rem'])f[k]=$('#f_'+k).value.trim();
     for(const k of ['tko','ldg']){const v=isSim()?'':$('#f_'+k).value.trim();if(v)f[k]=v;else delete f[k]}
     for(const k of ['dep','arr'])f[k]=f[k].toUpperCase();
-    const wasSim=!!f.sim, b=blockOf(f.off,f.on);f.role=f.role||'CPT';
+    const wasSim=!!f.sim, b=blockOf(f.off,f.on);f.role=f.role||'CPT';if(ex&&!wasSim&&f.blk&&!f.pblk&&(f.plan||isPlanned(f)))f.pblk=f.blk;const pIn=$('#f_pblk'),pChg=pIn&&pIn.value.trim()!==pIn.defaultValue.trim();
     if(isSim()){f.sim=true;f.ac=$('#f_simt').value;f.flt='';f.pf='';f.simt=b||(wasSim&&f.simt?f.simt:240);f.blk=0}
     else{f.sim=false;delete f.simt;f.ac=tSel.value;f.pfcm=pfcm;f.pmcm=pmcm;f.pf=pfcm&&fold(f[pfcm]||'')==='self'?'SELF':(f.role==='CPT'?'FO':'CPT');if(b||!ex||!f.blk)f.blk=b}
-    normF(f);if(isPlanned(f))f.plan=1;else if(f.plan)delete f.plan; /* kaydedilince planlı uçuş tamamlanmış sayılır */
+    normF(f);if(f.sim)delete f.pblk;else if(pChg){const m=parseDur(pIn.value);if(m)f.pblk=m;else delete f.pblk}else if(isPlanned(f)&&f.blk)f.pblk=f.blk;if(isPlanned(f))f.plan=1;else if(f.plan)delete f.plan; /* kaydedilince planlı uçuş tamamlanmış sayılır */
     if(!f.date){toast('Tarih gerekli');return}
     /* Elle yazılan isim kayıtlı bir pilotla aynıysa sor: aynı kişi mi, yeni pilot mu? (listeden seçince sorulmaz) */
     const decide={};
@@ -1647,14 +1648,14 @@ async function addRosterFlights(pick,all){let n=0;removed=0;paxN=0;pilotAdd=0;ph
     const crew=x.seats&&x.seats.length?[...x.seats]:x.crew.map((c,i)=>i===(x.self??0)?'SELF':matchPilot(c)),extra=crew.slice(4);
     const ex=rosterExists(x),pmap=linkCrew(x);
     if(ex){/* kayıtlı uçuş: koltuk sırası (ve PF/PM) bozulmaz; eksik isimler boş koltuklara eklenir, boşsa tescil/tip doldurulur */
-      if(timesChanged(ex,x)){ex.date=x.date;ex.dep=x.dep;ex.arr=x.arr;ex.off=x.off;if(x.on)ex.on=x.on;ex.blk=blockOf(ex.off,ex.on);if(x.reg)ex.reg=x.reg;if(x.ac)ex.ac=x.ac;mark('f',ex.id,ex);n++}
+      if(timesChanged(ex,x)){const wasPl=isPlanned(ex);ex.date=x.date;ex.dep=x.dep;ex.arr=x.arr;ex.off=x.off;if(x.on)ex.on=x.on;ex.blk=blockOf(ex.off,ex.on);if(wasPl&&isPlanned(ex)&&ex.blk)ex.pblk=ex.blk;if(x.reg)ex.reg=x.reg;if(x.ac)ex.ac=x.ac;mark('f',ex.id,ex);n++}
       const ro=crewReorder(ex,x.seats);if(ro){['p1','p2','p3','p4'].forEach((k,i)=>ex[k]=ro[i]);mark('f',ex.id,ex);n++}
       if(Object.keys(pmap).length){seatPid(ex,pmap);mark('f',ex.id,ex)}
       const add=crewMissing(ex,x.seats);if(add.length||(!ex.reg&&x.reg)){for(const nm of add){const k=['p1','p2','p3','p4'].find(k=>!String(ex[k]||'').trim());if(k)ex[k]=nm}
         if(!ex.reg&&x.reg)ex.reg=x.reg;if(!ex.ac&&x.ac)ex.ac=x.ac;mark('f',ex.id,ex);n++}continue}
     for(const id of x.repl||[]){const o=flights.find(f=>f.id===id);if(o&&isPlanned(o)){flights=flights.filter(f=>f.id!==id);mark('f',id);removed++}}
     const flt=normF({flt:x.flt}).flt,hist=fltHist(flt);
-    const f=normF({id:newId('f'),plan:1,date:x.date,flt,dep:x.dep,arr:x.arr,off:x.off,on:x.on,blk:blockOf(x.off,x.on),ac:x.ac||(hist&&hist.ac)||last.ac||'',reg:x.reg||'',role:'CPT',pf:'FO',
+    const f=normF({id:newId('f'),plan:1,date:x.date,flt,dep:x.dep,arr:x.arr,off:x.off,on:x.on,blk:blockOf(x.off,x.on),pblk:blockOf(x.off,x.on)||undefined,ac:x.ac||(hist&&hist.ac)||last.ac||'',reg:x.reg||'',role:'CPT',pf:'FO',
       p1:crew[0]||'SELF',p2:crew[1]||'',p3:crew[2]||'',p4:crew[3]||'',js:'',ins:'',rem:extra.length?'Diğer ekip: '+extra.join(', '):''});
     if(Object.keys(pmap).length)seatPid(f,pmap);mark('f',f.id,f);flights.push(f);n++}
   /* elle girilmiş ama sefer numarası boş kalmış uçuşa numarayı yaz */
