@@ -405,7 +405,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v208'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v209'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -884,6 +884,7 @@ function renderPay(ym){
   ${n?`<tr class="sub"><td colspan="3">Kesintiler (yaklaşık)</td></tr>
   ${row('SGK + işsizlik primi','',n.sgk,!n.sgk)}${row('Gelir vergisi <span class="pyrt">(kümüle matrah '+tl(n.cum+n.mat)+')</span>','',n.gv)}${row('Damga vergisi','',n.dv)}${row('Sendika aidatı','',n.sen,!n.sen)}
   <tr class="tot"><td>Tahmini net</td><td></td><td class="r num">${tl(n.net)}</td></tr>`:''}</table></div>
+  ${(()=>{const ent=settings.filter(e=>e.kind==='month'&&e.ym===ym);return ent.length?`<div class="pynote" style="margin-top:10px">Bu aya eklenen pas/sim süreleri:</div><div class="pyzl">${ent.map(e=>`<span class="mx"><b class="num">${hm(e.m)}</b><small>${esc(/^pas$/i.test(e.t||'')?'Pas':(e.t||'Sim'))}${e.n?' · '+esc(e.n):''}</small><button type="button" data-mxdel="${esc(e.id)}" aria-label="Sil">×</button></span>`).join('')}</div>`:''})()}
   <p class="pynote">Birim ücret ${tl(c.unit)} ₺ · saatlik kredi ücreti ${tl(c.hc)} ₺ · 70 saatlik kredili ücret ${tl(c.c70)} ₺.${ym<'2027-01'?' Bu ay eski sisteme tabi; hesap yeni (01.01.2027) kurallarla yapıldı.':''} Yakıt parası uçuşlarından sayılan görevlerle; harcırah geçen ayın konaklamalarından, ülke tutarları ve ay sonu kuruyla (yaklaşık) hesaplanır.${n?(n.est?' Vergi '+ym.slice(0,4)+' için beklenen dilimlerle hesaplandı (tebliğ henüz kesin değil).':''):' Net için bordrodan doldur: vergi oranları bordrodan alınır.'}</p>
   <h2>Ayarlar</h2>
   <div class="tile pyset">
@@ -914,6 +915,7 @@ function renderPay(ym){
   $('#pyZadd').onclick=()=>{const m=$('#pyZym').value,p=payNum($('#pyZp').value);if(!/^\d{4}-\d{2}$/.test(m)||!p){toast('Ay ve zam oranını gir',2500,{light:true});return}
     const z=(payRec().zam||[]).filter(x=>x.ym!==m);z.push({ym:m,p});zSave(z);toast('%'+String(p).replace('.',',')+' zam eklendi',2500,{light:true})};
   main.querySelectorAll('[data-zym]').forEach(b=>b.onclick=()=>zSave((payRec().zam||[]).filter(x=>x.ym!==b.dataset.zym)));
+  main.querySelectorAll('[data-mxdel]').forEach(b=>b.onclick=async()=>{const id=b.dataset.mxdel;settings=settings.filter(e=>e.id!==id);mark('s',id);await save();const y=window.scrollY;renderPay(ym);window.scrollTo(0,y);toast('Silindi',2000,{light:true})});
   $('#pyImp').onclick=()=>$('#pyImpF').click();
   $('#pyImpF').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;toast('Bordro okunuyor…',20000,{light:true});
     try{const v=await payslipRead(f);{const cur=payRec().baseYm;if(cur&&v.baseYm&&v.baseYm<cur){/* daha eski bordro: sadece ikramiye ve boş alanlar alınır, güncel rakamlar ezilmez */for(const k of Object.keys(v)){if(k==='ikr'||k==='ikrM'||k==='donem')continue;const i=document.getElementById('py_'+k);if(k==='baseYm'||(i&&i.value.trim()))delete v[k]}}}const ks=Object.keys(v).filter(k=>k!=='donem'&&k!=='baseYm');if(!ks.length){toast('Bordroda tutar bulunamadı',4000,{light:true});return}
@@ -1739,8 +1741,11 @@ function linkCrew(x){const pid={};if(!x.crewInfo)return pid;
     pid[fold(c.name)]=p.id}
   return pid}
 const seatPid=(f,map)=>{const o={...(f.pid||{})};let any=false;for(const k of ['p1','p2','p3','p4']){const id=map[fold(f[k]||'')];if(id){o[k]=id;any=true}}if(any)f.pid=o};
-let removed=0,paxN=0;const rosterMsg=n=>([n?n+' uçuş eklendi/güncellendi':'',paxN?paxN+' pas uçuşu Özet\'e eklendi':''].filter(Boolean).join(' · ')||'Değişiklik yok')+(removed?` · ${removed} eski planlı uçuş kaldırıldı`:'')+(pilotAdd?` · ${pilotAdd} yeni pilot`:'')+(photoAdd?` · ${photoAdd} fotoğraf`:'')+'.';
+let removed=0,paxN=0;const rosterMsg=n=>([n?n+' uçuş eklendi/güncellendi':'',paxN?paxN+' pas uçuşu Özet\'e eklendi':''].filter(Boolean).join(' · ')||'Değişiklik yok')+(removed?` · ${removed} eski planlı kayıt kaldırıldı`:'')+(pilotAdd?` · ${pilotAdd} yeni pilot`:'')+(photoAdd?` · ${photoAdd} fotoğraf`:'')+'.';
 async function addRosterFlights(pick,all){let n=0;removed=0;paxN=0;pilotAdd=0;photoAdd=0;const last=flights.find(x=>!x.sim)||{};
+  /* programdan kalkmış (ileri tarihli) pas uçuşları Özet'ten de silinir */
+  {const ds=(all||pick).map(x=>x.date).filter(Boolean).sort(),lo=ds[0],hi=ds[ds.length-1],td=isoToday(),keep=new Set((all||pick).filter(x=>x.pass).map(paxRef));
+   if(lo)settings=settings.filter(e=>{if(e.kind!=='month'||!e.ref)return true;const d=e.ref.split('|')[1]||'';if(d<lo||d>hi||d<td||keep.has(e.ref))return true;mark('s',e.id);removed++;return false})}
   for(const x of pick){
     if(x.pass){/* yolcu uçuşu: ay kutusuna Pas girişi; yanlışlıkla planlı uçuş olarak eklenmişse o uçuş kaldırılır */
       const ex=rosterExists(x);if(ex&&isPlanned(ex)){flights=flights.filter(f=>f.id!==ex.id);mark('f',ex.id);removed++}
