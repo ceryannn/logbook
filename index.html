@@ -405,7 +405,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v207'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v208'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -777,8 +777,9 @@ function payHours(ym){
   const ff=flownF().filter(f=>!f.sim&&String(f.date).startsWith(ym)), pr=ym>='2027-01'; /* 2027'den itibaren: planlanan blok, gerçekleşen daha uzunsa o */
   const fl=ff.reduce((s,f)=>s+(f.blk||0),0), px=pr?ff.reduce((s,f)=>s+Math.max(0,(f.pblk||0)-(f.blk||0)),0):0;
   const ent=settings.filter(s=>s.kind==='month'&&s.ym===ym);
-  const isPas=e=>/^pas$/i.test(e.t||''),pas=ent.filter(isPas).reduce((s,e)=>s+(+e.m||0),0), sim=ent.filter(e=>!isPas(e)).reduce((s,e)=>s+(+e.m||0),0);
+  const isPas=e=>/^pas$/i.test(e.t||''),pas=ent.filter(isPas).reduce((s,e)=>s+(+e.m||0),0);let sim=ent.filter(e=>!isPas(e)).reduce((s,e)=>s+(+e.m||0),0);
   const pl=plannedIn(ym);const pm=pl.reduce((s,f)=>s+(f.blk||0),0);
+  sim+=flights.filter(f=>f.sim&&String(f.date).startsWith(ym)).reduce((s,f)=>s+(+f.simt||240),0); /* simülatör süresi de ücrete baz (Eylül bordrosu: 65:30 uçuş + 4:00 sim = 70) */
   return {fl,px,pas,sim,pm,pn:pl.length,tot:fl+px+pas+sim+pm}}
 /* Resmi tatiller (tam gün). Dini bayramlar Diyanet takvimine göre; yeni yıllar eklendikçe güncellenir. */
 const TR_HOL_FIX=['01-01','04-23','05-01','05-19','07-15','08-30','10-29'];
@@ -830,7 +831,7 @@ const gvTar=y=>GV_TAR[y]||GV_TAR[Math.max(...Object.keys(GV_TAR).map(Number).fil
 function gvTax(y,m){const L=gvTar(y).l;let t=0,prev=0;for(let i=0;i<5;i++){const hi=i<4?L[i]:Infinity;if(m<=prev)break;t+=(Math.min(m,hi)-prev)*GV_RT[i];prev=hi}return t}
 /* Harcırah (01.01.2027 kuralları): yurt dışı/dış hat konaklama süresi = varış on-block → dönüş off-block.
    İlk 6–24 saat 1 gün, sonraki her 24 saat 1 gün; kalan <24 saat: ≤8 sa 1/3, ≤16 sa 2/3, fazlası 1 gün. 6 saatten kısa konaklama 0. */
-function perDiemUnits(h){if(h<6)return 0;if(h<=24)return 1;let u=Math.floor(h/24),r=h-u*24;if(r>0)u+=r<=8?1/3:r<=16?2/3:1;return u}
+function perDiemUnits(h,old){if(h<6)return 0;if(old)return Math.ceil(h/24); /* 2027 öncesi: artık süre tam gün */if(h<=24)return 1;let u=Math.floor(h/24),r=h-u*24;if(r>0)u+=r<=8?1/3:r<=16?2/3:1;return u}
 /* Harcırah Genel Talimatı (TL.10.43.004 Rev.07) Tablo-1, III. grup günlük tutarlar; yurt içi günlük 600 TL, KKTC günlük 1.337 TL (2026) */
 const HG3={'840':['USD',60],'036':['AUD',93],'040':['EUR',55],'276':['EUR',54],'056':['EUR',53],'442':['EUR',54],'208':['DKK',408],'246':['EUR',48],'250':['EUR',53],'528':['EUR',52],'752':['SEK',447],'756':['CHF',60],'380':['EUR',50],'392':['JPY',7000],'124':['CAD',81],'414':['KWD',16],'578':['NOK',393],'826':['GBP',38],'682':['SAR',204],'620':['EUR',51],'300':['EUR',52],'372':['EUR',52],'724':['EUR',52]};
 const HG_EU=['100','191','196','203','233','348','428','440','470','616','642','703','705'],HG_TR=600,HG_KKTC=1337,HG_CCOV={NRT:'392',HND:'392',KIX:'392',YYZ:'124',YUL:'124',YVR:'124',LCA:'196',PFO:'196'};
@@ -840,7 +841,7 @@ const PAY_FX={};function payFx(day,cb){if(PAY_FX[day])return PAY_FX[day];try{con
   if(PAY_FX[day]===undefined){PAY_FX[day]=null;const q='?base=TRY&symbols=USD,EUR,GBP,AUD,CAD,CHF,JPY,DKK,SEK,NOK',get=u=>fetch(u).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{if(!j||!j.rates||!j.rates.USD)throw 0;return j});get('https://api.frankfurter.dev/v1/'+day+q).catch(()=>get('https://api.frankfurter.app/'+day+q.replace('base=','from=').replace('symbols=','to='))).then(j=>{const o={TRY:1};for(const k in j.rates)o[k]=1/j.rates[k];o.SAR=o.USD/3.75;o.KWD=o.USD*3.26;PAY_FX[day]=o;try{localStorage.setItem('fx:'+day,JSON.stringify(o))}catch{}cb&&cb()}).catch(()=>{PAY_FX[day]=false;setTimeout(()=>{if(PAY_FX[day]===false)delete PAY_FX[day]},60000)})}return null}
 function payLay(ym){const fl=flights.filter(f=>!f.sim&&f.date&&f.off&&f.blk).map(f=>{const t0=Date.parse(f.date+'T'+padT(f.off)+':00Z');return {f,t0,t1:t0+f.blk*6e4}}).sort((a,b)=>a.t0-b.t0);
   const out=[];for(let i=0;i+1<fl.length;i++){const a=fl[i],b=fl[i+1],st=String(a.f.arr).toUpperCase();if(st==='IST'||st!==String(b.f.dep).toUpperCase())continue;
-    const h=(b.t0-a.t1)/36e5;if(h<=0||h>24*20)continue;if(new Date(a.t1+3*36e5).toISOString().slice(0,7)!==ym)continue;const u=perDiemUnits(h);if(u){const [cur,amt]=hgRate(st);out.push({st,h,u,cur,amt})}}return out}
+    const h=(b.t0-a.t1)/36e5;if(h<=0||h>24*20)continue;if(new Date(a.t1+3*36e5).toISOString().slice(0,7)!==ym)continue;const u=perDiemUnits(h,ym<'2027-01');if(u){const [cur,amt]=hgRate(st);out.push({st,h,u,cur,amt})}}return out}
 /* Yakıt parası için görev sayısı: İstanbul'da havalimanına/eğitime her gidiş bir görev = IST kalkışlı uçuşlar + simülatör + IST'den kalkan pas uçuşlar */
 function payDuty(ym){const fl=flights.filter(f=>!f.sim&&f.date&&f.dep).slice().sort((a,b)=>(a.date+(a.off||'')).localeCompare(b.date+(b.off||'')));let n=0;const pos=new Set();
   fl.forEach((f,i)=>{if(!String(f.date).startsWith(ym))return;const d=String(f.dep).toUpperCase(),pa=i?String(fl[i-1].arr).toUpperCase():'IST';
