@@ -405,7 +405,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v206'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v207'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -777,7 +777,7 @@ function payHours(ym){
   const ff=flownF().filter(f=>!f.sim&&String(f.date).startsWith(ym)), pr=ym>='2027-01'; /* 2027'den itibaren: planlanan blok, gerçekleşen daha uzunsa o */
   const fl=ff.reduce((s,f)=>s+(f.blk||0),0), px=pr?ff.reduce((s,f)=>s+Math.max(0,(f.pblk||0)-(f.blk||0)),0):0;
   const ent=settings.filter(s=>s.kind==='month'&&s.ym===ym);
-  const pas=ent.filter(e=>e.t==='Pas').reduce((s,e)=>s+(+e.m||0),0), sim=ent.filter(e=>e.t!=='Pas').reduce((s,e)=>s+(+e.m||0),0);
+  const isPas=e=>/^pas$/i.test(e.t||''),pas=ent.filter(isPas).reduce((s,e)=>s+(+e.m||0),0), sim=ent.filter(e=>!isPas(e)).reduce((s,e)=>s+(+e.m||0),0);
   const pl=plannedIn(ym);const pm=pl.reduce((s,f)=>s+(f.blk||0),0);
   return {fl,px,pas,sim,pm,pn:pl.length,tot:fl+px+pas+sim+pm}}
 /* Resmi tatiller (tam gün). Dini bayramlar Diyanet takvimine göre; yeni yıllar eklendikçe güncellenir. */
@@ -806,7 +806,7 @@ function payCalc(r,min){
 const tl2=n=>n.toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2});
 async function payslipRead(file){const pdfjs=await loadPdfjs(),doc=await pdfjs.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;let lines=[];
   for(let pn=1;pn<=Math.min(doc.numPages,3);pn++){const pg=await doc.getPage(pn),tc=await pg.getTextContent(),rows=new Map();
-    for(const it of tc.items){const s=it.str||'';if(!s.trim())continue;const y=Math.round(it.transform[5]/2);let r=rows.get(y);if(!r)rows.set(y,r=[]);const fs=Math.hypot(it.transform[2],it.transform[3])||it.height||8;r.push([it.transform[4],s,it.width||s.length*fs*.6,fs])}
+    for(const it of tc.items){const s=it.str||'';if(!s.trim()||/^[0-9A-F]{16,}$/.test(s.trim()))continue; /* bordrodaki filigran (uzun onaltılık yazı) atlanır */const y=Math.round(it.transform[5]/2);let r=rows.get(y);if(!r)rows.set(y,r=[]);const fs=Math.hypot(it.transform[2],it.transform[3])||it.height||8;r.push([it.transform[4],s,it.width||s.length*fs*.6,fs])}
     lines=lines.concat([...rows.entries()].sort((a,b)=>b[0]-a[0]).map(([,r])=>{r.sort((a,b)=>a[0]-b[0]);let o='',end=null;for(const [x,s,w,fs] of r){o+=(end!=null&&x-end>fs*.25?' ':'')+s;end=x+w}return o.replace(/\s+/g,' ').trim()}))}
   const txt=lines.join('\n'),N='\\d{1,3}(?:\\.\\d{3})*,\\d{2}';
   const all=lab=>{const m=txt.match(new RegExp(lab+'\\s*:?\\s*((?:'+N+'\\s*){1,2})','i'));return m?m[1].match(new RegExp(N,'g'))||[]:[]},get=lab=>{const ns=all(lab);return ns.length?ns[ns.length-1]:''};
@@ -837,7 +837,7 @@ const HG_EU=['100','191','196','203','233','348','428','440','470','616','642','
 function hgRate(st){const cc=HG_CCOV[st]||(apGeoMap()[st]||{}).cc;if(cc==='792')return ['TRY',HG_TR];if(cc==='K')return ['TRY',HG_KKTC];return HG3[cc]||(HG_EU.includes(cc)?['EUR',42]:['USD',52])}
 /* Döviz: harcırahın ait olduğu ayın son günündeki kur (ECB üzerinden yaklaşık; TCMB satış kuruna yakın). SAR ve KWD dolar üzerinden. */
 const PAY_FX={};function payFx(day,cb){if(PAY_FX[day])return PAY_FX[day];try{const c=JSON.parse(localStorage.getItem('fx:'+day)||'null');if(c)return PAY_FX[day]=c}catch{}
-  if(PAY_FX[day]===undefined){PAY_FX[day]=null;fetch('https://api.frankfurter.app/'+day+'?from=TRY&to=USD,EUR,GBP,AUD,CAD,CHF,JPY,DKK,SEK,NOK').then(r=>r.json()).then(j=>{const o={TRY:1};for(const k in j.rates)o[k]=1/j.rates[k];o.SAR=o.USD/3.75;o.KWD=o.USD*3.26;PAY_FX[day]=o;try{localStorage.setItem('fx:'+day,JSON.stringify(o))}catch{}cb&&cb()}).catch(()=>{PAY_FX[day]=false})}return null}
+  if(PAY_FX[day]===undefined){PAY_FX[day]=null;const q='?base=TRY&symbols=USD,EUR,GBP,AUD,CAD,CHF,JPY,DKK,SEK,NOK',get=u=>fetch(u).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{if(!j||!j.rates||!j.rates.USD)throw 0;return j});get('https://api.frankfurter.dev/v1/'+day+q).catch(()=>get('https://api.frankfurter.app/'+day+q.replace('base=','from=').replace('symbols=','to='))).then(j=>{const o={TRY:1};for(const k in j.rates)o[k]=1/j.rates[k];o.SAR=o.USD/3.75;o.KWD=o.USD*3.26;PAY_FX[day]=o;try{localStorage.setItem('fx:'+day,JSON.stringify(o))}catch{}cb&&cb()}).catch(()=>{PAY_FX[day]=false;setTimeout(()=>{if(PAY_FX[day]===false)delete PAY_FX[day]},60000)})}return null}
 function payLay(ym){const fl=flights.filter(f=>!f.sim&&f.date&&f.off&&f.blk).map(f=>{const t0=Date.parse(f.date+'T'+padT(f.off)+':00Z');return {f,t0,t1:t0+f.blk*6e4}}).sort((a,b)=>a.t0-b.t0);
   const out=[];for(let i=0;i+1<fl.length;i++){const a=fl[i],b=fl[i+1],st=String(a.f.arr).toUpperCase();if(st==='IST'||st!==String(b.f.dep).toUpperCase())continue;
     const h=(b.t0-a.t1)/36e5;if(h<=0||h>24*20)continue;if(new Date(a.t1+3*36e5).toISOString().slice(0,7)!==ym)continue;const u=perDiemUnits(h);if(u){const [cur,amt]=hgRate(st);out.push({st,h,u,cur,amt})}}return out}
@@ -846,7 +846,7 @@ function payDuty(ym){const fl=flights.filter(f=>!f.sim&&f.date&&f.dep).slice().s
   fl.forEach((f,i)=>{if(!String(f.date).startsWith(ym))return;const d=String(f.dep).toUpperCase(),pa=i?String(fl[i-1].arr).toUpperCase():'IST';
     if(d==='IST')n++;else if(pa==='IST'){n++;pos.add(d)} /* İstanbul'dan pas ile çıkılan görev: dönüş uçuşundan anlaşılır */});
   n+=flights.filter(f=>f.sim&&String(f.date).startsWith(ym)).length; /* simülatör günü de görev */
-  const p=settings.filter(e=>e.kind==='month'&&e.ym===ym&&e.t==='Pas').map(e=>(String(e.n||'').match(/IST\s*→\s*([A-Z]{3})/)||[])[1]).filter(x=>x&&!pos.has(x)).length;return n+p}
+  const p=settings.filter(e=>e.kind==='month'&&e.ym===ym&&/^pas$/i.test(e.t||'')).map(e=>(String(e.n||'').match(/IST\s*→\s*([A-Z]{3})/)||[])[1]).filter(x=>x&&!pos.has(x)).length;return n+p}
 const prevYm=ym=>{const d=new Date(ym+'-15T00:00:00Z');d.setUTCMonth(d.getUTCMonth()-1);return d.toISOString().slice(0,7)};
 const lastDay=ym=>{const d=new Date(ym+'-01T00:00:00Z');d.setUTCMonth(d.getUTCMonth()+1);d.setUTCDate(0);const t=isoToday();const x=d.toISOString().slice(0,10);return x>t?'latest':x};
 /* Uçuş ekibi harcırahı bir sonraki ayın bordrosuna girer: bu ayın sayfasında geçen ayın konaklamaları */
