@@ -350,7 +350,7 @@ span.nosim,span.onlysim,#simreg{display:flex;flex-direction:column;min-width:0}
 #pinin{font:700 30px var(--mono);letter-spacing:.6em;text-align:center;padding:12px 0 12px .6em}
 .pinbtns{display:flex;justify-content:center}
 #payb{display:flex;align-items:center;justify-content:center;width:34px;height:30px;padding:0;margin-right:4px;border-radius:999px;background:rgba(255,255,255,.18);flex-shrink:0}#payb[hidden]{display:none}#payb svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.pyh{display:flex;align-items:center;justify-content:space-between;margin:2px 0 10px}.pyh b{font-size:17px}.pyh button{width:40px;height:34px;font-size:20px;line-height:1;padding:0}.pytb td{padding:7px 4px}.pyrt{font-size:11.5px;color:var(--mute);white-space:nowrap}.pytb tr.sub td{color:var(--mute);font-size:12px;padding-top:12px}.pytb tr.tot td{font-weight:700;border-top:2px solid var(--line)}.pytb tr.dim td{opacity:.45}.pyset label{display:block;margin:8px 0 3px;font-size:12.5px;color:var(--mute)}.pyset input{width:100%}.pynote{font-size:12px;color:var(--mute);margin:8px 0}
+.pyh{display:flex;align-items:center;justify-content:space-between;margin:2px 0 10px}.pyh b{font-size:17px}.pyh button{width:40px;height:34px;font-size:20px;line-height:1;padding:0}.pytb td{padding:7px 4px}.pyrt{font-size:11.5px;color:var(--mute);white-space:nowrap}.pytb tr.sub td{color:var(--mute);font-size:12px;padding-top:12px}.pytb tr.tot td{font-weight:700;border-top:2px solid var(--line)}.pytb tr.dim td{opacity:.45}.pyset label{display:block;margin:8px 0 3px;font-size:12.5px;color:var(--mute)}.pyset input,.pyset select{width:100%}.pynote{font-size:12px;color:var(--mute);margin:8px 0}
 #hdrAct{display:flex;align-items:center;justify-content:center;width:34px;height:30px;padding:0;margin-right:4px;border-radius:999px;background:rgba(255,255,255,.18)}#hdrAct[hidden]{display:none}#hdrAct svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.05em;min-width:0}
 input,textarea,select{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--fg);font:16px var(--sans);min-width:0}
@@ -405,7 +405,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v195'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v196'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -780,14 +780,24 @@ function payHours(ym){
   const pas=ent.filter(e=>e.t==='Pas').reduce((s,e)=>s+(+e.m||0),0), sim=ent.filter(e=>e.t!=='Pas').reduce((s,e)=>s+(+e.m||0),0);
   const pl=plannedIn(ym);const pm=pl.reduce((s,f)=>s+(f.blk||0),0);
   return {fl,px,pas,sim,pm,pn:pl.length,tot:fl+px+pas+sim+pm}}
+/* Resmi tatiller (tam gün). Dini bayramlar Diyanet takvimine göre; yeni yıllar eklendikçe güncellenir. */
+const TR_HOL_FIX=['01-01','04-23','05-01','05-19','07-15','08-30','10-29'];
+const TR_HOL_REL={2026:['03-20','03-21','03-22','05-27','05-28','05-29','05-30'],2027:['03-09','03-10','03-11','05-16','05-17','05-18','05-19']};
+const trHolidays=ym=>{const y=+ym.slice(0,4),m=ym.slice(5,7);return [...new Set([...TR_HOL_FIX,...(TR_HOL_REL[y]||[])])].filter(d=>d.startsWith(m)).map(d=>y+'-'+d).sort()};
+/* Tatil mesaisi: tatil gününe (TSİ) değen uçuşların blok süresi 4 saati geçerse o gün 8 saat ödenir */
+function payHol(ym){const out=[];for(const d of trHolidays(ym)){const a=Date.parse(d+'T00:00:00+03:00'),b=a+864e5;let m=0;
+    for(const f of flights){if(f.sim||!f.date||!f.off||!f.blk)continue;const t0=Date.parse(f.date+'T'+padT(f.off)+':00Z'),t1=t0+f.blk*6e4;if(t1>a&&t0<b)m+=f.blk}
+    if(m>240)out.push({d,m})}return out}
 function payCalc(r,min){
   const H=min/60, taz=payNum(r.taz), unit=taz/70, puan=payNum(r.puan);
   const c70=puan?unit*puan:payNum(r.k70), hc=c70/70;
   const h1=H>0?40:0, h2=Math.max(0,Math.min(H,70)-40), h3=Math.max(0,Math.min(H,80)-70), h4=Math.max(0,H-80);
   const k1=hc*h1,k2=hc*h2,k3=unit*1.5*h3,k4=unit*2*h4;
-  const fix=[['Kıdem ücreti',payNum(r.kid)],['İş/Uçuş tazminatı',taz],['Sosyal yardım',payNum(r.sos)],['Diğer sabit ödemeler',payNum(r.dig)]];
-  const tot=k1+k2+k3+k4+fix.reduce((s,x)=>s+x[1],0);
-  return {H,unit,c70,hc,h1,h2,h3,h4,k1,k2,k3,k4,fix,tot,ok:taz>0&&c70>0}}
+  const kid=payNum(r.kid),fix=[['Kıdem ücreti',kid],['İş/Uçuş tazminatı',taz],['Sosyal yardım',payNum(r.sos)],['Diğer sabit ödemeler',payNum(r.dig)]];
+  const hd=(r._hol||[]).length,hRate=(kid+taz)/120,hol=hd*8*hRate; /* bordro: Uçucu FM Ücreti (Tatil) = 8 saat × (kıdem+tazminat)/120 */
+  const im=+r.ikrM||0,ikr=im&&r._ym&&((+r._ym.slice(5,7)-im)%3+3)%3===0?payNum(r.ikr):0;
+  const tot=k1+k2+k3+k4+hol+ikr+fix.reduce((s,x)=>s+x[1],0);
+  return {H,unit,c70,hc,h1,h2,h3,h4,k1,k2,k3,k4,fix,hd,hRate,hol,ikr,tot,ok:taz>0&&c70>0}}
 /* Bordro PDF'inden sabit kalemler: kıdem ücreti, iş/uçuş tazminatı, sosyal yardım, kredili uçuş parası. Dosya hiçbir yere gönderilmez. */
 async function payslipRead(file){const pdfjs=await loadPdfjs(),doc=await pdfjs.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;let lines=[];
   for(let pn=1;pn<=Math.min(doc.numPages,3);pn++){const pg=await doc.getPage(pn),tc=await pg.getTextContent(),rows=new Map();
@@ -798,12 +808,13 @@ async function payslipRead(file){const pdfjs=await loadPdfjs(),doc=await pdfjs.g
   const o={kid:get('K[ıi]dem\\s*[ÜU]creti'),taz:get('[İI][şs]\\s*/\\s*U[çc]u[şs]\\s*Tazminat[ıi]'),sos:get('Sosyal\\s*Yard[ıi]m'),k70:get('Kredili\\s*U[çc]u[şs]\\s*Paras[ıi]')};
   /* kazançlardaki "Kredili Uçuş Parası 69,00 608.512,38" satırında ilk sayı kredi puanıdır; puan varsa 70 saatlik tutar yeni kuralla puandan hesaplanır */
   {const re=new RegExp('Kredili\\s*U[çc]u[şs]\\s*Paras[ıi]\\s*('+N+')\\s+('+N+')','i'),m=txt.match(re);if(m){const v=payNum(m[1]);if(v>0&&v<200){o.puan=String(v).replace('.',',');delete o.k70}}}
+  {const v=get('[İI]kramiye');if(v){o.ikr=v;const mo=txt.match(/[ÜU]CRET\s*D[ÖO]NEM[İI]\s*:\s*([^\s|]+)/i),ay=['ocak','şubat','mart','nisan','mayıs','haziran','temmuz','ağustos','eylül','ekim','kasım','aralık'];if(mo){const i=ay.indexOf(mo[1].toLocaleLowerCase('tr-TR'));if(i>=0)o.ikrM=String(i+1)}}}
   const d=txt.match(/[ÜU]CRET\s*D[ÖO]NEM[İI]\s*:\s*([^\s|]+\s+\d{4})/i);if(d)o.donem=d[1];
   for(const k in o)if(!o[k])delete o[k];return o}
 function renderPay(ym){
   ym=ym||isoToday().slice(0,7);view='pay';
   setHeader('Maaş hesabı',true);
-  const r=payRec(), h=payHours(ym), hr=Math.floor((h.tot+30)/60), c=payCalc(r,hr*60); /* bordro gibi: 30 dk ve üstü yukarı, altı aşağı */
+  const r=payRec(), h=payHours(ym), hr=Math.floor((h.tot+30)/60), hol=payHol(ym), c=payCalc({...r,_hol:hol,_ym:ym},hr*60); /* bordro gibi: 30 dk ve üstü yukarı, altı aşağı */
   const d=new Date(ym+'-01T12:00:00Z'), mName=d.toLocaleDateString('tr-TR',{month:'long',year:'numeric',timeZone:'UTC'});
   const step=n=>{const x=new Date(d);x.setUTCMonth(x.getUTCMonth()+n);return x.toISOString().slice(0,7)};
   const hh=x=>hm(Math.round(x*60));const rt=v=>`<span class="pyrt">(${tl(v)} ₺/saat)</span>`;
@@ -815,10 +826,13 @@ function renderPay(ym){
   <div style="overflow-x:auto"><table class="pytb"><tr><th>Kalem</th><th class="r">Saat</th><th class="r">Tutar ₺</th></tr>
   <tr class="sub"><td colspan="3">Kredili uçuş ücreti</td></tr>
   ${row('1–40 (garanti)',hh(c.h1),c.k1,!c.h1)}${row('41–70 '+rt(c.hc),hh(c.h2),c.k2,!c.h2)}${row('71–80 +%50 '+rt(c.unit*1.5),hh(c.h3),c.k3,!c.h3)}${row('80 üstü +%100 '+rt(c.unit*2),hh(c.h4),c.k4,!c.h4)}
+  ${c.hd||c.ikr?`<tr class="sub"><td colspan="3">Ek ödemeler</td></tr>`:''}
+  ${c.hd?row('Tatil mesaisi '+rt(c.hRate)+`<span class="pyrt"> · ${hol.map(x=>x.d.slice(8,10)+'.'+x.d.slice(5,7)).join(', ')}</span>`,(c.hd*8)+':00',c.hol):''}
+  ${c.ikr?row('İkramiye',''+'',c.ikr):''}
   <tr class="sub"><td colspan="3">Sabit kalemler</td></tr>
   ${c.fix.map(([a,v])=>row(a,'',v,!v)).join('')}
   <tr class="tot"><td>Toplam brüt</td><td></td><td class="r num">${tl(c.tot)}</td></tr></table></div>
-  <p class="pynote">Birim ücret ${tl(c.unit)} ₺ · saatlik kredi ücreti ${tl(c.hc)} ₺ · 70 saatlik kredili ücret ${tl(c.c70)} ₺.${ym<'2027-01'?' Bu ay eski sisteme tabi; hesap yeni (01.01.2027) kurallarla yapıldı.':''} Kesintiler ve vergiler dahil değildir.</p>
+  <p class="pynote">Birim ücret ${tl(c.unit)} ₺ · saatlik kredi ücreti ${tl(c.hc)} ₺ · 70 saatlik kredili ücret ${tl(c.c70)} ₺.${ym<'2027-01'?' Bu ay eski sisteme tabi; hesap yeni (01.01.2027) kurallarla yapıldı.':''} Yakıt parası, harcırah, kesintiler ve vergiler dahil değildir.</p>
   <h2>Ayarlar</h2>
   <div class="tile pyset">
     <button type="button" class="btn ghost" id="pyImp" style="width:100%">Bordrodan doldur (PDF)</button><input type="file" id="pyImpF" accept="application/pdf,.pdf" hidden>
@@ -828,6 +842,8 @@ function renderPay(ym){
     <label for="py_kid">Kıdem ücreti</label><input id="py_kid" inputmode="decimal" autocomplete="off" value="${esc(r.kid||'')}">
     <label for="py_sos">Sosyal yardım</label><input id="py_sos" inputmode="decimal" autocomplete="off" value="${esc(r.sos||'')}">
     <label for="py_dig">Diğer sabit ödemeler</label><input id="py_dig" inputmode="decimal" autocomplete="off" value="${esc(r.dig||'')}">
+    <label for="py_ikr">İkramiye tutarı (3 ayda bir)</label><input id="py_ikr" inputmode="decimal" autocomplete="off" value="${esc(r.ikr||'')}">
+    <label for="py_ikrM">Son ikramiye ayı</label><select id="py_ikrM"><option value="">—</option>${Array.from({length:12},(_,i)=>`<option value="${i+1}"${+r.ikrM===i+1?' selected':''}>${new Date(Date.UTC(2026,i,15)).toLocaleDateString('tr-TR',{month:'long',timeZone:'UTC'})}</option>`).join('')}</select>
     <p class="pynote">Bu rakamlar sadece senin cihazlarında ve kendi senkronunda saklanır.</p>
   </div>`;
   $('#pyPrev').onclick=()=>{history.replaceState({...history.state,v:'pay',ym:step(-1)},'');renderPay(step(-1))};
@@ -838,8 +854,8 @@ function renderPay(ym){
       ks.forEach(k=>{const i=$('#py_'+k);if(i)i.value=v[k]});if(v.k70&&!$('#py_puan').value.trim())$('#py_k70').value=v.k70;
       $('#py_taz').dispatchEvent(new Event('input'));toast((v.donem?v.donem+' bordrosundan ':'Bordrodan ')+ks.length+' kalem alındı · kontrol edip düzeltebilirsin',5000,{light:true})}
     catch(err){toast('Bordro okunamadı: '+(err&&err.message||err),5000,{light:true})}};
-  let t=null;main.querySelectorAll('.pyset input:not([type=file])').forEach(i=>i.addEventListener('input',()=>{clearTimeout(t);t=setTimeout(async()=>{
-    const o={id:'pay',kind:'pay'};['taz','puan','k70','kid','sos','dig'].forEach(k=>{const v=$('#py_'+k).value.trim();if(v)o[k]=v});
+  let t=null;main.querySelectorAll('.pyset input:not([type=file]),.pyset select').forEach(i=>i.addEventListener(i.tagName==='SELECT'?'change':'input',()=>{clearTimeout(t);t=setTimeout(async()=>{
+    const o={id:'pay',kind:'pay'};['taz','puan','k70','kid','sos','dig','ikr','ikrM'].forEach(k=>{const v=$('#py_'+k).value.trim();if(v)o[k]=v});
     settings=settings.filter(s=>s.id!=='pay');settings.push(o);mark('s','pay',o);await save();
     const y=window.scrollY,a=document.activeElement&&document.activeElement.id,pos=document.activeElement&&document.activeElement.selectionStart;renderPay(ym);window.scrollTo(0,y);
     if(a){const e=document.getElementById(a);if(e){e.focus();try{e.setSelectionRange(pos,pos)}catch{}}}},600)}));
