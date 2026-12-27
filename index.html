@@ -350,7 +350,7 @@ span.nosim,span.onlysim,#simreg{display:flex;flex-direction:column;min-width:0}
 #pinin{font:700 30px var(--mono);letter-spacing:.6em;text-align:center;padding:12px 0 12px .6em}
 .pinbtns{display:flex;justify-content:center}
 #payb{display:flex;align-items:center;justify-content:center;width:34px;height:30px;padding:0;margin-right:4px;border-radius:999px;background:rgba(255,255,255,.18);flex-shrink:0}#payb[hidden]{display:none}#payb svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.pyh{display:flex;align-items:center;justify-content:space-between;margin:2px 0 10px}.pyh b{font-size:17px}.pyh button{width:40px;height:34px;font-size:20px;line-height:1;padding:0}.pytb td{padding:7px 4px}.pytb tr.sub td{color:var(--mute);font-size:12px;padding-top:12px}.pytb tr.tot td{font-weight:700;border-top:2px solid var(--line)}.pytb tr.dim td{opacity:.45}.pyset label{display:block;margin:8px 0 3px;font-size:12.5px;color:var(--mute)}.pyset input{width:100%}.pynote{font-size:12px;color:var(--mute);margin:8px 0}
+.pyh{display:flex;align-items:center;justify-content:space-between;margin:2px 0 10px}.pyh b{font-size:17px}.pyh button{width:40px;height:34px;font-size:20px;line-height:1;padding:0}.pytb td{padding:7px 4px}.pyrt{font-size:11.5px;color:var(--mute);white-space:nowrap}.pytb tr.sub td{color:var(--mute);font-size:12px;padding-top:12px}.pytb tr.tot td{font-weight:700;border-top:2px solid var(--line)}.pytb tr.dim td{opacity:.45}.pyset label{display:block;margin:8px 0 3px;font-size:12.5px;color:var(--mute)}.pyset input{width:100%}.pynote{font-size:12px;color:var(--mute);margin:8px 0}
 #hdrAct{display:flex;align-items:center;justify-content:center;width:34px;height:30px;padding:0;margin-right:4px;border-radius:999px;background:rgba(255,255,255,.18)}#hdrAct[hidden]{display:none}#hdrAct svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.05em;min-width:0}
 input,textarea,select{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--fg);font:16px var(--sans);min-width:0}
@@ -405,7 +405,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v194'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v195'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -806,7 +806,7 @@ function renderPay(ym){
   const r=payRec(), h=payHours(ym), hr=Math.floor((h.tot+30)/60), c=payCalc(r,hr*60); /* bordro gibi: 30 dk ve üstü yukarı, altı aşağı */
   const d=new Date(ym+'-01T12:00:00Z'), mName=d.toLocaleDateString('tr-TR',{month:'long',year:'numeric',timeZone:'UTC'});
   const step=n=>{const x=new Date(d);x.setUTCMonth(x.getUTCMonth()+n);return x.toISOString().slice(0,7)};
-  const hh=x=>hm(Math.round(x*60));
+  const hh=x=>hm(Math.round(x*60));const rt=v=>`<span class="pyrt">(${tl(v)} ₺/saat)</span>`;
   const row=(a,b,v,dim)=>`<tr${dim?' class="dim"':''}><td>${a}</td><td class="r num">${b}</td><td class="r num">${tl(v)}</td></tr>`;
   const parts=[`uçulan ${hm(h.fl)}`];if(h.px)parts.push(`planlı blok farkı ${hm(h.px)}`);if(h.pas)parts.push(`pas ${hm(h.pas)}`);if(h.sim)parts.push(`sim ${hm(h.sim)}`);if(h.pm)parts.push(`planlı ${hm(h.pm)} (${h.pn} uçuş)`);
   main.innerHTML=`<div class="pyh"><button type="button" class="btn ghost" id="pyPrev" aria-label="Önceki ay">‹</button><b>${esc(mName)}</b><button type="button" class="btn ghost" id="pyNext" aria-label="Sonraki ay">›</button></div>
@@ -814,7 +814,7 @@ function renderPay(ym){
   ${c.ok?'':'<p class="pynote">Hesap için aşağıdaki ayarlara iş/uçuş tazminatını ve kredi puanını (ya da 70 saatlik kredili ücreti) gir.</p>'}
   <div style="overflow-x:auto"><table class="pytb"><tr><th>Kalem</th><th class="r">Saat</th><th class="r">Tutar ₺</th></tr>
   <tr class="sub"><td colspan="3">Kredili uçuş ücreti</td></tr>
-  ${row('1–40 (garanti)',hh(c.h1),c.k1,!c.h1)}${row('41–70',hh(c.h2),c.k2,!c.h2)}${row('71–80 (+%50)',hh(c.h3),c.k3,!c.h3)}${row('80 üstü (+%100)',hh(c.h4),c.k4,!c.h4)}
+  ${row('1–40 (garanti)',hh(c.h1),c.k1,!c.h1)}${row('41–70 '+rt(c.hc),hh(c.h2),c.k2,!c.h2)}${row('71–80 +%50 '+rt(c.unit*1.5),hh(c.h3),c.k3,!c.h3)}${row('80 üstü +%100 '+rt(c.unit*2),hh(c.h4),c.k4,!c.h4)}
   <tr class="sub"><td colspan="3">Sabit kalemler</td></tr>
   ${c.fix.map(([a,v])=>row(a,'',v,!v)).join('')}
   <tr class="tot"><td>Toplam brüt</td><td></td><td class="r num">${tl(c.tot)}</td></tr></table></div>
