@@ -406,7 +406,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v221'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v222'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -2891,11 +2891,13 @@ function apdgDraw(wind){const box=$('#apdg');if(!box||!APDG)return;const {d,g}=A
   /* pist uçları: her uçta o yöne kalkılan/inilen numara */
   /* OSM'de bir pist çoğu zaman birkaç parça: aynı numaralı parçalar tek pist sayılır, numara her uçta bir kez yazılır */
   const grp=[],gi=new Map();rw.forEach((e,k)=>{const key=String(e.r||'').toUpperCase().replace(/\s/g,'').split('/').sort().join('/')||('#'+k);let G2=gi.get(key);if(!G2){G2={r:e.r,c:[],segs:[]};gi.set(key,G2);grp.push(G2)}G2.c.push(...e.c);G2.segs.push(k)});
-  /* L/R/C'siz kayıtlı parçalar (ör. "17/35") yanındaki 17L/35R gibi pistin parçasıdır: en yakın aynı numaralı piste katılır */
-  {const base=r=>String(r||'').toUpperCase().replace(/[^0-9/]/g,'').split('/').map(x=>String(parseInt(x,10))).sort().join('/'),hasS=r=>/[LRC]/i.test(String(r||''));
+  /* numarasız ya da L/R/C'siz kayıtlı parçalar (ör. "17/35", "17" veya hiç numarasız) yanındaki paralel pistin parçasıdır: en yakın paralel piste katılır */
+  {const pk=n=>Math.min(n,(n+17)%36+1),base=r=>String(r||'').toUpperCase().split('/').map(x=>parseInt(x,10)).filter(n=>n>0).map(pk).filter((v,k,ar)=>ar.indexOf(v)===k).sort((a,b)=>a-b).join('/'),hasS=r=>/[LRC]/i.test(String(r||''));
+   const hdg=G2=>{const a=P(G2.c[0]),b=P(G2.c[G2.c.length-1]);let best2=[a,b],bd3=-1;for(const p1 of G2.c){const q1=P(p1);for(const p2 of [G2.c[0],G2.c[G2.c.length-1]]){const q2=P(p2),d=(q1[0]-q2[0])**2+(q1[1]-q2[1])**2;if(d>bd3){bd3=d;best2=[q1,q2]}}}return (Math.atan2(best2[1][0]-best2[0][0],-(best2[1][1]-best2[0][1]))*180/Math.PI+360)%180};
    const dmin=(A2,B2)=>{let m=1e18;const q=B2.c.map(P);for(const a of A2.c){const [px,py]=P(a);for(let t=0;t+1<q.length;t++){const [ax,ay]=q[t],[bx,by]=q[t+1],vx=bx-ax,vy=by-ay,u=Math.max(0,Math.min(1,((px-ax)*vx+(py-ay)*vy)/(vx*vx+vy*vy||1)));m=Math.min(m,Math.hypot(px-ax-u*vx,py-ay-u*vy))}}return m};
-   for(let i2=grp.length-1;i2>=0;i2--){const g2=grp[i2];if(hasS(g2.r)||!g2.r)continue;let bi=-1,bd2=250;grp.forEach((h2,j2)=>{if(j2===i2||!hasS(h2.r)||base(h2.r)!==base(g2.r))return;const d2=dmin(g2,h2);if(d2<bd2){bd2=d2;bi=j2}});
-     if(bi>=0){grp[bi].c.push(...g2.c);grp[bi].segs.push(...g2.segs);grp.splice(i2,1)}}}
+   for(let i2=grp.length-1;i2>=0;i2--){const g2=grp[i2];if(hasS(g2.r))continue;const h2g=hdg(g2);let bi=-1,bd2=250;
+     grp.forEach((h2,j2)=>{if(j2===i2)return;if(g2.r&&!hasS(h2.r))return;if(g2.r&&h2.r&&base(h2.r)!==base(g2.r))return;const dh=Math.abs(hdg(h2)-h2g),dd=Math.min(dh,180-dh);if(dd>8)return;const d2=dmin(g2,h2);if(d2<bd2){bd2=d2;bi=j2}});
+     if(bi>=0){grp[bi].c.push(...g2.c);grp[bi].segs.push(...g2.segs);if(!grp[bi].r)grp[bi].r=g2.r;grp.splice(i2,1)}}}
   const segG=new Map();grp.forEach((G2,i)=>G2.segs.forEach(k=>segG.set(k,i)));
   const ends=[];grp.forEach((e,i)=>{let A=e.c[0],B=e.c[e.c.length-1],bd=-1;for(const a of e.c)for(const b of e.c){const [ax,ay]=P(a),[bx,by]=P(b),q=(ax-bx)**2+(ay-by)**2;if(q>bd){bd=q;A=a;B=b}}
     const h=brg(A,B),parts=String(e.r).split('/').map(x=>x.trim()).filter(Boolean),dif=(a,b)=>Math.abs(((a-b)%360+540)%360-180);
@@ -2916,10 +2918,10 @@ function apdgDraw(wind){const box=$('#apdg');if(!box||!APDG)return;const {d,g}=A
   rw.forEach((e,i)=>{const on=best&&best.i===segG.get(i);svg+=`<polyline points="${pts(e.c)}" fill="${e.c.length>4&&e.c[0][0]===e.c[e.c.length-1][0]?'#5c6f88':'none'}" stroke="${on?'#3fae7a':'#5c6f88'}" stroke-width="${sw(e)}"/><polyline points="${pts(e.c)}" fill="none" stroke="#dce6f2" stroke-width="${(W/700).toFixed(1)}" stroke-dasharray="${(W/90).toFixed(0)} ${(W/90).toFixed(0)}" opacity=".7"/>`});
   /* pist numaraları çakışmasın: her etiket için pist ekseni boyunca daha uzağa ve yana kaydırılmış yerler denenir */
   const placed=[],hit=(a,b)=>Math.abs(a.x-b.x)<(a.w+b.w)/2+fs*.15&&Math.abs(a.y-b.y)<fs*1.05;
-  for(const en of ends){const [x,y]=P(en.p),r=(en.h+180)*Math.PI/180,ux=Math.sin(r),uy=-Math.cos(r),on=best&&best.i===en.i&&best.lab===en.lab,w=en.lab.length*fs*.62;let pos=null;
+  for(const en of ends){const [x,y]=P(en.p),r=(en.h+180)*Math.PI/180,ux=Math.sin(r),uy=-Math.cos(r),on=best&&best.i===en.i&&best.lab===en.lab,w=en.lab.length*fs*.62+(on?fs*.9:0);let pos=null;
     lp:for(const k of [1.1,2.2,3.3,4.4])for(const l of [0,-.8,.8,-1.6,1.6]){const c={x:x+ux*fs*k-uy*fs*l,y:y+uy*fs*k+ux*fs*l,w};if(!placed.some(p=>hit(p,c))){pos=c;break lp}}
     if(!pos)pos={x:x+ux*fs*1.1,y:y+uy*fs*1.1,w};placed.push(pos);if(on)en._pos=pos;
-    if(on)svg+=`<ellipse cx="${pos.x.toFixed(0)}" cy="${pos.y.toFixed(0)}" rx="${(w/2+fs*.45).toFixed(0)}" ry="${(fs*.68).toFixed(0)}" fill="#3fae7a"/>`; /* uygun pist: dolu yeşil elips */
+    if(on)svg+=`<ellipse cx="${pos.x.toFixed(0)}" cy="${pos.y.toFixed(0)}" rx="${(w/2).toFixed(0)}" ry="${(fs*.68).toFixed(0)}" fill="#3fae7a"/>`; /* uygun pist: dolu yeşil elips */
     svg+=`<text x="${pos.x.toFixed(0)}" y="${(pos.y+fs*.35).toFixed(0)}" font-size="${fs.toFixed(0)}" fill="${on?'#0d1520':'#dce6f2'}" font-family="monospace" font-weight="700" text-anchor="middle">${esc(en.lab)}</text>`}
   /* uygun pistin numarasının yanında karşı/arka ve yan rüzgar bileşenleri */
   /* uygun pistin numarasının yanında rüzgar bileşenleri ok olarak: iniş yönüne göre karşı/arka rüzgar ve yan rüzgar */
