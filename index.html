@@ -405,7 +405,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v190'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v191'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -790,14 +790,14 @@ function payCalc(r,min){
 function renderPay(ym){
   ym=ym||isoToday().slice(0,7);view='pay';
   setHeader('Maaş hesabı',true);
-  const r=payRec(), h=payHours(ym), c=payCalc(r,h.tot);
+  const r=payRec(), h=payHours(ym), hr=Math.floor((h.tot+30)/60), c=payCalc(r,hr*60); /* bordro gibi: 30 dk ve üstü yukarı, altı aşağı */
   const d=new Date(ym+'-01T12:00:00Z'), mName=d.toLocaleDateString('tr-TR',{month:'long',year:'numeric',timeZone:'UTC'});
   const step=n=>{const x=new Date(d);x.setUTCMonth(x.getUTCMonth()+n);return x.toISOString().slice(0,7)};
   const hh=x=>hm(Math.round(x*60));
   const row=(a,b,v,dim)=>`<tr${dim?' class="dim"':''}><td>${a}</td><td class="r num">${b}</td><td class="r num">${tl(v)}</td></tr>`;
   const parts=[`uçulan ${hm(h.fl)}`];if(h.pas)parts.push(`pas ${hm(h.pas)}`);if(h.sim)parts.push(`sim ${hm(h.sim)}`);if(h.pm)parts.push(`planlı ${hm(h.pm)} (${h.pn} uçuş)`);
   main.innerHTML=`<div class="pyh"><button type="button" class="btn ghost" id="pyPrev" aria-label="Önceki ay">‹</button><b>${esc(mName)}</b><button type="button" class="btn ghost" id="pyNext" aria-label="Sonraki ay">›</button></div>
-  <div class="big"><div class="l">Tahmini toplam brüt</div><div class="v">${c.ok?tl(c.tot)+' ₺':'—'}</div><div class="l" style="opacity:.8;text-transform:none;letter-spacing:0">Ücrete baz ${hm(h.tot)} saat · ${parts.join(' + ')}</div></div>
+  <div class="big"><div class="l">Tahmini toplam brüt</div><div class="v">${c.ok?tl(c.tot)+' ₺':'—'}</div><div class="l" style="opacity:.8;text-transform:none;letter-spacing:0">Ücrete baz ${hr} saat (${hm(h.tot)}) · ${parts.join(' + ')}</div></div>
   ${c.ok?'':'<p class="pynote">Hesap için aşağıdaki ayarlara iş/uçuş tazminatını ve kredi puanını (ya da 70 saatlik kredili ücreti) gir.</p>'}
   <div style="overflow-x:auto"><table class="pytb"><tr><th>Kalem</th><th class="r">Saat</th><th class="r">Tutar ₺</th></tr>
   <tr class="sub"><td colspan="3">Kredili uçuş ücreti</td></tr>
