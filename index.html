@@ -405,7 +405,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v203'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v204'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -827,10 +827,10 @@ function gvTax(y,m){const L=gvTar(y).l;let t=0,prev=0;for(let i=0;i<5;i++){const
 /* Harcırah (01.01.2027 kuralları): yurt dışı/dış hat konaklama süresi = varış on-block → dönüş off-block.
    İlk 6–24 saat 1 gün, sonraki her 24 saat 1 gün; kalan <24 saat: ≤8 sa 1/3, ≤16 sa 2/3, fazlası 1 gün. 6 saatten kısa konaklama 0. */
 function perDiemUnits(h){if(h<6)return 0;if(h<=24)return 1;let u=Math.floor(h/24),r=h-u*24;if(r>0)u+=r<=8?1/3:r<=16?2/3:1;return u}
-/* Harcırah Genel Talimatı (TL.10.43.004 Rev.07) Tablo-1, III. grup günlük tutarlar; yurt içi ve Kıbrıs günlük 600 TL (2026) */
+/* Harcırah Genel Talimatı (TL.10.43.004 Rev.07) Tablo-1, III. grup günlük tutarlar; yurt içi günlük 600 TL, KKTC günlük 1.337 TL (2026) */
 const HG3={'840':['USD',60],'036':['AUD',93],'040':['EUR',55],'276':['EUR',54],'056':['EUR',53],'442':['EUR',54],'208':['DKK',408],'246':['EUR',48],'250':['EUR',53],'528':['EUR',52],'752':['SEK',447],'756':['CHF',60],'380':['EUR',50],'392':['JPY',7000],'124':['CAD',81],'414':['KWD',16],'578':['NOK',393],'826':['GBP',38],'682':['SAR',204],'620':['EUR',51],'300':['EUR',52],'372':['EUR',52],'724':['EUR',52]};
-const HG_EU=['100','191','196','203','233','348','428','440','470','616','642','703','705'],HG_TR=600,HG_CCOV={NRT:'392',HND:'392',KIX:'392',YYZ:'124',YUL:'124',YVR:'124',LCA:'196',PFO:'196'};
-function hgRate(st){const cc=HG_CCOV[st]||(apGeoMap()[st]||{}).cc;if(cc==='792'||cc==='K')return ['TRY',HG_TR];return HG3[cc]||(HG_EU.includes(cc)?['EUR',42]:['USD',52])}
+const HG_EU=['100','191','196','203','233','348','428','440','470','616','642','703','705'],HG_TR=600,HG_KKTC=1337,HG_CCOV={NRT:'392',HND:'392',KIX:'392',YYZ:'124',YUL:'124',YVR:'124',LCA:'196',PFO:'196'};
+function hgRate(st){const cc=HG_CCOV[st]||(apGeoMap()[st]||{}).cc;if(cc==='792')return ['TRY',HG_TR];if(cc==='K')return ['TRY',HG_KKTC];return HG3[cc]||(HG_EU.includes(cc)?['EUR',42]:['USD',52])}
 /* Döviz: harcırahın ait olduğu ayın son günündeki kur (ECB üzerinden yaklaşık; TCMB satış kuruna yakın). SAR ve KWD dolar üzerinden. */
 const PAY_FX={};function payFx(day,cb){if(PAY_FX[day])return PAY_FX[day];try{const c=JSON.parse(localStorage.getItem('fx:'+day)||'null');if(c)return PAY_FX[day]=c}catch{}
   if(PAY_FX[day]===undefined){PAY_FX[day]=null;fetch('https://api.frankfurter.app/'+day+'?from=TRY&to=USD,EUR,GBP,AUD,CAD,CHF,JPY,DKK,SEK,NOK').then(r=>r.json()).then(j=>{const o={TRY:1};for(const k in j.rates)o[k]=1/j.rates[k];o.SAR=o.USD/3.75;o.KWD=o.USD*3.26;PAY_FX[day]=o;try{localStorage.setItem('fx:'+day,JSON.stringify(o))}catch{}cb&&cb()}).catch(()=>{PAY_FX[day]=false})}return null}
