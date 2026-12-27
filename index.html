@@ -405,7 +405,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v192'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v193'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -788,6 +788,16 @@ function payCalc(r,min){
   const fix=[['Kıdem ücreti',payNum(r.kid)],['İş/Uçuş tazminatı',taz],['Sosyal yardım',payNum(r.sos)],['Diğer sabit ödemeler',payNum(r.dig)]];
   const tot=k1+k2+k3+k4+fix.reduce((s,x)=>s+x[1],0);
   return {H,unit,c70,hc,h1,h2,h3,h4,k1,k2,k3,k4,fix,tot,ok:taz>0&&c70>0}}
+/* Bordro PDF'inden sabit kalemler: kıdem ücreti, iş/uçuş tazminatı, sosyal yardım, kredili uçuş parası. Dosya hiçbir yere gönderilmez. */
+async function payslipRead(file){const pdfjs=await loadPdfjs(),doc=await pdfjs.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;let lines=[];
+  for(let pn=1;pn<=Math.min(doc.numPages,3);pn++){const pg=await doc.getPage(pn),tc=await pg.getTextContent(),rows=new Map();
+    for(const it of tc.items){const s=it.str||'';if(!s.trim())continue;const y=Math.round(it.transform[5]/2);let r=rows.get(y);if(!r)rows.set(y,r=[]);const fs=Math.hypot(it.transform[2],it.transform[3])||it.height||8;r.push([it.transform[4],s,it.width||s.length*fs*.6,fs])}
+    lines=lines.concat([...rows.entries()].sort((a,b)=>b[0]-a[0]).map(([,r])=>{r.sort((a,b)=>a[0]-b[0]);let o='',end=null;for(const [x,s,w,fs] of r){o+=(end!=null&&x-end>fs*.25?' ':'')+s;end=x+w}return o.replace(/\s+/g,' ').trim()}))}
+  const txt=lines.join('\n'),N='\\d{1,3}(?:\\.\\d{3})*,\\d{2}';
+  const get=lab=>{const m=txt.match(new RegExp(lab+'\\s*:?\\s*((?:'+N+'\\s*){1,2})','i'));if(!m)return '';const ns=m[1].match(new RegExp(N,'g'));return ns?ns[ns.length-1]:''};
+  const o={kid:get('K[ıi]dem\\s*[ÜU]creti'),taz:get('[İI][şs]\\s*/\\s*U[çc]u[şs]\\s*Tazminat[ıi]'),sos:get('Sosyal\\s*Yard[ıi]m'),k70:get('Kredili\\s*U[çc]u[şs]\\s*Paras[ıi]')};
+  const d=txt.match(/[ÜU]CRET\s*D[ÖO]NEM[İI]\s*:\s*([^\s|]+\s+\d{4})/i);if(d)o.donem=d[1];
+  for(const k in o)if(!o[k])delete o[k];return o}
 function renderPay(ym){
   ym=ym||isoToday().slice(0,7);view='pay';
   setHeader('Maaş hesabı',true);
@@ -809,6 +819,7 @@ function renderPay(ym){
   <p class="pynote">Birim ücret ${tl(c.unit)} ₺ · saatlik kredi ücreti ${tl(c.hc)} ₺ · 70 saatlik kredili ücret ${tl(c.c70)} ₺.${ym<'2027-01'?' Bu ay eski sisteme tabi; hesap yeni (01.01.2027) kurallarla yapıldı.':''} Kesintiler ve vergiler dahil değildir.</p>
   <h2>Ayarlar</h2>
   <div class="tile pyset">
+    <button type="button" class="btn ghost" id="pyImp" style="width:100%">Bordrodan doldur (PDF)</button><input type="file" id="pyImpF" accept="application/pdf,.pdf" hidden>
     <label for="py_taz">İş/Uçuş tazminatı (aylık)</label><input id="py_taz" inputmode="decimal" autocomplete="off" value="${esc(r.taz||'')}">
     <label for="py_puan">Kredi puanı</label><input id="py_puan" inputmode="decimal" autocomplete="off" value="${esc(r.puan||'')}">
     <label for="py_k70">veya 70 saatlik kredili ücret (kredi puanı boşsa kullanılır)</label><input id="py_k70" inputmode="decimal" autocomplete="off" value="${esc(r.k70||'')}">
@@ -819,7 +830,13 @@ function renderPay(ym){
   </div>`;
   $('#pyPrev').onclick=()=>{history.replaceState({...history.state,v:'pay',ym:step(-1)},'');renderPay(step(-1))};
   $('#pyNext').onclick=()=>{history.replaceState({...history.state,v:'pay',ym:step(1)},'');renderPay(step(1))};
-  let t=null;main.querySelectorAll('.pyset input').forEach(i=>i.addEventListener('input',()=>{clearTimeout(t);t=setTimeout(async()=>{
+  $('#pyImp').onclick=()=>$('#pyImpF').click();
+  $('#pyImpF').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;toast('Bordro okunuyor…',20000,{light:true});
+    try{const v=await payslipRead(f);const ks=Object.keys(v).filter(k=>k!=='donem');if(!ks.length){toast('Bordroda tutar bulunamadı',4000,{light:true});return}
+      ks.forEach(k=>{const i=$('#py_'+k);if(i)i.value=v[k]});if(v.k70&&!$('#py_puan').value.trim())$('#py_k70').value=v.k70;
+      $('#py_taz').dispatchEvent(new Event('input'));toast((v.donem?v.donem+' bordrosundan ':'Bordrodan ')+ks.length+' kalem alındı · kontrol edip düzeltebilirsin',5000,{light:true})}
+    catch(err){toast('Bordro okunamadı: '+(err&&err.message||err),5000,{light:true})}};
+  let t=null;main.querySelectorAll('.pyset input:not([type=file])').forEach(i=>i.addEventListener('input',()=>{clearTimeout(t);t=setTimeout(async()=>{
     const o={id:'pay',kind:'pay'};['taz','puan','k70','kid','sos','dig'].forEach(k=>{const v=$('#py_'+k).value.trim();if(v)o[k]=v});
     settings=settings.filter(s=>s.id!=='pay');settings.push(o);mark('s','pay',o);await save();
     const y=window.scrollY,a=document.activeElement&&document.activeElement.id,pos=document.activeElement&&document.activeElement.selectionStart;renderPay(ym);window.scrollTo(0,y);
