@@ -350,7 +350,7 @@ span.nosim,span.onlysim,#simreg{display:flex;flex-direction:column;min-width:0}
 #pinin{font:700 30px var(--mono);letter-spacing:.6em;text-align:center;padding:12px 0 12px .6em}
 .pinbtns{display:flex;justify-content:center}
 #payb{display:flex;align-items:center;justify-content:center;width:34px;height:30px;padding:0;margin-right:4px;border-radius:999px;background:rgba(255,255,255,.18);flex-shrink:0}#payb[hidden]{display:none}#payb svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.pyh{display:flex;align-items:center;justify-content:space-between;margin:2px 0 10px}.pyh b{font-size:17px}.pyh button{width:40px;height:34px;font-size:20px;line-height:1;padding:0}.pytb td{padding:7px 4px}.pyrt{font-size:11.5px;color:var(--mute);white-space:nowrap}.pytb tr.sub td{color:var(--mute);font-size:12px;padding-top:12px}.pytb tr.tot td{font-weight:700;border-top:2px solid var(--line)}.pytb tr.dim td{opacity:.45}.pyset label{display:block;margin:8px 0 3px;font-size:12.5px;color:var(--mute)}.pyset input,.pyset select{width:100%}.pynote{font-size:12px;color:var(--mute);margin:8px 0}
+.pyh{display:flex;align-items:center;justify-content:space-between;margin:2px 0 10px}.pyh b{font-size:17px}.pyh button{width:40px;height:34px;font-size:20px;line-height:1;padding:0}.pytb td{padding:7px 4px}.pyrt{font-size:11.5px;color:var(--mute);white-space:nowrap}.pytb tr.sub td{color:var(--mute);font-size:12px;padding-top:12px}.pytb tr.tot td{font-weight:700;border-top:2px solid var(--line)}.pytb tr.dim td{opacity:.45}.pyset label{display:block;margin:8px 0 3px;font-size:12.5px;color:var(--mute)}.pyset input,.pyset select{width:100%}.pyzl{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}.pyzadd{display:flex;gap:6px;margin-top:6px}.pyzadd input[type=month]{flex:2}.pyzadd #pyZp{flex:1;width:auto}.pyzadd button{flex:0 0 auto}.pynote{font-size:12px;color:var(--mute);margin:8px 0}
 #hdrAct{display:flex;align-items:center;justify-content:center;width:34px;height:30px;padding:0;margin-right:4px;border-radius:999px;background:rgba(255,255,255,.18)}#hdrAct[hidden]{display:none}#hdrAct svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.05em;min-width:0}
 input,textarea,select{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--fg);font:16px var(--sans);min-width:0}
@@ -405,7 +405,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v204'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v205'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -788,6 +788,9 @@ const trHolidays=ym=>{const y=+ym.slice(0,4),m=ym.slice(5,7);return [...new Set(
 function payHol(ym){const out=[];for(const d of trHolidays(ym)){const a=Date.parse(d+'T00:00:00+03:00'),b=a+864e5;let m=0;
     for(const f of flights){if(f.sim||!f.date||!f.off||!f.blk)continue;const t0=Date.parse(f.date+'T'+padT(f.off)+':00Z'),t1=t0+f.blk*6e4;if(t1>a&&t0<b)m+=f.blk}
     if(m>240)out.push({d,m})}return out}
+/* 6 ayda bir zamlar: bordrodaki rakamlar (baseYm ayı) esas; ondan sonra yürürlüğe giren her zam ücret kalemlerine bileşik uygulanır */
+function payZam(r,ym){const b=r.baseYm||'';let f=1;for(const z of (r.zam||[]))if(z.ym>b&&z.ym<=ym)f*=1+(+z.p||0)/100;return f}
+function payScaled(r,ym){const f=payZam(r,ym);if(f===1)return r;const o={...r};for(const k of ['taz','k70','kid','sos','dig','ikr']){const v=payNum(r[k]);if(v)o[k]=(v*f).toFixed(2)}return o}
 function payCalc(r,min){
   const H=min/60, taz=payNum(r.taz), unit=taz/70, puan=payNum(r.puan);
   const c70=puan?unit*puan:payNum(r.k70), hc=c70/70;
@@ -818,6 +821,7 @@ async function payslipRead(file){const pdfjs=await loadPdfjs(),doc=await pdfjs.g
    const sg=payNum(get('SGK\\s*[İI][şs][çc]i\\s*Pay[ıi]'))+payNum(get('[İI][şs]sizlik\\s*[İI][şs][çc]i\\s*Primi\\s*%\\s*1'));if(sg)o.sgk=tl2(sg);
    const sd=get('Sendika\\s*Dayan[ıi][şs]ma\\s*Aidat[ıi]');if(sd)o.sen=sd;const gi=get('Gelir\\s*Vergisi\\s*[İI]ndirimi');if(gi)o.gvi=gi;const di=get('Damga\\s*Vergisi\\s*[İI]ndirimi');if(di)o.dvi=di;
    const km=get('K[üu]m[üu]le\\s*Gelir\\s*Vergisi\\s*Mat\\.?');if(km){o.kum=km;const mo=txt.match(/[ÜU]CRET\s*D[ÖO]NEM[İI]\s*:\s*([^\s|]+)\s+(\d{4})/i),ay=['ocak','şubat','mart','nisan','mayıs','haziran','temmuz','ağustos','eylül','ekim','kasım','aralık'];if(mo){const i=ay.indexOf(mo[1].toLocaleLowerCase('tr-TR'));if(i>=0)o.kumYm=mo[2]+'-'+String(i+1).padStart(2,'0')}}}
+  {const mo=txt.match(/[ÜU]CRET\s*D[ÖO]NEM[İI]\s*:\s*([^\s|]+)\s+(\d{4})/i),ay=['ocak','şubat','mart','nisan','mayıs','haziran','temmuz','ağustos','eylül','ekim','kasım','aralık'];if(mo){const i=ay.indexOf(mo[1].toLocaleLowerCase('tr-TR'));if(i>=0)o.baseYm=mo[2]+'-'+String(i+1).padStart(2,'0')}}
   const d=txt.match(/[ÜU]CRET\s*D[ÖO]NEM[İI]\s*:\s*([^\s|]+\s+\d{4})/i);if(d)o.donem=d[1];
   for(const k in o)if(!o[k])delete o[k];return o}
 /* Gelir vergisi tarifesi (ücretliler). 2027: yeniden değerleme oranına göre beklenen dilimler, tebliğ çıkınca kesinleştirilecek. */
@@ -845,7 +849,7 @@ const lastDay=ym=>{const d=new Date(ym+'-01T00:00:00Z');d.setUTCMonth(d.getUTCMo
 /* Uçuş ekibi harcırahı bir sonraki ayın bordrosuna girer: bu ayın sayfasında geçen ayın konaklamaları */
 const payHarIn=(ym,cb)=>{const pm=prevYm(ym);return {_lay:payLay(pm),_fx:payFx(lastDay(pm),cb),_hm:pm}};
 /* Bir ayın tahmini brütü (vergi hariç); vergi matrahı = brüt × bordrodan çıkan oran */
-function payGross(ym){const r=payRec(),h=payHours(ym),hr=Math.floor((h.tot+30)/60),c=payCalc({...r,_hol:payHol(ym),_ym:ym,_gc:payDuty(ym),...payHarIn(ym)},hr*60);return c.tot-c.har}
+function payGross(ym){const r=payScaled(payRec(),ym),h=payHours(ym),hr=Math.floor((h.tot+30)/60),c=payCalc({...r,_hol:payHol(ym),_ym:ym,_gc:payDuty(ym),...payHarIn(ym)},hr*60);return c.tot-c.har}
 function payNet(ym,gross,har){har=har||0;gross-=har; /* harcırah vergiden muaf sayılır, nete aynen eklenir */const r=payRec(),vr=payNum(r.vr),dr=payNum(r.dr);if(!vr)return null;
   const y=+ym.slice(0,4),kym=r.kumYm||'';let cum=0,from=1;
   if(kym&&+kym.slice(0,4)===y&&kym<ym){cum=payNum(r.kum);from=+kym.slice(5,7)+1}
@@ -854,15 +858,15 @@ function payNet(ym,gross,har){har=har||0;gross-=har; /* harcırah vergiden muaf 
   return {mat,cum,gv,dv,sgk,sen,net:gross+har-gv-dv-sgk-sen,est:!gvTar(y).ok||!GV_TAR[y]}}
 function renderPay(ym){
   ym=ym||isoToday().slice(0,7);view='pay';
-  setHeader('Maaş hesabı',true);
-  const r=payRec(), h=payHours(ym), hr=Math.floor((h.tot+30)/60), hol=payHol(ym), c=payCalc({...r,_hol:hol,_ym:ym,_gc:payDuty(ym),...payHarIn(ym,()=>{if(view==='pay')renderPay(ym)})},hr*60), n=c.ok?payNet(ym,c.tot,c.har):null; /* bordro gibi: 30 dk ve üstü yukarı, altı aşağı */
+  setHeader('Maaş hesabı',true);{const fb=$('#fab');if(fb)fb.hidden=true}
+  const r=payRec(),rs=payScaled(r,ym),zf=payZam(r,ym), h=payHours(ym), hr=Math.floor((h.tot+30)/60), hol=payHol(ym), c=payCalc({...rs,_hol:hol,_ym:ym,_gc:payDuty(ym),...payHarIn(ym,()=>{if(view==='pay')renderPay(ym)})},hr*60), n=c.ok?payNet(ym,c.tot,c.har):null; /* bordro gibi: 30 dk ve üstü yukarı, altı aşağı */
   const d=new Date(ym+'-01T12:00:00Z'), mName=d.toLocaleDateString('tr-TR',{month:'long',year:'numeric',timeZone:'UTC'});
   const step=n=>{const x=new Date(d);x.setUTCMonth(x.getUTCMonth()+n);return x.toISOString().slice(0,7)};
   const hh=x=>hm(Math.round(x*60));const rt=v=>`<span class="pyrt">(${tl(v)} ₺/saat)</span>`;
   const row=(a,b,v,dim)=>`<tr${dim?' class="dim"':''}><td>${a}</td><td class="r num">${b}</td><td class="r num">${tl(v)}</td></tr>`;
   const parts=[`uçulan ${hm(h.fl)}`];if(h.px)parts.push(`planlı blok farkı ${hm(h.px)}`);if(h.pas)parts.push(`pas ${hm(h.pas)}`);if(h.sim)parts.push(`sim ${hm(h.sim)}`);if(h.pm)parts.push(`planlı ${hm(h.pm)} (${h.pn} uçuş)`);
   main.innerHTML=`<div class="pyh"><button type="button" class="btn ghost" id="pyPrev" aria-label="Önceki ay">‹</button><b>${esc(mName)}</b><button type="button" class="btn ghost" id="pyNext" aria-label="Sonraki ay">›</button></div>
-  <div class="big"><div class="l">Tahmini toplam brüt</div><div class="v">${c.ok?tl(c.tot)+' ₺':'—'}</div>${n?`<div class="l" style="text-transform:none;letter-spacing:0;font-size:14px;opacity:.95">Net ≈ <b>${tl(n.net)} ₺</b></div>`:''}<div class="l" style="opacity:.8;text-transform:none;letter-spacing:0">Ücrete baz ${hr} saat (${hm(h.tot)}) · ${parts.join(' + ')}</div></div>
+  <div class="big"><div class="l">Tahmini toplam brüt</div><div class="v">${c.ok?tl(c.tot)+' ₺':'—'}</div>${n?`<div class="l" style="text-transform:none;letter-spacing:0;font-size:14px;opacity:.95">Net ≈ <b>${tl(n.net)} ₺</b></div>`:''}<div class="l" style="opacity:.8;text-transform:none;letter-spacing:0">Ücrete baz ${hr} saat (${hm(h.tot)}) · ${parts.join(' + ')}${zf!==1?' · zamlı (+%'+String(Math.round((zf-1)*1000)/10).replace('.',',')+')':''}</div></div>
   ${c.ok?'':'<p class="pynote">Hesap için aşağıdaki ayarlara iş/uçuş tazminatını ve kredi puanını (ya da 70 saatlik kredili ücreti) gir.</p>'}
   <div style="overflow-x:auto"><table class="pytb"><tr><th>Kalem</th><th class="r">Saat</th><th class="r">Tutar ₺</th></tr>
   <tr class="sub"><td colspan="3">Kredili uçuş ücreti</td></tr>
@@ -891,6 +895,10 @@ function renderPay(ym){
     <label for="py_har">Harcırah (kur alınamazsa kullanılan aylık tahmin)</label><input id="py_har" inputmode="decimal" autocomplete="off" value="${esc(r.har||'')}">
     <label for="py_ikr">İkramiye tutarı (3 ayda bir)</label><input id="py_ikr" inputmode="decimal" autocomplete="off" value="${esc(r.ikr||'')}">
     <label for="py_ikrM">Son ikramiye ayı</label><select id="py_ikrM"><option value="">—</option>${Array.from({length:12},(_,i)=>`<option value="${i+1}"${+r.ikrM===i+1?' selected':''}>${new Date(Date.UTC(2026,i,15)).toLocaleDateString('tr-TR',{month:'long',timeZone:'UTC'})}</option>`).join('')}</select>
+    <label>Zamlar (kıdem, tazminat, kredili ücret, sosyal yardım, ikramiye)</label>
+    <div class="pyzl">${(r.zam||[]).slice().sort((a,b)=>a.ym.localeCompare(b.ym)).map(z=>`<span class="mx"><b class="num">%${esc(String(z.p).replace('.',','))}</b><small>${esc(new Date(z.ym+'-15T00:00:00Z').toLocaleDateString('tr-TR',{month:'long',year:'numeric',timeZone:'UTC'}))}${z.ym<=(r.baseYm||'')?' · bordroda var':''}</small><button type="button" data-zym="${esc(z.ym)}" aria-label="Sil">×</button></span>`).join('')}</div>
+    <div class="pyzadd"><input type="month" id="pyZym" aria-label="Yürürlük ayı" value="${(()=>{const d=new Date();d.setMonth(d.getMonth()+1);return d.toISOString().slice(0,7)})()}"><input id="pyZp" inputmode="decimal" placeholder="%" aria-label="Zam oranı"><button type="button" class="btn" id="pyZadd">Ekle</button></div>
+    ${r.baseYm?`<p class="pynote">Rakamlar ${esc(new Date(r.baseYm+'-15T00:00:00Z').toLocaleDateString('tr-TR',{month:'long',year:'numeric',timeZone:'UTC'}))} bordrosundan; sonraki aylarda yürürlüğe giren zamlar eklenir.</p>`:''}
     <details style="margin-top:10px"><summary class="pynote" style="cursor:pointer">Vergi ve kesinti bilgileri (bordrodan)</summary>
     ${[['vr','Vergi matrahı oranı (matrah ÷ brüt)'],['dr','Damga matrahı oranı'],['sgk','SGK + işsizlik primi (aylık)'],['sen','Sendika aidatı'],['gvi','Gelir vergisi indirimi (asgari ücret)'],['dvi','Damga vergisi indirimi'],['kum','Kümüle gelir vergisi matrahı'],['kumYm','Kümüle matrahın ayı (YYYY-AA)']].map(([k,l])=>`<label for="py_${k}">${l}</label><input id="py_${k}" inputmode="${k==='kumYm'?'text':'decimal'}" autocomplete="off" value="${esc(r[k]||'')}">`).join('')}
     </details>
@@ -898,14 +906,18 @@ function renderPay(ym){
   </div>`;
   $('#pyPrev').onclick=()=>{history.replaceState({...history.state,v:'pay',ym:step(-1)},'');renderPay(step(-1))};
   $('#pyNext').onclick=()=>{history.replaceState({...history.state,v:'pay',ym:step(1)},'');renderPay(step(1))};
+  const zSave=async zam=>{const o={...payRec(),id:'pay',kind:'pay',zam};settings=settings.filter(s=>s.id!=='pay');settings.push(o);mark('s','pay',o);await save();const y=window.scrollY;renderPay(ym);window.scrollTo(0,y)};
+  $('#pyZadd').onclick=()=>{const m=$('#pyZym').value,p=payNum($('#pyZp').value);if(!/^\d{4}-\d{2}$/.test(m)||!p){toast('Ay ve zam oranını gir',2500,{light:true});return}
+    const z=(payRec().zam||[]).filter(x=>x.ym!==m);z.push({ym:m,p});zSave(z);toast('%'+String(p).replace('.',',')+' zam eklendi',2500,{light:true})};
+  main.querySelectorAll('[data-zym]').forEach(b=>b.onclick=()=>zSave((payRec().zam||[]).filter(x=>x.ym!==b.dataset.zym)));
   $('#pyImp').onclick=()=>$('#pyImpF').click();
   $('#pyImpF').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;toast('Bordro okunuyor…',20000,{light:true});
-    try{const v=await payslipRead(f);const ks=Object.keys(v).filter(k=>k!=='donem');if(!ks.length){toast('Bordroda tutar bulunamadı',4000,{light:true});return}
-      ks.forEach(k=>{const i=$('#py_'+k);if(i)i.value=v[k]});if(v.k70&&!$('#py_puan').value.trim())$('#py_k70').value=v.k70;
+    try{const v=await payslipRead(f);{const cur=payRec().baseYm;if(cur&&v.baseYm&&v.baseYm<cur){/* daha eski bordro: sadece ikramiye ve boş alanlar alınır, güncel rakamlar ezilmez */for(const k of Object.keys(v)){if(k==='ikr'||k==='ikrM'||k==='donem')continue;const i=document.getElementById('py_'+k);if(k==='baseYm'||(i&&i.value.trim()))delete v[k]}}}const ks=Object.keys(v).filter(k=>k!=='donem'&&k!=='baseYm');if(!ks.length){toast('Bordroda tutar bulunamadı',4000,{light:true});return}
+      ks.forEach(k=>{const i=$('#py_'+k);if(i)i.value=v[k]});if(v.baseYm){let c=settings.find(s=>s.id==='pay');if(!c){c={id:'pay',kind:'pay'};settings.push(c)}c.baseYm=v.baseYm}if(v.k70&&!$('#py_puan').value.trim())$('#py_k70').value=v.k70;
       $('#py_taz').dispatchEvent(new Event('input'));toast((v.donem?v.donem+' bordrosundan ':'Bordrodan ')+ks.length+' kalem alındı · kontrol edip düzeltebilirsin',5000,{light:true})}
     catch(err){toast('Bordro okunamadı: '+(err&&err.message||err),5000,{light:true})}};
-  let t=null;main.querySelectorAll('.pyset input:not([type=file]),.pyset select').forEach(i=>i.addEventListener(i.tagName==='SELECT'?'change':'input',()=>{clearTimeout(t);t=setTimeout(async()=>{
-    const o={id:'pay',kind:'pay'};['taz','puan','k70','kid','sos','dig','ikr','ikrM','lf','lg','har','vr','dr','sgk','sen','gvi','dvi','kum','kumYm'].forEach(k=>{const v=$('#py_'+k).value.trim();if(v)o[k]=v});
+  let t=null;main.querySelectorAll('.pyset input:not([type=file]):not(#pyZym):not(#pyZp),.pyset select').forEach(i=>i.addEventListener(i.tagName==='SELECT'?'change':'input',()=>{clearTimeout(t);t=setTimeout(async()=>{
+    const o={id:'pay',kind:'pay'};{const c=payRec();if(c.zam)o.zam=c.zam;if(c.baseYm)o.baseYm=c.baseYm}['taz','puan','k70','kid','sos','dig','ikr','ikrM','lf','lg','har','vr','dr','sgk','sen','gvi','dvi','kum','kumYm'].forEach(k=>{const v=$('#py_'+k).value.trim();if(v)o[k]=v});
     settings=settings.filter(s=>s.id!=='pay');settings.push(o);mark('s','pay',o);await save();
     const y=window.scrollY,a=document.activeElement&&document.activeElement.id,pos=document.activeElement&&document.activeElement.selectionStart;renderPay(ym);window.scrollTo(0,y);
     if(a){const e=document.getElementById(a);if(e){e.focus();try{e.setSelectionRange(pos,pos)}catch{}}}},600)}));
