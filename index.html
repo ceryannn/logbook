@@ -349,6 +349,8 @@ span.nosim,span.onlysim,#simreg{display:flex;flex-direction:column;min-width:0}
 .pinbox b{font-size:17px}.pinbox .meta{margin:0}
 #pinin{font:700 30px var(--mono);letter-spacing:.6em;text-align:center;padding:12px 0 12px .6em}
 .pinbtns{display:flex;justify-content:center}
+#payb{display:flex;align-items:center;justify-content:center;width:34px;height:30px;padding:0;margin-right:4px;border-radius:999px;background:rgba(255,255,255,.18);flex-shrink:0}#payb[hidden]{display:none}#payb svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.pyh{display:flex;align-items:center;justify-content:space-between;margin:2px 0 10px}.pyh b{font-size:17px}.pyh button{width:40px;height:34px;font-size:20px;line-height:1;padding:0}.pytb td{padding:7px 4px}.pytb tr.sub td{color:var(--mute);font-size:12px;padding-top:12px}.pytb tr.tot td{font-weight:700;border-top:2px solid var(--line)}.pytb tr.dim td{opacity:.45}.pyset label{display:block;margin:8px 0 3px;font-size:12.5px;color:var(--mute)}.pyset input{width:100%}.pynote{font-size:12px;color:var(--mute);margin:8px 0}
 #hdrAct{display:flex;align-items:center;justify-content:center;width:34px;height:30px;padding:0;margin-right:4px;border-radius:999px;background:rgba(255,255,255,.18)}#hdrAct[hidden]{display:none}#hdrAct svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.05em;min-width:0}
 input,textarea,select{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--fg);font:16px var(--sans);min-width:0}
@@ -387,7 +389,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 </style>
 </head>
 <body>
-<header><button id="back" hidden aria-label="Geri">‹ Geri</button><h1 id="ttl">Logbook</h1><button id="hdrAct" hidden></button><button id="undo" hidden aria-label="Geri al" title="Geri al (Ctrl+Z)"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button><button id="redo" hidden aria-label="İleri al" title="İleri al (Ctrl+Y)"><svg viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button><div class="lvtg" id="lvtg" role="group" aria-label="Görünüm" hidden><button type="button" data-m="list" aria-label="Liste" title="Liste"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg></button><button type="button" data-m="cal" aria-label="Takvim" title="Takvim"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/></svg></button></div><button id="sync" hidden aria-label="Senkronizasyon durumu"></button></header>
+<header><button id="back" hidden aria-label="Geri">‹ Geri</button><h1 id="ttl">Logbook</h1><button id="hdrAct" hidden></button><button id="undo" hidden aria-label="Geri al" title="Geri al (Ctrl+Z)"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button><button id="redo" hidden aria-label="İleri al" title="İleri al (Ctrl+Y)"><svg viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button><div class="lvtg" id="lvtg" role="group" aria-label="Görünüm" hidden><button type="button" data-m="list" aria-label="Liste" title="Liste"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg></button><button type="button" data-m="cal" aria-label="Takvim" title="Takvim"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/></svg></button></div><button id="payb" hidden aria-label="Maaş hesabı" title="Maaş hesabı"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v5M18 9.5v5"/></svg></button><button id="sync" hidden aria-label="Senkronizasyon durumu"></button></header>
 <main id="main"></main>
 <button class="fab" id="fab" aria-label="Uçuş ekle">+</button><div class="topb" id="topb" hidden><div class="tinfo" aria-live="off"><b id="topm"></b><span class="tc" id="topc"></span></div><button class="tgo" id="topgo" type="button" aria-label="En başa dön" title="En başa dön"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg></button></div>
 <nav>
@@ -403,7 +405,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v189'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v190'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -699,7 +701,7 @@ let view='list', shown=60, query='', noteQuery='', pilotQuery='', pilotShown=60;
 const TABS=['list','stats','pilots','planes','notes','map','settings'];
 const EYE='<svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
   EYE_OFF='<svg viewBox="0 0 24 24"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.1M6.6 6.6C3.9 8.4 2 12 2 12s3.6 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
-function setHeader(title,back,act){$('#ttl').textContent=title;$('#ttl').className='';$('#ttl').classList.toggle('fttl',view==='editFlight'&&/^(\d{2}\.\d{2}\.\d{2}|[A-Z]{2}\d)/.test(title));$('#back').hidden=!back;const h=$('#hdrAct');h.hidden=!act;
+function setHeader(title,back,act){{const pb=document.getElementById('payb');if(pb)pb.hidden=true}$('#ttl').textContent=title;$('#ttl').className='';$('#ttl').classList.toggle('fttl',view==='editFlight'&&/^(\d{2}\.\d{2}\.\d{2}|[A-Z]{2}\d)/.test(title));$('#back').hidden=!back;const h=$('#hdrAct');h.hidden=!act;
   if(act){const sh=/gizle/i.test(act.label);h.innerHTML=sh?EYE_OFF:EYE;h.title=act.label;h.setAttribute('aria-label',act.label);h.classList.toggle('on',sh);h.onclick=act.fn}}
 let showNotes=false, pinOK=false;
 const pinRec=()=>settings.find(s=>s.id==='pin');
@@ -736,7 +738,7 @@ let listScroll=null;
 function go(v){view=v;setTimeout(()=>window.dispatchEvent(new Event('logbook:view')),0);pmEdit=false;if(document.body.classList.contains('mapfull-on')){document.body.classList.remove('mapfull-on');if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));$('#fab').hidden=!(v==='list'||v==='notes'||v==='pilots');render();
   if(v==='list'&&listScroll!=null){const y=listScroll;listScroll=null;window.scrollTo(0,y)}else window.scrollTo(0,0)}
 /* Android geri tuşu: her ekran tarayıcı geçmişine yazılır, geri tuşu bir önceki ekrana döner */
-function show(st){st=st||{v:'list'};if(st.v!=='editFlight'){const m=document.getElementById('main');if(m)m.style.minHeight=''}{const t=document.getElementById('lvtg');if(t)t.hidden=true}setTimeout(()=>window.dispatchEvent(new Event('logbook:view')),0);if(st.v==='editFlight')editFlight(st.id);else if(st.v==='editPilot')editPilot(st.id);else if(st.v==='editNote')editNote(st.id,st.apt);else if(st.v==='apt')aptCard(st.id);else if(st.v==='editPlane')editPlane(st.id);else if(st.v==='orphans')renderOrphans(st.q||'');else if(st.v==='dir')renderDir(st.q||'');else go(TABS.includes(st.v)?st.v:'list')}
+function show(st){st=st||{v:'list'};if(st.v!=='editFlight'){const m=document.getElementById('main');if(m)m.style.minHeight=''}{const t=document.getElementById('lvtg');if(t)t.hidden=true}setTimeout(()=>window.dispatchEvent(new Event('logbook:view')),0);if(st.v==='editFlight')editFlight(st.id);else if(st.v==='editPilot')editPilot(st.id);else if(st.v==='editNote')editNote(st.id,st.apt);else if(st.v==='apt')aptCard(st.id);else if(st.v==='editPlane')editPlane(st.id);else if(st.v==='orphans')renderOrphans(st.q||'');else if(st.v==='dir')renderDir(st.q||'');else if(st.v==='pay')renderPay(st.ym);else go(TABS.includes(st.v)?st.v:'list')}
 /* Geçmiş derinliği state.d: 0 = Uçuşlar listesi. Alttaki sekmeye basınca, detay sayfasında olsan bile tek basışta o sekmeye gidilir. */
 const depth=()=>(history.state&&history.state.d)||0;
 function nav(st){history.pushState({...st,d:depth()+1},'');show(st)}
@@ -765,6 +767,63 @@ $('#back').onclick=back;
   $('#topgo').onclick=()=>{window.scrollTo({top:0,behavior:'smooth'})}}
 $('#fab').onclick=()=>nav({v:view==='notes'?'editNote':view==='pilots'?'editPilot':'editFlight',id:null});
 function render(){({list:renderList,stats:renderStats,pilots:renderPilots,planes:renderPlanes,notes:renderNotes,map:renderMap,settings:renderSettings})[view]?.()}
+
+/* ---------- Maaş hesabı (kredili uçuş ücreti, 01.01.2027 kuralları) ----------
+   Tutarlar koda yazılmaz: kullanıcı girer, settings 'pay' kaydında (cihaz + kendi senkronu) durur. */
+const payRec=()=>settings.find(s=>s.id==='pay')||{};
+const payNum=v=>{v=String(v??'').trim().replace(/\s/g,'');if(!v)return 0;if(/,\d{1,2}$/.test(v))v=v.replace(/\./g,'').replace(',','.');else v=v.replace(/[.,](?=\d{3}(\D|$))/g,'').replace(',','.');const n=parseFloat(v);return isFinite(n)?n:0};
+const tl=n=>(Math.round(n*100)/100).toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2});
+function payHours(ym){
+  const fl=flownF().filter(f=>!f.sim&&String(f.date).startsWith(ym)).reduce((s,f)=>s+(f.blk||0),0);
+  const ent=settings.filter(s=>s.kind==='month'&&s.ym===ym);
+  const pas=ent.filter(e=>e.t==='Pas').reduce((s,e)=>s+(+e.m||0),0), sim=ent.filter(e=>e.t!=='Pas').reduce((s,e)=>s+(+e.m||0),0);
+  const pl=plannedIn(ym);const pm=pl.reduce((s,f)=>s+(f.blk||0),0);
+  return {fl,pas,sim,pm,pn:pl.length,tot:fl+pas+sim+pm}}
+function payCalc(r,min){
+  const H=min/60, taz=payNum(r.taz), unit=taz/70, puan=payNum(r.puan);
+  const c70=puan?unit*puan:payNum(r.k70), hc=c70/70;
+  const h1=H>0?40:0, h2=Math.max(0,Math.min(H,70)-40), h3=Math.max(0,Math.min(H,80)-70), h4=Math.max(0,H-80);
+  const k1=hc*h1,k2=hc*h2,k3=unit*1.5*h3,k4=unit*2*h4;
+  const fix=[['Kıdem ücreti',payNum(r.kid)],['İş/Uçuş tazminatı',taz],['Sosyal yardım',payNum(r.sos)],['Diğer sabit ödemeler',payNum(r.dig)]];
+  const tot=k1+k2+k3+k4+fix.reduce((s,x)=>s+x[1],0);
+  return {H,unit,c70,hc,h1,h2,h3,h4,k1,k2,k3,k4,fix,tot,ok:taz>0&&c70>0}}
+function renderPay(ym){
+  ym=ym||isoToday().slice(0,7);view='pay';
+  setHeader('Maaş hesabı',true);
+  const r=payRec(), h=payHours(ym), c=payCalc(r,h.tot);
+  const d=new Date(ym+'-01T12:00:00Z'), mName=d.toLocaleDateString('tr-TR',{month:'long',year:'numeric',timeZone:'UTC'});
+  const step=n=>{const x=new Date(d);x.setUTCMonth(x.getUTCMonth()+n);return x.toISOString().slice(0,7)};
+  const hh=x=>hm(Math.round(x*60));
+  const row=(a,b,v,dim)=>`<tr${dim?' class="dim"':''}><td>${a}</td><td class="r num">${b}</td><td class="r num">${tl(v)}</td></tr>`;
+  const parts=[`uçulan ${hm(h.fl)}`];if(h.pas)parts.push(`pas ${hm(h.pas)}`);if(h.sim)parts.push(`sim ${hm(h.sim)}`);if(h.pm)parts.push(`planlı ${hm(h.pm)} (${h.pn} uçuş)`);
+  main.innerHTML=`<div class="pyh"><button type="button" class="btn ghost" id="pyPrev" aria-label="Önceki ay">‹</button><b>${esc(mName)}</b><button type="button" class="btn ghost" id="pyNext" aria-label="Sonraki ay">›</button></div>
+  <div class="big"><div class="l">Tahmini toplam brüt</div><div class="v">${c.ok?tl(c.tot)+' ₺':'—'}</div><div class="l" style="opacity:.8;text-transform:none;letter-spacing:0">Ücrete baz ${hm(h.tot)} saat · ${parts.join(' + ')}</div></div>
+  ${c.ok?'':'<p class="pynote">Hesap için aşağıdaki ayarlara iş/uçuş tazminatını ve kredi puanını (ya da 70 saatlik kredili ücreti) gir.</p>'}
+  <div style="overflow-x:auto"><table class="pytb"><tr><th>Kalem</th><th class="r">Saat</th><th class="r">Tutar ₺</th></tr>
+  <tr class="sub"><td colspan="3">Kredili uçuş ücreti</td></tr>
+  ${row('1–40 (garanti)',hh(c.h1),c.k1,!c.h1)}${row('41–70',hh(c.h2),c.k2,!c.h2)}${row('71–80 (+%50)',hh(c.h3),c.k3,!c.h3)}${row('80 üstü (+%100)',hh(c.h4),c.k4,!c.h4)}
+  <tr class="sub"><td colspan="3">Sabit kalemler</td></tr>
+  ${c.fix.map(([a,v])=>row(a,'',v,!v)).join('')}
+  <tr class="tot"><td>Toplam brüt</td><td></td><td class="r num">${tl(c.tot)}</td></tr></table></div>
+  <p class="pynote">Birim ücret ${tl(c.unit)} ₺ · saatlik kredi ücreti ${tl(c.hc)} ₺ · 70 saatlik kredili ücret ${tl(c.c70)} ₺.${ym<'2027-01'?' Bu ay eski sisteme tabi; hesap yeni (01.01.2027) kurallarla yapıldı.':''} Kesintiler ve vergiler dahil değildir.</p>
+  <h2>Ayarlar</h2>
+  <div class="tile pyset">
+    <label for="py_taz">İş/Uçuş tazminatı (aylık)</label><input id="py_taz" inputmode="decimal" autocomplete="off" value="${esc(r.taz||'')}">
+    <label for="py_puan">Kredi puanı</label><input id="py_puan" inputmode="decimal" autocomplete="off" value="${esc(r.puan||'')}">
+    <label for="py_k70">veya 70 saatlik kredili ücret (kredi puanı boşsa kullanılır)</label><input id="py_k70" inputmode="decimal" autocomplete="off" value="${esc(r.k70||'')}">
+    <label for="py_kid">Kıdem ücreti</label><input id="py_kid" inputmode="decimal" autocomplete="off" value="${esc(r.kid||'')}">
+    <label for="py_sos">Sosyal yardım</label><input id="py_sos" inputmode="decimal" autocomplete="off" value="${esc(r.sos||'')}">
+    <label for="py_dig">Diğer sabit ödemeler</label><input id="py_dig" inputmode="decimal" autocomplete="off" value="${esc(r.dig||'')}">
+    <p class="pynote">Bu rakamlar sadece senin cihazlarında ve kendi senkronunda saklanır.</p>
+  </div>`;
+  $('#pyPrev').onclick=()=>{history.replaceState({...history.state,v:'pay',ym:step(-1)},'');renderPay(step(-1))};
+  $('#pyNext').onclick=()=>{history.replaceState({...history.state,v:'pay',ym:step(1)},'');renderPay(step(1))};
+  let t=null;main.querySelectorAll('.pyset input').forEach(i=>i.addEventListener('input',()=>{clearTimeout(t);t=setTimeout(async()=>{
+    const o={id:'pay',kind:'pay'};['taz','puan','k70','kid','sos','dig'].forEach(k=>{const v=$('#py_'+k).value.trim();if(v)o[k]=v});
+    settings=settings.filter(s=>s.id!=='pay');settings.push(o);mark('s','pay',o);await save();
+    const y=window.scrollY,a=document.activeElement&&document.activeElement.id,pos=document.activeElement&&document.activeElement.selectionStart;renderPay(ym);window.scrollTo(0,y);
+    if(a){const e=document.getElementById(a);if(e){e.focus();try{e.setSelectionRange(pos,pos)}catch{}}}},600)}));
+}
 
 /* ---------- Uçuş listesi ---------- */
 function matches(f,q){return fold([f.date,trDate(f.date),f.flt,f.dep,f.arr,city(f.dep),city(f.arr),f.ac,f.reg,f.p1,f.p2,f.p3,f.p4,f.js,f.ins,f.rem,f.sim?'sim':''].join(' ')).includes(q)}
@@ -1156,7 +1215,7 @@ function yearSummaryHtml(y){const flights=flownF();
     <div class="tile wide2"><div class="l">En çok uçtuğun pilotlar</div>${lst(topP.map(p=>[esc(titleTR(p.name)||p.name),p.n+' uçuş']))||'<div class="s">—</div>'}</div>
   </div>`}
 function renderStats(){const flights=flownF();
-  setHeader('Özet');
+  setHeader('Özet');{const pb=$('#payb');pb.hidden=false;pb.onclick=()=>nav({v:'pay'})}
   const sum=(arr)=>arr.reduce((s,f)=>s+(f.blk||0),0);
   const sims=flights.filter(f=>f.sim), real=flights.filter(f=>!f.sim), simT=sims.reduce((s,f)=>s+(f.simt||0),0);
   const since=d=>real.filter(f=>f.date>=d);
