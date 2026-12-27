@@ -406,7 +406,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v215'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v216'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -2897,9 +2897,11 @@ function apdgDraw(wind){const box=$('#apdg');if(!box||!APDG)return;const {d,g}=A
     if(parts.length===1){const n=parseInt(parts[0],10),sx=(parts[0].match(/[LRC]$/)||[''])[0];if(n)parts.push(String((n+17)%36+1).padStart(2,'0')+({L:'R',R:'L',C:'C'}[sx]||''))}
     if(bd<300**2)return;
     const pick=hh=>{if(!parts.length)return String(Math.round(hh/10)||36).padStart(2,'0');let bp=parts[0];for(const x of parts)if(dif((parseInt(x,10)||0)*10,hh)<dif((parseInt(bp,10)||0)*10,hh))bp=x;return bp};
-    ends.push({i,p:A,h,lab:pick(h)},{i,p:B,h:(h+180)%360,lab:pick((h+180)%360)})});
-  let best=null,info='';if(wind&&wind.s>=3&&wind.d!=null){for(const en of ends){const a=(wind.d-en.h)*Math.PI/180,hw=wind.s*Math.cos(a),xw=Math.abs(wind.s*Math.sin(a));if(!best||hw>best.hw+.5||(Math.abs(hw-best.hw)<=.5&&xw<best.xw))best={...en,hw,xw}}
-    info=`Rüzgara göre pist: <b>${esc(best.lab)}</b> · karşı ${Math.round(best.hw)} kt · yan ${Math.round(best.xw)} kt`}
+    const len=Math.sqrt(bd);ends.push({i,p:A,h,len,lab:pick(h)},{i,p:B,h:(h+180)%360,len,lab:pick((h+180)%360)})});
+  /* uygun pist: arka rüzgarı olmayan ve yan rüzgarı 20 kt'u geçmeyen uçlar arasından en uzunu; uzunluk yakınsa karşı rüzgarı fazla olan */
+  let best=null,info='';if(wind&&wind.s>=3&&wind.d!=null){const cand=ends.map(en=>{const a=(wind.d-en.h)*Math.PI/180;return {...en,hw:wind.s*Math.cos(a),xw:Math.abs(wind.s*Math.sin(a))}});
+    const ok=cand.filter(c=>c.hw>=0&&c.xw<=20);for(const c of (ok.length?ok:cand))if(!best||(ok.length?(c.len>best.len+60||(Math.abs(c.len-best.len)<=60&&c.hw>best.hw)):c.hw>best.hw))best=c;
+    info=`Rüzgara göre pist: <b>${esc(best.lab)}</b> · ${fmtInt(Math.round(best.len/10)*10)} m · karşı ${Math.round(best.hw)} kt · yan ${Math.round(best.xw)} kt`}
   else if(wind)info=wind.s<3?'Rüzgar sakin':'Rüzgar değişken';
   const sw=e=>Math.max(e.w||45,W/110);
   let svg=`<svg viewBox="${x0.toFixed(0)} ${y0.toFixed(0)} ${W.toFixed(0)} ${(y1-y0).toFixed(0)}" role="img" aria-label="${esc(APDG.code)} krokisi">`;
