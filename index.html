@@ -406,7 +406,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v219'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v220'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -2891,6 +2891,11 @@ function apdgDraw(wind){const box=$('#apdg');if(!box||!APDG)return;const {d,g}=A
   /* pist uçları: her uçta o yöne kalkılan/inilen numara */
   /* OSM'de bir pist çoğu zaman birkaç parça: aynı numaralı parçalar tek pist sayılır, numara her uçta bir kez yazılır */
   const grp=[],gi=new Map();rw.forEach((e,k)=>{const key=String(e.r||'').toUpperCase().replace(/\s/g,'').split('/').sort().join('/')||('#'+k);let G2=gi.get(key);if(!G2){G2={r:e.r,c:[],segs:[]};gi.set(key,G2);grp.push(G2)}G2.c.push(...e.c);G2.segs.push(k)});
+  /* L/R/C'siz kayıtlı parçalar (ör. "17/35") yanındaki 17L/35R gibi pistin parçasıdır: en yakın aynı numaralı piste katılır */
+  {const base=r=>String(r||'').toUpperCase().replace(/[^0-9/]/g,'').split('/').map(x=>String(parseInt(x,10))).sort().join('/'),hasS=r=>/[LRC]/i.test(String(r||''));
+   const dmin=(A2,B2)=>{let m=1e18;const q=B2.c.map(P);for(const a of A2.c){const [px,py]=P(a);for(let t=0;t+1<q.length;t++){const [ax,ay]=q[t],[bx,by]=q[t+1],vx=bx-ax,vy=by-ay,u=Math.max(0,Math.min(1,((px-ax)*vx+(py-ay)*vy)/(vx*vx+vy*vy||1)));m=Math.min(m,Math.hypot(px-ax-u*vx,py-ay-u*vy))}}return m};
+   for(let i2=grp.length-1;i2>=0;i2--){const g2=grp[i2];if(hasS(g2.r)||!g2.r)continue;let bi=-1,bd2=250;grp.forEach((h2,j2)=>{if(j2===i2||!hasS(h2.r)||base(h2.r)!==base(g2.r))return;const d2=dmin(g2,h2);if(d2<bd2){bd2=d2;bi=j2}});
+     if(bi>=0){grp[bi].c.push(...g2.c);grp[bi].segs.push(...g2.segs);grp.splice(i2,1)}}}
   const segG=new Map();grp.forEach((G2,i)=>G2.segs.forEach(k=>segG.set(k,i)));
   const ends=[];grp.forEach((e,i)=>{let A=e.c[0],B=e.c[e.c.length-1],bd=-1;for(const a of e.c)for(const b of e.c){const [ax,ay]=P(a),[bx,by]=P(b),q=(ax-bx)**2+(ay-by)**2;if(q>bd){bd=q;A=a;B=b}}
     const h=brg(A,B),parts=String(e.r).split('/').map(x=>x.trim()).filter(Boolean),dif=(a,b)=>Math.abs(((a-b)%360+540)%360-180);
