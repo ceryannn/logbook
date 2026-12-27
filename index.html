@@ -406,7 +406,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v212'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v213'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -2932,7 +2932,7 @@ function aptCard(code){const flights=flownF();
     <div class="tile"><div class="l">Son gidiş</div><div class="v sm">${last?trDate(last):'—'}</div><div class="s">${first?'İlk: '+trDate(first):''}</div></div>
   </div>
   ${g?`<h3 class="sec">Kroki</h3><div class="card apdg" id="apdg"><div class="apdgm">Yükleniyor…</div></div>`:''}
-  ${icao?`<h3 class="sec">Hava durumu (METAR / TAF)</h3><div class="card metar"><pre id="metar">Yükleniyor…</pre><div class="metarb"><button type="button" class="btn ghost" id="metarR">Yenile</button><a class="btn ghost" href="https://aviationweather.gov/data/metar/?ids=${encodeURIComponent(icao)}&taf=1" target="_blank" rel="noopener">METAR ve TAF sitesi</a></div></div>`:''}
+  ${icao?`<h3 class="sec">Hava durumu (METAR / TAF)</h3><div class="card metar"><pre id="metar">Yükleniyor…</pre><div class="metarb"><button type="button" class="btn ghost" id="metarR">Yenile</button><a class="btn ghost" href="https://aviationweather.gov/data/metar/?ids=${encodeURIComponent(icao)}&taf=1" target="_blank" rel="noopener">METAR ve TAF sitesi</a><a class="btn ghost" href="https://atis.guru/atis/${encodeURIComponent(icao)}" target="_blank" rel="noopener">D-ATIS (atis.guru)</a></div></div>`:''}
   <h3 class="sec">Notlar</h3>
   ${ns.map(n=>`<div class="note" data-id="${esc(n.id)}"><b>${esc(n.apt)}</b><p>${esc(n.note)}</p></div>`).join('')}
   <button type="button" class="btn ghost" id="apNote" style="width:100%">+ Not ekle</button>
