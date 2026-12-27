@@ -210,6 +210,7 @@ label:has(>.lhd .crt){position:relative}
 }
 .aphead{display:flex;gap:14px;align-items:center;margin:4px 0 12px}.apcode{font:700 30px var(--mono);letter-spacing:.02em;color:var(--accent)}.apname{font-weight:700;font-size:18px}
 .tile .v small{font-size:.5em;color:var(--mute);font-weight:600}.tile .v.sm{font-size:22px}
+.apdg{padding:8px}.apdg svg{display:block;width:100%;height:auto}.apdgm{font-size:12.5px;color:var(--mute);margin:6px 2px 0}.apdgm b{color:#6fd3a3;font-weight:600}
 .metar pre{margin:0;white-space:pre-wrap;word-break:break-word;font:500 14px/1.5 var(--mono);color:var(--fg)}.metarb{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.metarb .btn{width:auto;margin:0;padding:8px 12px;font-size:13px;text-decoration:none}
 .maptip .tlink{margin-top:4px;font-weight:700;color:#ffd27a}
 .regw{display:block;position:relative}.reglink{position:absolute;right:0;top:0;z-index:2;border:0;background:none;color:var(--accent);font:600 13px var(--sans);cursor:pointer;padding:2px 0}
@@ -405,7 +406,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v211'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v212'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -2870,11 +2871,50 @@ function distKm(a,b){const G=apGeoMap(),p=G[String(a||'').toUpperCase()],q=G[Str
   const dl=(q.la-p.la)*RAD,dn=(q.lo-p.lo)*RAD,h=Math.sin(dl/2)**2+Math.cos(p.la*RAD)*Math.cos(q.la*RAD)*Math.sin(dn/2)**2;return 2*6371*Math.asin(Math.min(1,Math.sqrt(h)))}
 const EARTH_KM=40075,MOON_KM=384400;
 function fmtInt(n){return Math.round(n).toLocaleString('tr-TR')}
+/* ---------- Meydan krokisi: OpenStreetMap (Overpass) pist/taksi/apron/terminal; cihazda saklanır. Navigasyon için değil. ---------- */
+let APDG=null,APDG_W=null;
+async function apdgLoad(code,icao,g){const box=$('#apdg');if(!box)return;const K='apdg2:'+code;let d=null;try{d=JSON.parse(localStorage.getItem(K)||'null')}catch{}
+  if(!d){if(!navigator.onLine){box.innerHTML='<div class="apdgm">Kroki için bir kez internet gerekiyor.</div>';return}
+    const sel='[aeroway~"^(runway|taxiway|apron|terminal)$"]',q=`[out:json][timeout:25];(${icao?`area["icao"="${icao}"]->.a;way(area.a)${sel};`:''}way(around:${icao?0:4500},${g.la},${g.lo})${sel};);out geom qt;`;
+    const run=async q=>{const r=await fetch('https://overpass-api.de/api/interpreter',{method:'POST',body:'data='+encodeURIComponent(q)});if(!r.ok)throw 0;return r.json()};
+    try{let j=await run(q);if(!(j.elements||[]).some(e=>e.tags&&e.tags.aeroway==='runway'))j=await run(`[out:json][timeout:25];way(around:4500,${g.la},${g.lo})${sel};out geom qt;`);
+      d=(j.elements||[]).filter(e=>e.geometry&&e.tags).map(e=>({t:e.tags.aeroway,r:e.tags.ref||'',w:parseFloat(e.tags.width)||0,c:e.geometry.map(p=>[+p.lat.toFixed(5),+p.lon.toFixed(5)])}));
+      if(!d.some(e=>e.t==='runway')){box.innerHTML='<div class="apdgm">Bu meydanın krokisi bulunamadı.</div>';return}
+      try{localStorage.setItem(K,JSON.stringify(d))}catch{}}
+    catch(e){if($('#apdg'))$('#apdg').innerHTML='<div class="apdgm">Kroki alınamadı. Daha sonra tekrar dene.</div>';return}}
+  if(!$('#apdg'))return;APDG={code,d,g};apdgDraw(APDG_W)}
+function apdgDraw(wind){const box=$('#apdg');if(!box||!APDG)return;const {d,g}=APDG,cl=Math.cos(g.la*Math.PI/180),P=([la,lo])=>[(lo-g.lo)*cl*111320,-(la-g.la)*111320];
+  const rw=d.filter(e=>e.t==='runway');let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const e of d.filter(e=>e.t!=='taxiway'))for(const c of e.c){const [x,y]=P(c);x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
+  const pad=Math.max(x1-x0,y1-y0)*.09+120;x0-=pad;y0-=pad;x1+=pad;y1+=pad;x1+=(x1-x0)*.2; /* sağda rüzgar pusulası için yer */if(y1-y0<(x1-x0)*.55){const m=(y0+y1)/2,h=(x1-x0)*.55/2;y0=m-h;y1=m+h}
+  const pts=c=>c.map(P).map(([x,y])=>x.toFixed(0)+','+y.toFixed(0)).join(' '),W=x1-x0,fs=W/26;
+  const brg=(a,b)=>{const [ax,ay]=P(a),[bx,by]=P(b);return (Math.atan2(bx-ax,-(by-ay))*180/Math.PI+360)%360};
+  /* pist uçları: her uçta o yöne kalkılan/inilen numara */
+  const ends=[];rw.forEach((e,i)=>{let A=e.c[0],B=e.c[e.c.length-1],bd=-1;for(const a of e.c)for(const b of e.c){const [ax,ay]=P(a),[bx,by]=P(b),q=(ax-bx)**2+(ay-by)**2;if(q>bd){bd=q;A=a;B=b}}
+    const h=brg(A,B),parts=String(e.r).split('/').map(x=>x.trim()).filter(Boolean),dif=(a,b)=>Math.abs(((a-b)%360+540)%360-180);
+    const pick=hh=>{if(!parts.length)return String(Math.round(hh/10)||36).padStart(2,'0');let bp=parts[0];for(const x of parts)if(dif((parseInt(x,10)||0)*10,hh)<dif((parseInt(bp,10)||0)*10,hh))bp=x;return bp};
+    ends.push({i,p:A,h,lab:pick(h)},{i,p:B,h:(h+180)%360,lab:pick((h+180)%360)})});
+  let best=null,info='';if(wind&&wind.s>=3&&wind.d!=null){for(const en of ends){const a=(wind.d-en.h)*Math.PI/180,hw=wind.s*Math.cos(a),xw=Math.abs(wind.s*Math.sin(a));if(!best||hw>best.hw+.5||(Math.abs(hw-best.hw)<=.5&&xw<best.xw))best={...en,hw,xw}}
+    info=`Rüzgara göre pist: <b>${esc(best.lab)}</b> · karşı ${Math.round(best.hw)} kt · yan ${Math.round(best.xw)} kt`}
+  else if(wind)info=wind.s<3?'Rüzgar sakin':'Rüzgar değişken';
+  const sw=e=>Math.max(e.w||45,W/110);
+  let svg=`<svg viewBox="${x0.toFixed(0)} ${y0.toFixed(0)} ${W.toFixed(0)} ${(y1-y0).toFixed(0)}" role="img" aria-label="${esc(APDG.code)} krokisi">`;
+  for(const e of d.filter(e=>e.t==='apron'))svg+=`<polygon points="${pts(e.c)}" fill="#1b2738"/>`;
+  for(const e of d.filter(e=>e.t==='taxiway'))svg+=`<polyline points="${pts(e.c)}" fill="none" stroke="#2c3d55" stroke-width="${Math.max(e.w||23,W/260).toFixed(0)}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  for(const e of d.filter(e=>e.t==='terminal'))svg+=`<polygon points="${pts(e.c)}" fill="#4a5f7d"/>`;
+  rw.forEach((e,i)=>{const on=best&&best.i===i;svg+=`<polyline points="${pts(e.c)}" fill="${e.c.length>4&&e.c[0][0]===e.c[e.c.length-1][0]?'#5c6f88':'none'}" stroke="${on?'#3fae7a':'#5c6f88'}" stroke-width="${sw(e)}"/><polyline points="${pts(e.c)}" fill="none" stroke="#dce6f2" stroke-width="${(W/700).toFixed(1)}" stroke-dasharray="${(W/90).toFixed(0)} ${(W/90).toFixed(0)}" opacity=".7"/>`});
+  for(const en of ends){const [x,y]=P(en.p),r=(en.h+180)*Math.PI/180,off=fs*1.1,on=best&&best.i===en.i&&best.lab===en.lab;
+    svg+=`<text x="${(x+Math.sin(r)*off).toFixed(0)}" y="${(y-Math.cos(r)*off+fs*.35).toFixed(0)}" font-size="${fs.toFixed(0)}" fill="${on?'#6fd3a3':'#dce6f2'}" font-family="monospace" font-weight="700" text-anchor="middle">${esc(en.lab)}</text>`}
+  const cx=x1-fs*2.2,cy=y0+fs*2.2,R=fs*1.5;svg+=`<g transform="translate(${cx.toFixed(0)},${cy.toFixed(0)})"><text y="${(-R-fs*.25).toFixed(0)}" font-size="${(fs*.8).toFixed(0)}" fill="#8aa4c8" text-anchor="middle">K</text><circle r="${R.toFixed(0)}" fill="none" stroke="#2c3d55" stroke-width="${(W/400).toFixed(1)}"/>`;
+  if(wind&&wind.d!=null&&wind.s>=1)svg+=`<g transform="rotate(${wind.d})"><path d="M0 ${(-R*.8).toFixed(0)} L0 ${(R*.75).toFixed(0)} M${(-R*.35).toFixed(0)} ${(R*.35).toFixed(0)} L0 ${(R*.8).toFixed(0)} L${(R*.35).toFixed(0)} ${(R*.35).toFixed(0)}" stroke="#e0b552" stroke-width="${(W/180).toFixed(1)}" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+  svg+=`</g>${wind&&wind.d!=null?`<text x="${cx.toFixed(0)}" y="${(cy+R+fs).toFixed(0)}" font-size="${(fs*.75).toFixed(0)}" fill="#e0b552" text-anchor="middle">${String(wind.d).padStart(3,'0')}°/${wind.s}${wind.g?'G'+wind.g:''}kt</text>`:''}</svg>`;
+  box.innerHTML=svg+`<div class="apdgm">${info?info+' · ':''}Kaynak: OpenStreetMap · navigasyon için değil</div>`}
+function apdgWind(t){const m=String(t||'').match(/\b(\d{3}|VRB)(\d{2,3})(?:G(\d{2,3}))?(KT|MPS)\b/);if(!m){APDG_W=null;apdgDraw();return}
+  const k=m[4]==='MPS'?1.944:1;apdgDraw(APDG_W={d:m[1]==='VRB'?null:+m[1],s:Math.round(+m[2]*k),g:m[3]?Math.round(+m[3]*k):0})}
 /* ---------- Meydan kartı ---------- */
 function aptNotes(code){const c=fold(code),nm=fold(APT[code]||'#');return notes.filter(n=>{const a=fold(n.apt);return a===c||a===nm||a.split(/[\s,/·-]+/).includes(c)})}
 function aptCard(code){const flights=flownF();
   code=String(code||'').toUpperCase();view='apt';$('#fab').hidden=true;window.scrollTo(0,0);
-  const G=apGeoMap(),g=G[code],icao=AP_ICAO[code];
+  const G=apGeoMap(),g=G[code],icao=AP_ICAO[code];APDG=null;APDG_W=null;
   setHeader(code+(APT[code]?' · '+APT[code]:''),true);
   const fl=flights.filter(f=>!f.sim&&(String(f.dep||'').toUpperCase()===code||String(f.arr||'').toUpperCase()===code)).sort((a,b)=>b.date.localeCompare(a.date)||String(b.off||'').localeCompare(String(a.off||'')));
   const arr=fl.filter(f=>String(f.arr||'').toUpperCase()===code),dep=fl.filter(f=>String(f.dep||'').toUpperCase()===code);
@@ -2891,6 +2931,7 @@ function aptCard(code){const flights=flownF();
     <div class="tile"><div class="l">İniş</div><div class="v">${arr.length.toLocaleString('tr-TR')}</div><div class="s">${dep.length.toLocaleString('tr-TR')} kalkış</div></div>
     <div class="tile"><div class="l">Son gidiş</div><div class="v sm">${last?trDate(last):'—'}</div><div class="s">${first?'İlk: '+trDate(first):''}</div></div>
   </div>
+  ${g?`<h3 class="sec">Kroki</h3><div class="card apdg" id="apdg"><div class="apdgm">Yükleniyor…</div></div>`:''}
   ${icao?`<h3 class="sec">Hava durumu (METAR / TAF)</h3><div class="card metar"><pre id="metar">Yükleniyor…</pre><div class="metarb"><button type="button" class="btn ghost" id="metarR">Yenile</button><a class="btn ghost" href="https://aviationweather.gov/data/metar/?ids=${encodeURIComponent(icao)}&taf=1" target="_blank" rel="noopener">METAR ve TAF sitesi</a></div></div>`:''}
   <h3 class="sec">Notlar</h3>
   ${ns.map(n=>`<div class="note" data-id="${esc(n.id)}"><b>${esc(n.apt)}</b><p>${esc(n.note)}</p></div>`).join('')}
@@ -2902,8 +2943,9 @@ function aptCard(code){const flights=flownF();
   document.querySelectorAll('.note').forEach(e=>e.onclick=()=>nav({v:'editNote',id:e.dataset.id}));
   $('#apNote').onclick=()=>nav({v:'editNote',id:null,apt:code});
   document.querySelectorAll('.aprt').forEach(b=>b.onclick=()=>nav({v:'apt',id:b.dataset.c}));
+  if(g)apdgLoad(code,icao,g);
   if(icao){const load=async()=>{const el=$('#metar');if(!el)return;el.textContent='Yükleniyor…';
-      const put=t=>{if($('#metar'))$('#metar').textContent=t};
+      const put=t=>{if($('#metar'))$('#metar').textContent=t;apdgWind(t)};
       if(!sync){put('METAR için cihazlar arası senkronizasyon açık olmalı (Ayarlar). Aşağıdaki siteden de bakabilirsin.');return}
       if(!navigator.onLine){put('İnternet yok. METAR için internet gerekiyor.');return}
       /* Hava durumu sitesi uygulamanın doğrudan okumasına izin vermiyor; senkronizasyondaki Google betiği getiriyor.
