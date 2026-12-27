@@ -405,7 +405,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v209'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v210'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -860,8 +860,9 @@ function payNet(ym,gross,har){har=har||0;gross-=har; /* harcırah vergiden muaf 
   for(let m=from;m<+ym.slice(5,7);m++)cum+=payGross(y+'-'+String(m).padStart(2,'0'))*vr;
   const mat=gross*vr,gv=Math.max(0,gvTax(y,cum+mat)-gvTax(y,cum)-payNum(r.gvi)),dv=Math.max(0,gross*dr*.00759-payNum(r.dvi)),sgk=payNum(r.sgk),sen=payNum(r.sen);
   return {mat,cum,gv,dv,sgk,sen,net:gross+har-gv-dv-sgk-sen,est:!gvTar(y).ok||!GV_TAR[y]}}
+let payCurYm=null;
 function renderPay(ym){
-  ym=ym||isoToday().slice(0,7);view='pay';
+  ym=ym||isoToday().slice(0,7);view='pay';payCurYm=ym;
   setHeader('Maaş hesabı',true);{const fb=$('#fab');if(fb)fb.hidden=true}
   const r=payRec(),rs=payScaled(r,ym),zf=payZam(r,ym), h=payHours(ym), hr=Math.floor((h.tot+30)/60), hol=payHol(ym), c=payCalc({...rs,_hol:hol,_ym:ym,_gc:payDuty(ym),...payHarIn(ym,()=>{if(view==='pay')renderPay(ym)})},hr*60), n=c.ok?payNet(ym,c.tot,c.har):null; /* bordro gibi: 30 dk ve üstü yukarı, altı aşağı */
   const d=new Date(ym+'-01T12:00:00Z'), mName=d.toLocaleDateString('tr-TR',{month:'long',year:'numeric',timeZone:'UTC'});
@@ -1071,20 +1072,21 @@ function scrollFreeze(on,y0){const b=document.body,hd=document.querySelector('he
   if(!frz)return;const y=frz.toY!=null?frz.toY:frz.y;frz=null;
   b.style.position=b.style.left=b.style.right=b.style.top=b.style.paddingTop=b.style.overscrollBehavior='';
   if(hd)hd.style.position=hd.style.top=hd.style.left=hd.style.right='';window.scrollTo(0,y)}
-function swipeTarget(dir){if(view!=='editFlight'||!editCurId)return{msg:null};if(editDirty)return{msg:'Kaydedilmemiş değişiklik var · önce kaydet'};
+function swipeTarget(dir){if(view==='pay'&&payCurYm){const d=new Date(payCurYm+'-15T00:00:00Z');d.setUTCMonth(d.getUTCMonth()+dir);return{n:{pay:d.toISOString().slice(0,7)}}}
+  if(view!=='editFlight'||!editCurId)return{msg:null};if(editDirty)return{msg:'Kaydedilmemiş değişiklik var · önce kaydet'};
   const L=[...flights].sort((a,b)=>String(a.date).localeCompare(String(b.date))||String(a.off||'').localeCompare(String(b.off||''))),i=L.findIndex(f=>f.id===editCurId);if(i<0)return{msg:null};
   const n=L[i+dir];return n?{n}:{msg:dir>0?'Bu en son uçuş':'Bu ilk uçuş'}}
 function editSwipe(dir,dx0){const m=$('#main'),W=window.innerWidth||400,r=swipeTarget(dir);
   const back=()=>{if(!m)return;m.style.transition='transform .25s cubic-bezier(.2,.8,.2,1),opacity .25s';m.style.transform='';m.style.opacity='';setTimeout(()=>{m.style.transition=''},260)};
   if(!r.n){back();if(r.msg)toast(r.msg,1800,{light:true});return}
-  const go=()=>{const de=document.documentElement,y=swipeY0!=null?swipeY0:window.scrollY;swipeY0=null;swipeKeep={y,bottom:y>60&&y+window.innerHeight>=de.scrollHeight-40};m.style.minHeight=m.offsetHeight+'px';swipeKeepB=swipeKeep.bottom;history.replaceState({...(history.state||{}),v:'editFlight',id:r.n.id},'');editFlight(r.n.id)};
+  const go=r.n.pay?()=>{swipeY0=null;history.replaceState({...(history.state||{}),v:'pay',ym:r.n.pay},'');renderPay(r.n.pay)}:()=>{const de=document.documentElement,y=swipeY0!=null?swipeY0:window.scrollY;swipeY0=null;swipeKeep={y,bottom:y>60&&y+window.innerHeight>=de.scrollHeight-40};m.style.minHeight=m.offsetHeight+'px';swipeKeepB=swipeKeep.bottom;history.replaceState({...(history.state||{}),v:'editFlight',id:r.n.id},'');editFlight(r.n.id)};
   if(!m||matchMedia('(prefers-reduced-motion: reduce)').matches){go();if(m){m.style.transform='';m.style.opacity=''}return}
   m.style.transition='transform .2s ease-in,opacity .2s';m.style.transform=`translateX(${dir>0?-W:W}px)`;m.style.opacity='.2';
   setTimeout(()=>{go();m.style.transition='none';m.style.transform=`translateX(${dir>0?W*.6:-W*.6}px)`;m.style.opacity='.2';void m.offsetWidth;
     m.style.transition='transform .32s cubic-bezier(.2,.8,.2,1),opacity .32s';m.style.transform='';m.style.opacity='';setTimeout(()=>{m.style.transition=''},340)},200)}
 /* parmağı izleyen kaydırma: sayfanın her yerinde (yazı yazılan kutu hariç) */
 {let sx=0,sy=0,st=0,ok=false,lock=0,dx=0;const m=()=>$('#main');
-  document.addEventListener('touchstart',e=>{ok=false;lock=0;dx=0;if(view!=='editFlight'||!editCurId||e.touches.length!==1||document.querySelector('.rzov'))return;const t=e.target,a=document.activeElement;
+  document.addEventListener('touchstart',e=>{ok=false;lock=0;dx=0;if(!((view==='editFlight'&&editCurId)||view==='pay')||e.touches.length!==1||document.querySelector('.rzov'))return;const t=e.target,a=document.activeElement;
     if(a&&t===a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;if(t.closest('.rzov,.rofpm,.sugg'))return;ok=true;sx=e.touches[0].clientX;sy=e.touches[0].clientY;st=Date.now();swipeY0=window.scrollY},{passive:true});
   document.addEventListener('touchmove',e=>{if(!ok)return;const t=e.touches[0];dx=t.clientX-sx;const dy=t.clientY-sy;
     /* yön ilk birkaç pikselde belirlenir: tarayıcı dikey kaydırmaya başlamadan yana kilitlenir */
