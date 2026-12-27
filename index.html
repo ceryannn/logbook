@@ -406,7 +406,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v220'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v221'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -2919,7 +2919,8 @@ function apdgDraw(wind){const box=$('#apdg');if(!box||!APDG)return;const {d,g}=A
   for(const en of ends){const [x,y]=P(en.p),r=(en.h+180)*Math.PI/180,ux=Math.sin(r),uy=-Math.cos(r),on=best&&best.i===en.i&&best.lab===en.lab,w=en.lab.length*fs*.62;let pos=null;
     lp:for(const k of [1.1,2.2,3.3,4.4])for(const l of [0,-.8,.8,-1.6,1.6]){const c={x:x+ux*fs*k-uy*fs*l,y:y+uy*fs*k+ux*fs*l,w};if(!placed.some(p=>hit(p,c))){pos=c;break lp}}
     if(!pos)pos={x:x+ux*fs*1.1,y:y+uy*fs*1.1,w};placed.push(pos);if(on)en._pos=pos;
-    svg+=`<text x="${pos.x.toFixed(0)}" y="${(pos.y+fs*.35).toFixed(0)}" font-size="${fs.toFixed(0)}" fill="${on?'#6fd3a3':'#dce6f2'}" font-family="monospace" font-weight="700" text-anchor="middle">${esc(en.lab)}</text>`}
+    if(on)svg+=`<ellipse cx="${pos.x.toFixed(0)}" cy="${pos.y.toFixed(0)}" rx="${(w/2+fs*.45).toFixed(0)}" ry="${(fs*.68).toFixed(0)}" fill="#3fae7a"/>`; /* uygun pist: dolu yeşil elips */
+    svg+=`<text x="${pos.x.toFixed(0)}" y="${(pos.y+fs*.35).toFixed(0)}" font-size="${fs.toFixed(0)}" fill="${on?'#0d1520':'#dce6f2'}" font-family="monospace" font-weight="700" text-anchor="middle">${esc(en.lab)}</text>`}
   /* uygun pistin numarasının yanında karşı/arka ve yan rüzgar bileşenleri */
   /* uygun pistin numarasının yanında rüzgar bileşenleri ok olarak: iniş yönüne göre karşı/arka rüzgar ve yan rüzgar */
   if(best){const en=ends.find(e=>e.i===best.i&&e.lab===best.lab),pp=en&&en._pos;if(pp){const hr=best.h*Math.PI/180,fx=Math.sin(hr),fy=-Math.cos(hr),rx=Math.cos(hr),ry=Math.sin(hr),sgn=Math.sin((wind.d-best.h)*Math.PI/180);
