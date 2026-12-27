@@ -406,7 +406,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v217'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v218'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -2886,7 +2886,7 @@ async function apdgLoad(code,icao,g){const box=$('#apdg');if(!box)return;const K
 function apdgDraw(wind){const box=$('#apdg');if(!box||!APDG)return;const {d,g}=APDG,cl=Math.cos(g.la*Math.PI/180),P=([la,lo])=>[(lo-g.lo)*cl*111320,-(la-g.la)*111320];
   const rw=d.filter(e=>e.t==='runway');let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const e of d.filter(e=>e.t!=='taxiway'))for(const c of e.c){const [x,y]=P(c);x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
   const pad=Math.max(x1-x0,y1-y0)*.09+120;x0-=pad;y0-=pad;x1+=pad;y1+=pad;x1+=(x1-x0)*.2; /* sağda rüzgar pusulası için yer */if(y1-y0<(x1-x0)*.55){const m=(y0+y1)/2,h=(x1-x0)*.55/2;y0=m-h;y1=m+h}
-  const pts=c=>c.map(P).map(([x,y])=>x.toFixed(0)+','+y.toFixed(0)).join(' '),W=x1-x0,fs=W/26;
+  const pts=c=>c.map(P).map(([x,y])=>x.toFixed(0)+','+y.toFixed(0)).join(' '),W=x1-x0,fs=W/26;y1+=fs*.9;
   const brg=(a,b)=>{const [ax,ay]=P(a),[bx,by]=P(b);return (Math.atan2(bx-ax,-(by-ay))*180/Math.PI+360)%360};
   /* pist uçları: her uçta o yöne kalkılan/inilen numara */
   /* OSM'de bir pist çoğu zaman birkaç parça: aynı numaralı parçalar tek pist sayılır, numara her uçta bir kez yazılır */
@@ -2916,9 +2916,15 @@ function apdgDraw(wind){const box=$('#apdg');if(!box||!APDG)return;const {d,g}=A
     if(!pos)pos={x:x+ux*fs*1.1,y:y+uy*fs*1.1,w};placed.push(pos);if(on)en._pos=pos;
     svg+=`<text x="${pos.x.toFixed(0)}" y="${(pos.y+fs*.35).toFixed(0)}" font-size="${fs.toFixed(0)}" fill="${on?'#6fd3a3':'#dce6f2'}" font-family="monospace" font-weight="700" text-anchor="middle">${esc(en.lab)}</text>`}
   /* uygun pistin numarasının yanında karşı/arka ve yan rüzgar bileşenleri */
-  if(best){const en=ends.find(e=>e.i===best.i&&e.lab===best.lab),pp=en&&en._pos;if(pp){const sgn=Math.sin((wind.d-best.h)*Math.PI/180),t1=(best.hw>=0?'HW ':'TW ')+Math.round(Math.abs(best.hw)),t2='XW '+Math.round(best.xw)+(Math.round(best.xw)?(sgn>0?'R':'L'):''),fz=fs*.62,tw=Math.max(t1.length,t2.length)*fz*.62;
-    let c=null;for(const sd of [1,-1]){const q={x:pp.x+sd*(pp.w/2+tw/2+fs*.3),y:pp.y,w:tw};if(!placed.some(p=>p!==pp&&hit(p,q))){c=q;break}}if(!c)c={x:pp.x,y:pp.y+fs*1.1*(pp.y>(y0+y1)/2?1:-1),w:tw};placed.push(c);
-    svg+=`<text x="${c.x.toFixed(0)}" y="${(c.y-fz*.15).toFixed(0)}" font-size="${fz.toFixed(0)}" fill="#6fd3a3" font-family="monospace" font-weight="700" text-anchor="middle">${t1}</text><text x="${c.x.toFixed(0)}" y="${(c.y+fz*.95).toFixed(0)}" font-size="${fz.toFixed(0)}" fill="#6fd3a3" font-family="monospace" font-weight="700" text-anchor="middle">${t2}</text>`}}
+  /* uygun pistin numarasının yanında rüzgar bileşenleri ok olarak: iniş yönüne göre karşı/arka rüzgar ve yan rüzgar */
+  if(best){const en=ends.find(e=>e.i===best.i&&e.lab===best.lab),pp=en&&en._pos;if(pp){const hr=best.h*Math.PI/180,fx=Math.sin(hr),fy=-Math.cos(hr),rx=Math.cos(hr),ry=Math.sin(hr),sgn=Math.sin((wind.d-best.h)*Math.PI/180);
+    const L=fs*1.1,gw=fs*2.9,fz=fs*.6,sk=(W/260).toFixed(1),hd=fs*.28;
+    const arw=(cx,cy,dx,dy)=>{const x1=cx-dx*L/2,y1=cy-dy*L/2,x2=cx+dx*L/2,y2=cy+dy*L/2,px=-dy,py=dx;return `<path d="M${x1.toFixed(0)} ${y1.toFixed(0)} L${x2.toFixed(0)} ${y2.toFixed(0)} M${(x2-dx*hd+px*hd*.7).toFixed(0)} ${(y2-dy*hd+py*hd*.7).toFixed(0)} L${x2.toFixed(0)} ${y2.toFixed(0)} L${(x2-dx*hd-px*hd*.7).toFixed(0)} ${(y2-dy*hd-py*hd*.7).toFixed(0)}" stroke="#6fd3a3" stroke-width="${sk}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`};
+    let c=null;for(const sd of [1,-1]){const q={x:pp.x+sd*(pp.w/2+gw/2+fs*.3),y:pp.y,w:gw};if(!placed.some(p=>p!==pp&&hit(p,q))){c=q;break}}if(!c)c={x:pp.x,y:pp.y+fs*1.4*(pp.y>(y0+y1)/2?1:-1),w:gw};placed.push(c);
+    const hx=c.x-gw/4,xx=c.x+gw/4,ay=c.y-fz*.35,ty=c.y+L/2+fz*.55,hwv=Math.round(Math.abs(best.hw)),xwv=Math.round(best.xw);
+    if(hwv)svg+=arw(hx,ay,best.hw>=0?-fx:fx,best.hw>=0?-fy:fy);
+    if(xwv)svg+=arw(xx,ay,sgn>0?-rx:rx,sgn>0?-ry:ry);
+    svg+=`<text x="${hx.toFixed(0)}" y="${ty.toFixed(0)}" font-size="${fz.toFixed(0)}" fill="#6fd3a3" font-family="monospace" font-weight="700" text-anchor="middle">${best.hw<0&&hwv?'T':''}${hwv}</text><text x="${xx.toFixed(0)}" y="${ty.toFixed(0)}" font-size="${fz.toFixed(0)}" fill="#6fd3a3" font-family="monospace" font-weight="700" text-anchor="middle">${xwv}</text>`}}
   const cx=x1-fs*2.2,cy=y0+fs*2.2,R=fs*1.5;svg+=`<g transform="translate(${cx.toFixed(0)},${cy.toFixed(0)})"><text y="${(-R-fs*.25).toFixed(0)}" font-size="${(fs*.8).toFixed(0)}" fill="#8aa4c8" text-anchor="middle">K</text><circle r="${R.toFixed(0)}" fill="none" stroke="#2c3d55" stroke-width="${(W/400).toFixed(1)}"/>`;
   if(wind&&wind.d!=null&&wind.s>=1)svg+=`<g transform="rotate(${wind.d})"><path d="M0 ${(-R*.8).toFixed(0)} L0 ${(R*.75).toFixed(0)} M${(-R*.35).toFixed(0)} ${(R*.35).toFixed(0)} L0 ${(R*.8).toFixed(0)} L${(R*.35).toFixed(0)} ${(R*.35).toFixed(0)}" stroke="#e0b552" stroke-width="${(W/180).toFixed(1)}" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>`;
   svg+=`</g>${wind&&wind.d!=null?`<text x="${cx.toFixed(0)}" y="${(cy+R+fs).toFixed(0)}" font-size="${(fs*.75).toFixed(0)}" fill="#e0b552" text-anchor="middle">${String(wind.d).padStart(3,'0')}°/${wind.s}${wind.g?'G'+wind.g:''}kt</text>`:''}</svg>`;
