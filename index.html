@@ -405,7 +405,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v205'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v206'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -842,8 +842,11 @@ function payLay(ym){const fl=flights.filter(f=>!f.sim&&f.date&&f.off&&f.blk).map
   const out=[];for(let i=0;i+1<fl.length;i++){const a=fl[i],b=fl[i+1],st=String(a.f.arr).toUpperCase();if(st==='IST'||st!==String(b.f.dep).toUpperCase())continue;
     const h=(b.t0-a.t1)/36e5;if(h<=0||h>24*20)continue;if(new Date(a.t1+3*36e5).toISOString().slice(0,7)!==ym)continue;const u=perDiemUnits(h);if(u){const [cur,amt]=hgRate(st);out.push({st,h,u,cur,amt})}}return out}
 /* Yakıt parası için görev sayısı: İstanbul'da havalimanına/eğitime her gidiş bir görev = IST kalkışlı uçuşlar + simülatör + IST'den kalkan pas uçuşlar */
-function payDuty(ym){const n=flights.filter(f=>String(f.date).startsWith(ym)&&(f.sim||String(f.dep).toUpperCase()==='IST')).length; /* simülatör günü de görev sayılır */
-  const p=settings.filter(e=>e.kind==='month'&&e.ym===ym&&e.t==='Pas'&&/\bIST\s*→/.test(e.n||'')).length;return n+p}
+function payDuty(ym){const fl=flights.filter(f=>!f.sim&&f.date&&f.dep).slice().sort((a,b)=>(a.date+(a.off||'')).localeCompare(b.date+(b.off||'')));let n=0;const pos=new Set();
+  fl.forEach((f,i)=>{if(!String(f.date).startsWith(ym))return;const d=String(f.dep).toUpperCase(),pa=i?String(fl[i-1].arr).toUpperCase():'IST';
+    if(d==='IST')n++;else if(pa==='IST'){n++;pos.add(d)} /* İstanbul'dan pas ile çıkılan görev: dönüş uçuşundan anlaşılır */});
+  n+=flights.filter(f=>f.sim&&String(f.date).startsWith(ym)).length; /* simülatör günü de görev */
+  const p=settings.filter(e=>e.kind==='month'&&e.ym===ym&&e.t==='Pas').map(e=>(String(e.n||'').match(/IST\s*→\s*([A-Z]{3})/)||[])[1]).filter(x=>x&&!pos.has(x)).length;return n+p}
 const prevYm=ym=>{const d=new Date(ym+'-15T00:00:00Z');d.setUTCMonth(d.getUTCMonth()-1);return d.toISOString().slice(0,7)};
 const lastDay=ym=>{const d=new Date(ym+'-01T00:00:00Z');d.setUTCMonth(d.getUTCMonth()+1);d.setUTCDate(0);const t=isoToday();const x=d.toISOString().slice(0,10);return x>t?'latest':x};
 /* Uçuş ekibi harcırahı bir sonraki ayın bordrosuna girer: bu ayın sayfasında geçen ayın konaklamaları */
