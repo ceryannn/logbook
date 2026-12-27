@@ -405,7 +405,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v200'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v201'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -796,9 +796,9 @@ function payCalc(r,min){
   const kid=payNum(r.kid),fix=[['Kıdem ücreti',kid],['İş/Uçuş tazminatı',taz],['Sosyal yardım',payNum(r.sos)],['Diğer sabit ödemeler',payNum(r.dig)]];
   const hd=(r._hol||[]).length,hRate=(kid+taz)/120,hol=hd*8*hRate; /* bordro: Uçucu FM Ücreti (Tatil) = 8 saat × (kıdem+tazminat)/120 */
   const im=+r.ikrM||0,ikr=im&&r._ym&&((+r._ym.slice(5,7)-im)%3+3)%3===0?payNum(r.ikr):0;
-  const gc=r._gc||0,lf=payNum(r.lf),lg=payNum(r.lg)||6.5,yak=gc*lg*lf,har=payNum(r.har); /* yakıt: görev başına 6,5 L × ay sonu benzin fiyatı */
+  const gc=r._gc||0,lf=payNum(r.lf),lg=payNum(r.lg)||6.5,yak=gc*lg*lf,lay=r._lay||[],hu=lay.reduce((s,x)=>s+x.u,0),hg=payNum(r.hg),har=hg?hu*hg:payNum(r.har); /* yakıt: görev başına 6,5 L × ay sonu benzin fiyatı */
   const tot=k1+k2+k3+k4+hol+ikr+yak+har+fix.reduce((s,x)=>s+x[1],0);
-  return {H,unit,c70,hc,h1,h2,h3,h4,k1,k2,k3,k4,fix,hd,hRate,hol,ikr,yak,gc,lg,lf,har,tot,ok:taz>0&&c70>0}}
+  return {H,unit,c70,hc,h1,h2,h3,h4,k1,k2,k3,k4,fix,hd,hRate,hol,ikr,yak,gc,lg,lf,har,hu,hg,lay,tot,ok:taz>0&&c70>0}}
 /* Bordro PDF'inden sabit kalemler: kıdem ücreti, iş/uçuş tazminatı, sosyal yardım, kredili uçuş parası. Dosya hiçbir yere gönderilmez. */
 const tl2=n=>n.toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2});
 async function payslipRead(file){const pdfjs=await loadPdfjs(),doc=await pdfjs.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;let lines=[];
@@ -824,11 +824,17 @@ async function payslipRead(file){const pdfjs=await loadPdfjs(),doc=await pdfjs.g
 const GV_TAR={2026:{l:[190000,400000,1500000,5300000],ok:1},2027:{l:[240000,500000,1900000,6700000],ok:0}},GV_RT=[.15,.2,.27,.35,.4];
 const gvTar=y=>GV_TAR[y]||GV_TAR[Math.max(...Object.keys(GV_TAR).map(Number).filter(k=>k<=y))]||GV_TAR[2026];
 function gvTax(y,m){const L=gvTar(y).l;let t=0,prev=0;for(let i=0;i<5;i++){const hi=i<4?L[i]:Infinity;if(m<=prev)break;t+=(Math.min(m,hi)-prev)*GV_RT[i];prev=hi}return t}
+/* Harcırah (01.01.2027 kuralları): yurt dışı/dış hat konaklama süresi = varış on-block → dönüş off-block.
+   İlk 6–24 saat 1 gün, sonraki her 24 saat 1 gün; kalan <24 saat: ≤8 sa 1/3, ≤16 sa 2/3, fazlası 1 gün. 6 saatten kısa konaklama 0. */
+function perDiemUnits(h){if(h<6)return 0;if(h<=24)return 1;let u=Math.floor(h/24),r=h-u*24;if(r>0)u+=r<=8?1/3:r<=16?2/3:1;return u}
+function payLay(ym){const fl=flights.filter(f=>!f.sim&&f.date&&f.off&&f.blk).map(f=>{const t0=Date.parse(f.date+'T'+padT(f.off)+':00Z');return {f,t0,t1:t0+f.blk*6e4}}).sort((a,b)=>a.t0-b.t0);
+  const out=[];for(let i=0;i+1<fl.length;i++){const a=fl[i],b=fl[i+1],st=String(a.f.arr).toUpperCase();if(st==='IST'||st!==String(b.f.dep).toUpperCase())continue;
+    const h=(b.t0-a.t1)/36e5;if(h<=0||h>24*20)continue;if(new Date(a.t1+3*36e5).toISOString().slice(0,7)!==ym)continue;const u=perDiemUnits(h);if(u)out.push({st,h,u})}return out}
 /* Yakıt parası için görev sayısı: üsten (IST) başlayan uçuşlar + IST'den kalkan pas uçuşlar */
 function payDuty(ym){const n=flights.filter(f=>!f.sim&&String(f.date).startsWith(ym)&&String(f.dep).toUpperCase()==='IST').length;
   const p=settings.filter(e=>e.kind==='month'&&e.ym===ym&&e.t==='Pas'&&/\bIST\s*→/.test(e.n||'')).length;return n+p}
 /* Bir ayın tahmini brütü (vergi hariç); vergi matrahı = brüt × bordrodan çıkan oran */
-function payGross(ym){const r=payRec(),h=payHours(ym),hr=Math.floor((h.tot+30)/60),c=payCalc({...r,_hol:payHol(ym),_ym:ym,_gc:payDuty(ym)},hr*60);return c.tot-c.har}
+function payGross(ym){const r=payRec(),h=payHours(ym),hr=Math.floor((h.tot+30)/60),c=payCalc({...r,_hol:payHol(ym),_ym:ym,_gc:payDuty(ym),_lay:payLay(ym)},hr*60);return c.tot-c.har}
 function payNet(ym,gross,har){har=har||0;gross-=har; /* harcırah vergiden muaf sayılır, nete aynen eklenir */const r=payRec(),vr=payNum(r.vr),dr=payNum(r.dr);if(!vr)return null;
   const y=+ym.slice(0,4),kym=r.kumYm||'';let cum=0,from=1;
   if(kym&&+kym.slice(0,4)===y&&kym<ym){cum=payNum(r.kum);from=+kym.slice(5,7)+1}
@@ -838,7 +844,7 @@ function payNet(ym,gross,har){har=har||0;gross-=har; /* harcırah vergiden muaf 
 function renderPay(ym){
   ym=ym||isoToday().slice(0,7);view='pay';
   setHeader('Maaş hesabı',true);
-  const r=payRec(), h=payHours(ym), hr=Math.floor((h.tot+30)/60), hol=payHol(ym), c=payCalc({...r,_hol:hol,_ym:ym,_gc:payDuty(ym)},hr*60), n=c.ok?payNet(ym,c.tot,c.har):null; /* bordro gibi: 30 dk ve üstü yukarı, altı aşağı */
+  const r=payRec(), h=payHours(ym), hr=Math.floor((h.tot+30)/60), hol=payHol(ym), c=payCalc({...r,_hol:hol,_ym:ym,_gc:payDuty(ym),_lay:payLay(ym)},hr*60), n=c.ok?payNet(ym,c.tot,c.har):null; /* bordro gibi: 30 dk ve üstü yukarı, altı aşağı */
   const d=new Date(ym+'-01T12:00:00Z'), mName=d.toLocaleDateString('tr-TR',{month:'long',year:'numeric',timeZone:'UTC'});
   const step=n=>{const x=new Date(d);x.setUTCMonth(x.getUTCMonth()+n);return x.toISOString().slice(0,7)};
   const hh=x=>hm(Math.round(x*60));const rt=v=>`<span class="pyrt">(${tl(v)} ₺/saat)</span>`;
@@ -852,14 +858,14 @@ function renderPay(ym){
   ${row('1–40 (garanti)',hh(c.h1),c.k1,!c.h1)}${row('41–70 '+rt(c.hc),hh(c.h2),c.k2,!c.h2)}${row('71–80 +%50 '+rt(c.unit*1.5),hh(c.h3),c.k3,!c.h3)}${row('80 üstü +%100 '+rt(c.unit*2),hh(c.h4),c.k4,!c.h4)}
   <tr class="sub"><td colspan="3">Ek ödemeler</td></tr>
   ${c.hd?row('Tatil mesaisi '+rt(c.hRate)+`<span class="pyrt"> · ${hol.map(x=>x.d.slice(8,10)+'.'+x.d.slice(5,7)).join(', ')}</span>`,(c.hd*8)+':00',c.hol):''}
-  ${c.ikr?row('İkramiye',''+'',c.ikr):''}${row('Yakıt parası <span class="pyrt">('+c.gc+' görev × '+String(c.lg).replace('.',',')+' L × '+tl(c.lf)+' ₺)</span>','',c.yak,!c.yak)}${row('Harcırah <span class="pyrt">(tahmini)</span>','',c.har,!c.har)}
+  ${c.ikr?row('İkramiye',''+'',c.ikr):''}${row('Yakıt parası <span class="pyrt">('+c.gc+' görev × '+String(c.lg).replace('.',',')+' L × '+tl(c.lf)+' ₺)</span>','',c.yak,!c.yak)}${row('Harcırah <span class="pyrt">('+(c.hg?c.lay.length+' konaklama · '+String(Math.round(c.hu*100)/100).replace('.',',')+' gün × '+tl(c.hg)+' ₺':'son bordrodaki tutar')+')</span>'+(c.lay.length?'<span class="pyrt" style="display:block;white-space:normal">'+c.lay.map(x=>x.st+' '+hm(Math.round(x.h*60))+' → '+(x.u%1?(Math.floor(x.u)?Math.floor(x.u)+' ':'')+(Math.round(x.u%1*3)===1?'⅓':'⅔'):x.u)).join(' · ')+'</span>':''),'',c.har,!c.har)}
   <tr class="sub"><td colspan="3">Sabit kalemler</td></tr>
   ${c.fix.map(([a,v])=>row(a,'',v,!v)).join('')}
   <tr class="tot"><td>Toplam brüt</td><td></td><td class="r num">${tl(c.tot)}</td></tr>
   ${n?`<tr class="sub"><td colspan="3">Kesintiler (yaklaşık)</td></tr>
   ${row('SGK + işsizlik primi','',n.sgk,!n.sgk)}${row('Gelir vergisi <span class="pyrt">(kümüle matrah '+tl(n.cum+n.mat)+')</span>','',n.gv)}${row('Damga vergisi','',n.dv)}${row('Sendika aidatı','',n.sen,!n.sen)}
   <tr class="tot"><td>Tahmini net</td><td></td><td class="r num">${tl(n.net)}</td></tr>`:''}</table></div>
-  <p class="pynote">Birim ücret ${tl(c.unit)} ₺ · saatlik kredi ücreti ${tl(c.hc)} ₺ · 70 saatlik kredili ücret ${tl(c.c70)} ₺.${ym<'2027-01'?' Bu ay eski sisteme tabi; hesap yeni (01.01.2027) kurallarla yapıldı.':''} Yakıt parası uçuşlarından sayılan görevlerle, harcırah son bordrodaki tutarla tahmin edilir.${n?(n.est?' Vergi '+ym.slice(0,4)+' için beklenen dilimlerle hesaplandı (tebliğ henüz kesin değil).':''):' Net için bordrodan doldur: vergi oranları bordrodan alınır.'}</p>
+  <p class="pynote">Birim ücret ${tl(c.unit)} ₺ · saatlik kredi ücreti ${tl(c.hc)} ₺ · 70 saatlik kredili ücret ${tl(c.c70)} ₺.${ym<'2027-01'?' Bu ay eski sisteme tabi; hesap yeni (01.01.2027) kurallarla yapıldı.':''} Yakıt parası uçuşlarından sayılan görevlerle, harcırah konaklama sürelerinden tahmin edilir.${n?(n.est?' Vergi '+ym.slice(0,4)+' için beklenen dilimlerle hesaplandı (tebliğ henüz kesin değil).':''):' Net için bordrodan doldur: vergi oranları bordrodan alınır.'}</p>
   <h2>Ayarlar</h2>
   <div class="tile pyset">
     <button type="button" class="btn ghost" id="pyImp" style="width:100%">Bordrodan doldur (PDF)</button><input type="file" id="pyImpF" accept="application/pdf,.pdf" hidden>
@@ -871,7 +877,8 @@ function renderPay(ym){
     <label for="py_dig">Diğer sabit ödemeler</label><input id="py_dig" inputmode="decimal" autocomplete="off" value="${esc(r.dig||'')}">
     <label for="py_lf">Benzin litre fiyatı (ay sonu)</label><input id="py_lf" inputmode="decimal" autocomplete="off" value="${esc(r.lf||'')}">
     <label for="py_lg">Görev başına litre</label><input id="py_lg" inputmode="decimal" autocomplete="off" placeholder="6,5" value="${esc(r.lg||'')}">
-    <label for="py_har">Harcırah (aylık tahmini)</label><input id="py_har" inputmode="decimal" autocomplete="off" value="${esc(r.har||'')}">
+    <label for="py_hg">Günlük harcırah (₺, ortalama)</label><input id="py_hg" inputmode="decimal" autocomplete="off" value="${esc(r.hg||'')}">
+    <label for="py_har">Harcırah (günlük tutar boşsa kullanılan aylık tahmin)</label><input id="py_har" inputmode="decimal" autocomplete="off" value="${esc(r.har||'')}">
     <label for="py_ikr">İkramiye tutarı (3 ayda bir)</label><input id="py_ikr" inputmode="decimal" autocomplete="off" value="${esc(r.ikr||'')}">
     <label for="py_ikrM">Son ikramiye ayı</label><select id="py_ikrM"><option value="">—</option>${Array.from({length:12},(_,i)=>`<option value="${i+1}"${+r.ikrM===i+1?' selected':''}>${new Date(Date.UTC(2026,i,15)).toLocaleDateString('tr-TR',{month:'long',timeZone:'UTC'})}</option>`).join('')}</select>
     <details style="margin-top:10px"><summary class="pynote" style="cursor:pointer">Vergi ve kesinti bilgileri (bordrodan)</summary>
@@ -888,7 +895,7 @@ function renderPay(ym){
       $('#py_taz').dispatchEvent(new Event('input'));toast((v.donem?v.donem+' bordrosundan ':'Bordrodan ')+ks.length+' kalem alındı · kontrol edip düzeltebilirsin',5000,{light:true})}
     catch(err){toast('Bordro okunamadı: '+(err&&err.message||err),5000,{light:true})}};
   let t=null;main.querySelectorAll('.pyset input:not([type=file]),.pyset select').forEach(i=>i.addEventListener(i.tagName==='SELECT'?'change':'input',()=>{clearTimeout(t);t=setTimeout(async()=>{
-    const o={id:'pay',kind:'pay'};['taz','puan','k70','kid','sos','dig','ikr','ikrM','lf','lg','har','vr','dr','sgk','sen','gvi','dvi','kum','kumYm'].forEach(k=>{const v=$('#py_'+k).value.trim();if(v)o[k]=v});
+    const o={id:'pay',kind:'pay'};['taz','puan','k70','kid','sos','dig','ikr','ikrM','lf','lg','hg','har','vr','dr','sgk','sen','gvi','dvi','kum','kumYm'].forEach(k=>{const v=$('#py_'+k).value.trim();if(v)o[k]=v});
     settings=settings.filter(s=>s.id!=='pay');settings.push(o);mark('s','pay',o);await save();
     const y=window.scrollY,a=document.activeElement&&document.activeElement.id,pos=document.activeElement&&document.activeElement.selectionStart;renderPay(ym);window.scrollTo(0,y);
     if(a){const e=document.getElementById(a);if(e){e.focus();try{e.setSelectionRange(pos,pos)}catch{}}}},600)}));
