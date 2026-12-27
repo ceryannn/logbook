@@ -405,7 +405,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v193'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v194'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -794,8 +794,10 @@ async function payslipRead(file){const pdfjs=await loadPdfjs(),doc=await pdfjs.g
     for(const it of tc.items){const s=it.str||'';if(!s.trim())continue;const y=Math.round(it.transform[5]/2);let r=rows.get(y);if(!r)rows.set(y,r=[]);const fs=Math.hypot(it.transform[2],it.transform[3])||it.height||8;r.push([it.transform[4],s,it.width||s.length*fs*.6,fs])}
     lines=lines.concat([...rows.entries()].sort((a,b)=>b[0]-a[0]).map(([,r])=>{r.sort((a,b)=>a[0]-b[0]);let o='',end=null;for(const [x,s,w,fs] of r){o+=(end!=null&&x-end>fs*.25?' ':'')+s;end=x+w}return o.replace(/\s+/g,' ').trim()}))}
   const txt=lines.join('\n'),N='\\d{1,3}(?:\\.\\d{3})*,\\d{2}';
-  const get=lab=>{const m=txt.match(new RegExp(lab+'\\s*:?\\s*((?:'+N+'\\s*){1,2})','i'));if(!m)return '';const ns=m[1].match(new RegExp(N,'g'));return ns?ns[ns.length-1]:''};
+  const all=lab=>{const m=txt.match(new RegExp(lab+'\\s*:?\\s*((?:'+N+'\\s*){1,2})','i'));return m?m[1].match(new RegExp(N,'g'))||[]:[]},get=lab=>{const ns=all(lab);return ns.length?ns[ns.length-1]:''};
   const o={kid:get('K[ıi]dem\\s*[ÜU]creti'),taz:get('[İI][şs]\\s*/\\s*U[çc]u[şs]\\s*Tazminat[ıi]'),sos:get('Sosyal\\s*Yard[ıi]m'),k70:get('Kredili\\s*U[çc]u[şs]\\s*Paras[ıi]')};
+  /* kazançlardaki "Kredili Uçuş Parası 69,00 608.512,38" satırında ilk sayı kredi puanıdır; puan varsa 70 saatlik tutar yeni kuralla puandan hesaplanır */
+  {const re=new RegExp('Kredili\\s*U[çc]u[şs]\\s*Paras[ıi]\\s*('+N+')\\s+('+N+')','i'),m=txt.match(re);if(m){const v=payNum(m[1]);if(v>0&&v<200){o.puan=String(v).replace('.',',');delete o.k70}}}
   const d=txt.match(/[ÜU]CRET\s*D[ÖO]NEM[İI]\s*:\s*([^\s|]+\s+\d{4})/i);if(d)o.donem=d[1];
   for(const k in o)if(!o[k])delete o[k];return o}
 function renderPay(ym){
