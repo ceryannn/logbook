@@ -193,21 +193,23 @@ label:has(>.lhd .crt){position:relative}
   body.printing>*:not(#printArea){display:none!important}
   body.printing{background:#fff!important;color:#000!important;margin:0;padding:0!important}
   body.printing #printArea{display:block}
-  .lbp{page-break-after:always;break-after:page;font-family:Arial,Helvetica,sans-serif;color:#000}
-  .lbp:last-child{page-break-after:auto;break-after:auto}
-  .lbh{display:flex;justify-content:space-between;align-items:baseline;font-size:10pt;margin:0 0 2mm}
-  .lbp table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:7pt}
-  #printArea .lbp table{border-radius:0;border:0;box-shadow:none;background:#fff;margin:0}
-  #printArea .lbp td{font-size:7pt}#printArea .lbp th{font-size:6.3pt}#printArea .lbp td.n{font-size:6.8pt}#printArea .lbp tr.t td{font-size:7.2pt}#printArea .lbp tr.t td.n{font-size:6.5pt;letter-spacing:-.3pt}#printArea .lbp th{letter-spacing:0}
-  .lbp th,.lbp td{border:.6pt solid #555;padding:.9mm .8mm;line-height:1.15;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:#000;background:#fff}
-  .lbp th{font-weight:700;text-align:center;background:#eef1f5!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;font-size:6.5pt;white-space:normal}
-  .lbp td.n{text-align:right;font-family:'Courier New',monospace;font-size:6.8pt;letter-spacing:-.2pt;padding-right:.6mm}
-  .lbp td{height:5.1mm}
-  .lbp tr.t td{font-weight:700;background:#f6f7f9!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  .lbp td.pn,.lbp td.rm{white-space:nowrap}
-  .lbf{display:flex;justify-content:space-between;font-size:8pt;margin-top:3mm}
-  .lbf .sig b{font-family:'CeryanSig','Lora',Georgia,serif;font-style:italic;font-weight:700;color:#e3262f;font-size:1.25em;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .lbp{page-break-after:always;break-after:page}
+  .lbpw:last-child .lbp{page-break-after:auto;break-after:auto}
 }
+/* logbook sayfası: yazdırırken ve iPad/iPhone'da PDF'e çevirirken aynı görünüm */
+.lbx .lbp{font-family:Arial,Helvetica,sans-serif;color:#000;background:#fff}
+.lbx .lbh{display:flex;justify-content:space-between;align-items:baseline;font-size:10pt;margin:0 0 2mm}
+.lbx .lbp table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:7pt;border-radius:0;border:0;box-shadow:none;background:#fff;margin:0}
+.lbx .lbp td{font-size:7pt}.lbx .lbp th{font-size:6.3pt;letter-spacing:0}.lbx .lbp td.n{font-size:6.8pt}.lbx .lbp tr.t td{font-size:7.2pt}.lbx .lbp tr.t td.n{font-size:6.5pt;letter-spacing:-.3pt}
+.lbx .lbp th,.lbx .lbp td{border:.6pt solid #555;padding:.9mm .8mm;line-height:1.15;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:#000;background:#fff}
+.lbx .lbp th{font-weight:700;text-align:center;background:#eef1f5!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;white-space:normal}
+.lbx .lbp td.n{text-align:right;font-family:'Courier New',monospace;letter-spacing:-.2pt;padding-right:.6mm}
+.lbx .lbp td{height:5.1mm}
+.lbx .lbp tr.t td{font-weight:700;background:#f6f7f9!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.lbx .lbp td.pn,.lbx .lbp td.rm{white-space:nowrap}
+.lbx .lbf{display:flex;justify-content:space-between;font-size:8pt;margin-top:3mm}
+.lbx .lbf .sig b{font-family:'CeryanSig','Lora',Georgia,serif;font-style:italic;font-weight:700;color:#e3262f;font-size:1.25em;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#lbRender{position:fixed;left:-20000px;top:0;width:283mm;background:#fff}#lbRender .lbp{padding:0 0 1mm}
 .aphead{display:flex;gap:14px;align-items:center;margin:4px 0 12px}.apcode{font:700 30px var(--mono);letter-spacing:.02em;color:var(--accent)}.apname{font-weight:700;font-size:18px}
 .tile .v small{font-size:.5em;color:var(--mute);font-weight:600}.tile .v.sm{font-size:22px}
 .apdg{padding:8px}.apdg svg{display:block;width:100%;height:auto}.apdgm{font-size:12.5px;color:var(--mute);margin:6px 2px 0}.apdgm b{color:#6fd3a3;font-weight:600}
@@ -406,7 +408,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v228'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v229'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -2878,14 +2880,23 @@ function buildLogbookPdf(from,to){const flights=flownF();
       return `<tr><td>${trDate(f.date)}</td><td>${esc(f.dep||'')}</td><td>${esc(f.off||'')}</td><td>${esc(f.arr||'')}</td><td>${esc(f.on||'')}</td><td>${esc(f.ac||'')}</td><td>${esc(f.reg||'')}</td><td class="n">${T(r.mp)}</td><td class="n">${T(r.tot)}</td><td class="pn">${r.picName==='SELF'?'SELF':esc(titleTR(r.picName)||r.picName||'')}</td><td class="n">${N(r.ld)}</td><td class="n">${N(r.ln)}</td><td class="n">${T(r.night)}</td><td class="n">${T(r.ifr)}</td><td class="n">${T(r.pic)}</td><td class="n">${T(r.cop)}</td><td></td><td></td><td></td><td></td><td class="rm">${esc(f.flt||'')}${f.rem?' '+esc(f.rem):''}</td></tr>`}).join('');
     const pad=Array.from({length:PDF_ROWS-chunk.length},()=>`<tr class="e">${'<td></td>'.repeat(21)}</tr>`).join('');
     const tot=(l,s)=>`<tr class="t"><td colspan="7">${l}</td>${sumCells(s)}</tr>`;
-    pages.push(`<section class="lbp"><div class="lbh"><b>PILOT LOGBOOK</b><span>${trDate(from)} – ${trDate(to)}</span><span>Sayfa ${pages.length+1} / ${Math.ceil(rows.length/PDF_ROWS)}</span></div>
+    pages.push(`<div class="lbpw"><section class="lbp"><div class="lbh"><b>PILOT LOGBOOK</b><span>${trDate(from)} – ${trDate(to)}</span><span>Sayfa ${pages.length+1} / ${Math.ceil(rows.length/PDF_ROWS)}</span></div>
       <table><colgroup>${PDF_COLS.map(w=>`<col style="width:${w}%">`).join('')}</colgroup>${head}<tbody>${body}${pad}</tbody><tfoot>${tot('Bu sayfa toplamı',page)}${tot('Önceki sayfalardan',prev)}${tot('Genel toplam',run)}</tfoot></table>
-      <div class="lbf"><span>Pilot imzası: ______________________</span><span class="sig">Powered by <b>ceryan</b></span></div></section>`)}
+      <div class="lbf"><span>Pilot imzası: ______________________</span><span class="sig">Powered by <b>ceryan</b></span></div></section></div>`)}
   return pages.join('')}
+const loadJs=src=>new Promise((ok,no)=>{if(document.querySelector(`script[src="${src}"]`)){ok();return}const e=document.createElement('script');e.src=src;e.onload=()=>ok();e.onerror=()=>no(new Error('kütüphane yüklenemedi'));document.head.appendChild(e)});
+async function logbookPdfIOS(html,from,to){toast('PDF hazırlanıyor…',30000,{light:true});
+  try{await loadJs('https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js');await loadJs('https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js');
+    const box=document.createElement('div');box.id='lbRender';box.className='lbx';box.innerHTML=html;document.body.appendChild(box);
+    const doc=new window.jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4'});const secs=[...box.querySelectorAll('.lbp')];
+    for(let i=0;i<secs.length;i++){const cv=await window.html2canvas(secs[i],{scale:2.2,backgroundColor:'#fff',logging:false});const w=283,h=Math.min(196,w*cv.height/cv.width);if(i)doc.addPage();doc.addImage(cv.toDataURL('image/jpeg',.92),'JPEG',7,7,w,h)}
+    box.remove();doc.save(`logbook_${from}_${to}.pdf`);toast('PDF hazır · paylaş menüsünden yazdırabilirsin',4000,{light:true})}
+  catch(e){const b=$('#lbRender');if(b)b.remove();toast('PDF hazırlanamadı: '+(e&&e.message||e),5000,{light:true})}}
 function printLogbook(from,to){
   const html=buildLogbookPdf(from,to);if(html===null){toast('Bu tarih aralığında kayıt yok');return}
+  if(IS_IOS){logbookPdfIOS(html,from,to);return} /* iPad/iPhone yatay sayfa ayarını yok sayıp sütunları sıkıştırıyor: orada sayfalar resim olarak yatay PDF'e çevrilir */
   let pa=$('#printArea');if(!pa){pa=document.createElement('div');pa.id='printArea';document.body.appendChild(pa)}
-  pa.innerHTML=html;document.body.classList.add('printing');
+  pa.className='lbx';pa.innerHTML=html;document.body.classList.add('printing');
   const done=()=>{document.body.classList.remove('printing');pa.innerHTML='';removeEventListener('afterprint',done)};
   addEventListener('afterprint',done);setTimeout(()=>window.print(),50)}
 const AP_ICAO={ABJ:'DIAP',ABV:'DNAA',ACC:'DGAA',ADA:'LTAF',ADB:'LTBJ',ADD:'HAAB',ADE:'OYAA',ADF:'LTCP',AGP:'LEMG',AJI:'LTCO',ALA:'UAAA',ALG:'DAAG',ALP:'OSAP',AMM:'OJAI',AMS:'EHAM',AQJ:'OJAQ',ARN:'ESSA',ASB:'UTAA',ASM:'HHAS',ASR:'LTAU',ATH:'LGAV',ATL:'KATL',AWZ:'OIAW',AYT:'LTAI',BAH:'OBBI',BAL:'LTCJ',BCN:'LEBL',BEG:'LYBE',BEN:'HLLB',BER:'EDDB',BEY:'OLBA',BFI:'KBFI',BGG:'LTCU',BGW:'ORBI',BHX:'EGBB',BIO:'LEBB',BJL:'GBYD',BJV:'LTFE',BKK:'VTBS',BKO:'GABS',BLL:'EKBI',BLQ:'LIPE',BLR:'VOBL',BOD:'LFBD',BOM:'VABB',BOS:'KBOS',BRI:'LIBD',BRU:'EBBR',BSL:'LFSB',BSR:'ORMM',BUD:'LHBP',BUS:'UGSB',CAI:'HECA',CDG:'LFPG',CGK:'WIII',CGN:'EDDK',CGO:'ZHCC',CKY:'GUCY',CMB:'VCBI',CND:'LRCK',COO:'DBBB',COV:'LTDB',CPH:'EKCH',CPT:'FACT',CTA:'LICC',CZL:'DABC',DAC:'VGHS',DAM:'OSDI',DAR:'HTDA',DEL:'VIDP',DEN:'KDEN',DIY:'LTCC',DKR:'GOOY',DLA:'FKKD',DLM:'LTBS',DME:'UUDD',DMM:'OEDF',DNZ:'LTAY',DOH:'OTHH',DOK:'UKCC',DSS:'GOBD',DUB:'EIDW',DUR:'FALE',DUS:'EDDL',DWC:'OMDW',DXB:'OMDB',DYU:'UTDD',EBB:'HUEN',EBL:'ORER',ECN:'LCEN',EDI:'EGPH',EDO:'LTFD',ELQ:'OEGS',ERC:'LTCD',ERZ:'LTCE',ESB:'LTAC',EWR:'KEWR',EZS:'LTCA',FCO:'LIRF',FDH:'EDNY',FIH:'FZAA',FNA:'GFLL',FRA:'EDDF',FRU:'UCFM',GNY:'LTCS',GOT:'ESGG',GQNN:'GQNN',GRU:'SBGR',GVA:'LSGG',GYD:'UBBB',GZT:'LTAJ',HAJ:'EDDV',HAM:'EDDH',HAN:'VVNB',HAS:'OEHL',HEL:'EFHK',HKG:'VHHH',HKT:'VTSP',HRG:'HEGN',HRK:'UKHH',HSA:'UAIT',HTY:'LTDA',HYD:'VOHS',IFN:'OIFM',IGD:'LTCT',IKA:'OIIE',ISB:'OPIS',ISE:'LTFC',ISL:'LTBA',IST:'LTFM',JED:'OEJN',JFK:'KJFK',JIB:'HDAM',JNB:'FAOR',JRO:'HTKJ',KAN:'DNKN',KBL:'OAKB',KBP:'UKBB',KCM:'LTCN',KFS:'LTAL',KGL:'HRYR',KHI:'OPKC',KIV:'LUKK',KRR:'URKK',KRT:'HSSK',KSY:'LTCF',KTM:'VNKT',KUL:'WMKK',KUN:'EYKA',KVD:'UBBG',KWI:'OKKK',KYA:'LTAN',KZN:'UWKD',KZR:'LTBZ',LAD:'FNLU',LBV:'FOOL',LED:'ULLI',LEJ:'EDDP',LGW:'EGKK',LHE:'OPLA',LHR:'EGLL',LIS:'LPPT',LJU:'LJLJ',LOS:'DNMM',LUX:'ELLX',LWO:'UKLL',LYS:'LFLL',MAA:'VOMM',MAD:'LEMD',MAN:'EGCC',MBA:'HKMO',MCT:'OOMS',MED:'OEMA',MFM:'VMMC',MGQ:'HCMM',MHD:'OIMM',MLA:'LMML',MLE:'VRMM',MLX:'LTAT',MQM:'LTCR',MRA:'HLMS',MRS:'LFML',MRU:'FIMP',MSQ:'UMMS',MSR:'LTCK',MUC:'EDDM',MXP:'LIMC',MZH:'LTAP',NAJ:'UBBN',NAV:'LTAZ',NBO:'HKJK',NCE:'LFMN',NDJ:'FTTJ',NIM:'DRRN',NJF:'ORNI',NKC:'GQNO',NKT:'LTCV',NOP:'LTCM',NQZ:'UACC',NSI:'FKYS',NUE:'EDDN',ODS:'UKOO',OGU:'LTCB',OPO:'LPPR',ORD:'KORD',ORN:'DAOO',OSB:'ORBM',OSL:'ENGM',OTP:'LROP',OUA:'DFFD',OVB:'UNNT',OZH:'UKDE',PRG:'LKPR',PRN:'BKPR',PVG:'ZSPD',RAK:'GMMX',RIX:'EVRA',RTM:'EHRD',RUH:'OERK',SAH:'OYSN',SAW:'LTFJ',SCL:'SCEL',SEA:'KSEA',SEZ:'FSIA',SFO:'KSFO',SGN:'VVTS',SIN:'WSSS',SIP:'UKFF',SJJ:'LQSA',SKG:'LGTS',SKP:'LWSK',SOF:'LBSF',SSH:'HESH',STN:'EGSS',STR:'EDDS',SVO:'UUEE',SVX:'USSS',SYD:'YSSY',SYZ:'OISS',SZF:'LTFH',SZX:'ZGSZ',TAS:'UTTT',TBS:'UGTB',TBZ:'OITT',TGD:'LYPG',TIA:'LATI',TIF:'OETF',TIP:'HLLT',TLL:'EETN',TLV:'LLBG',TNR:'FMMI',TPE:'RCTP',TSE:'UACC',TUN:'DTTA',TXL:'EDDT',TZX:'LTCG',UAB:'LTAG',UBN:'ZMCK',UFA:'UWUU',ULN:'ZMUB',VAN:'LTCI',VAR:'LBWN',VAS:'LTAR',VCE:'LIPZ',VIE:'LOWW',VKO:'UUWW',VLC:'LEVC',VNO:'EYVI',VRN:'LIPX',WAW:'EPWA',YEI:'LTBR',YYR:'CYYR',ZAG:'LDZA',ZNZ:'HTZA',ZRH:'LSZH'};
