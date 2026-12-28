@@ -406,7 +406,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v223'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v224'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -1164,7 +1164,7 @@ function editFlight(id){
       const RT=mkRoute(G[a],G[b],rteGet(f.rte,a,b)),km=RT.km;$('#rdv').innerHTML=`${RT.gc?'':'<span class="rplan">plan</span> '}<b class="num">${Math.round(km/1.852).toLocaleString('tr-TR')} nm</b> <span>· ${Math.round(km).toLocaleString('tr-TR')} km</span>`;card.hidden=false;
       const ob=$('#rofpb');ob.classList.toggle('on',!RT.gc);ob.title=RT.gc?'Uçuş planı tara (rota)':'Plan rotası yüklü';
       const dt=$('#f_date').value,o=toMin($('#f_off').value),n=toMin($('#f_on').value),dur=o!=null&&n!=null?blockOf($('#f_off').value,$('#f_on').value):0;
-      const tm=dt&&dur?(()=>{const x={t0:Date.parse(dt+'T00:00:00Z')+o*6e4,dur},rel=v=>{const m=toMin(v);if(m==null)return null;const d=((m-o)%1440+1440)%1440;return d<=dur?d:null},ta=rel($('#f_tko').value),la=rel($('#f_ldg').value);if(ta!=null)x.a0=ta;if(la!=null&&(ta==null||la>ta))x.a1=la;return x})():null,tl=gpsFast(routeDayNight(G[a],G[b],tm,RT),G[a],G[b],tm,RT);card._upd=upd;
+      const tm=dt&&dur?(()=>{const x={t0:Date.parse(dt+'T00:00:00Z')+o*6e4,dur},rel=v=>{const m=toMin(v);if(m==null)return null;const d=((m-o)%1440+1440)%1440;return d<=dur?d:null},ta=rel($('#f_tko').value),la=rel($('#f_ldg').value);if(ta!=null)x.a0=ta;if(la!=null&&(ta==null||la>ta))x.a1=la;return x})():null,tl=gpsFast(routeDayNight(G[a],G[b],tm,RT),G[a],G[b],tm,RT);card._upd=upd;{const zo=document.querySelector('.rzov');if(zo&&zo._gl&&tl)zo._gl.setFast(tl)}
       $('#rtl').innerHTML=tl?tl.bar:'';fastLbl($('#rtl'),tl);{const no=tl&&nightOf({date:dt,off:$('#f_off').value,on:$('#f_on').value,dep:a,arr:b,rte:f.rte}),ng=no?no.n:tl?tl.night:0;const rd=$('#rdn');if(tl){rd.innerHTML=`<span class="dn" title="Gece"><svg viewBox="0 0 24 24" class="mo"><path d="M10 4a8 8 0 1 0 10 10A6.5 6.5 0 0 1 10 4z"/></svg>${hm(ng)}</span><span class="dn" title="Gündüz"><svg viewBox="0 0 24 24" class="su"><circle cx="12" cy="12" r="4.6"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg>${hm(tm.dur-ng)}</span>`;rd.setAttribute('aria-label',`Gece ${hm(ng)}, gündüz ${hm(tm.dur-ng)}`)}else{rd.textContent='Mesafe';rd.removeAttribute('aria-label')}}
       const rtl=$('#rtl'),lb=$('#rlocb'),lv=$('#rlive'),A=G[a],B=G[b];nowMark(rtl,tm);
       if(tm&&posMode()!=='calc'){const now=Date.now();if(now>tm.t0-90*6e4&&now<tm.t0+tm.dur*6e4+60*6e4)liveStart()}
@@ -2636,7 +2636,7 @@ function openRouteZoom(){const src=$('#rmap');if(!src||!src._args)return;const [
   const kd=e=>{if(e.key==='Escape')history.back()};const pop=()=>close();
   history.pushState({...(history.state||{}),rz:1},'');window.addEventListener('popstate',pop);document.addEventListener('keydown',kd);
   ov.querySelector('.rzx').onclick=()=>history.back();
-  const gl=drawGlobe(box,world,a,b,G,tl,RT);
+  const gl=drawGlobe(box,world,a,b,G,tl,RT);ov._gl=gl;
   /* zaman çubuğunda parmakla sürükle: uçak o saatteki yerinde gösterilir, bırakınca canlıya döner */
   {const zt=ov.querySelector('.rztl'),c0=$('#rcard')&&$('#rcard')._ctx;if(zt&&c0&&c0.tm){let raf=0;const set=e=>{const r=zt.getBoundingClientRect(),f=Math.min(1,Math.max(0,(e.clientX-r.left-14)/(r.width-28)));SCRUB_T=c0.tm.t0+f*c0.tm.dur*6e4;if(!raf)raf=requestAnimationFrame(()=>{raf=0;liveEmit();gl.redraw()})};
     const end=()=>{if(SCRUB_T==null)return;SCRUB_T=null;liveEmit();gl.redraw()};
@@ -2673,7 +2673,8 @@ function drawGlobe(box,world,a,b,G,tl,RT){RT=RT||mkRoute(G[a],G[b]);const W=box.
   const suns=(tl?tl.ev:[]).map(e=>{const g=svg.append('g').attr('class','rsun');g.append('circle').attr('r',7);g.append('path').attr('d','M-3.2 1.6A3.2 3.2 0 0 1 3.2 1.6Z');
     g.append('path').attr('class','ar').attr('d',e.up?'M0 -1.5V-11M-2.5 -8.5L0 -11L2.5 -8.5':'M0 -11V-3M-2.5 -5.5L0 -3L2.5 -5.5');
     g.append('text').attr('class','rst').attr('x',11).attr('y',-6).text(new Date(e.t).toISOString().slice(11,16));return{p:[e.lo,e.la],n:g.node()}});
-  const fasts=(tl&&tl.fast||[]).map(e=>{const g=svg.append('g').attr('class','rfast '+e.k);fastIcon(g,0,0,e.k);g.append('text').attr('class','rft '+e.k).attr('x',-11).attr('y',18).attr('text-anchor','end').text(FAST_NM[e.k]+' '+new Date(e.t).toISOString().slice(11,16));return{p:[e.lo,e.la],n:g.node()}});
+  /* imsak/gün doğumu/iftar işaretleri: GPS'e göre yeniden hesaplanınca setFast ile yenilenir */
+  let fasts=[];const mkFast=tl=>{fasts.forEach(o=>o.n.remove());fasts=(tl&&tl.fast||[]).map(e=>{const g=svg.insert('g','.rlivel').attr('class','rfast '+e.k);fastIcon(g,0,0,e.k);g.append('text').attr('class','rft '+e.k).attr('x',-11).attr('y',18).attr('text-anchor','end').text(FAST_NM[e.k]+' '+new Date(e.t).toISOString().slice(11,16));return{p:[e.lo,e.la],n:g.node()}});};mkFast(tl);
   const aps=[[a,A],[b,B]].map(([c,p])=>{const g=svg.append('g');g.append('circle').attr('class','rpt').attr('r',4.5);g.append('text').attr('class','rtx').attr('x',9).attr('y',4).text(c);return{p,n:g.node()}});
   const liveG=svg.append('g').attr('class','rlivel');
   const vis=p=>{const r=proj.rotate();return d3.geoDistance(p,[-r[0],-r[1]])<Math.PI/2-.02};
@@ -2699,7 +2700,7 @@ function drawGlobe(box,world,a,b,G,tl,RT){RT=RT||mkRoute(G[a],G[b]);const W=box.
   const anim=(s1,r1)=>{const sA=proj.scale(),rA=proj.rotate(),ri=d3.interpolate(rA,r1||rA),t0=performance.now();const st=now=>{const t=Math.min(1,(now-t0)/280),e=t*(2-t);proj.scale(sA*Math.pow(s1/sA,e));proj.rotate(ri(e));render();if(t<1)requestAnimationFrame(st)};requestAnimationFrame(st)};
   let goPend=false;const goNow=()=>{const P=curPos();if(!P)return false;anim(Math.max(proj.scale(),Math.min(sMax,Math.min(W,H)/2/(12*RAD))),[-P.lo,-P.la,0]);return true};
   const sub=()=>{if(!box.isConnected){LIVE.subs.delete(sub);liveGC();return}req();if(goPend&&LIVE.pos){goPend=false;goNow()}};LIVE.subs.add(sub);
-  return{redraw:()=>req(),zoomBy:f=>anim(Math.max(sMin,Math.min(sMax,proj.scale()*f))),reset:()=>anim(s0,r0),proj,goLive:()=>{if(posMode()==='gps')liveStart();if(!goNow()&&posMode()==='gps')goPend=true}}}
+  return{setFast:t=>{mkFast(t);req()},redraw:()=>req(),zoomBy:f=>anim(Math.max(sMin,Math.min(sMax,proj.scale()*f))),reset:()=>anim(s0,r0),proj,goLive:()=>{if(posMode()==='gps')liveStart();if(!goNow()&&posMode()==='gps')goPend=true}}}
 function apGeoMap(){if(apGeo)return apGeo;apGeo={};AP_GEO.split(';').forEach(s=>{const[c,la,lo,cc]=s.split(',');apGeo[c]={la:+la,lo:+lo,cc,tz:AP_TZOV[c]||CC_TZ[cc]}});return apGeo}
 /* Harita şeklindeki ülke anahtarı: ISO sayısal kod; kodu olmayanlar adla */
 function featKey(f){const n=f.properties&&f.properties.name;return n==='N. Cyprus'?'K':n==='Kosovo'?'X':f.id||({France:'250',Norway:'578'})[n]||null}
