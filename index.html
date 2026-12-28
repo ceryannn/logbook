@@ -406,7 +406,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v227'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v228'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -1354,7 +1354,7 @@ function renderStats(){const flights=flownF();
     <div class="tile"><div class="l">A330/350 uçuş saati</div><div class="v">${hm(wide)}</div></div>
     <div class="tile"><div class="l">B737 uçuş saati</div><div class="v">${hm(b737)}</div></div>
     ${(()=>{let km=0,lg=null;for(const f of real){const d=distKm(f.dep,f.arr);km+=d;if(!lg||d>lg.d)lg={d,f}}
-      return `<div class="tile"><div class="l">Toplam mesafe</div><div class="v">${fmtInt(km)}<small> km</small></div><div class="s">${fmtInt(km/1.852)} nm${lg&&lg.d?' · en uzun: '+esc(lg.f.dep)+'–'+esc(lg.f.arr)+' '+fmtInt(lg.d)+' km':''}</div></div>
+      return `<div class="tile"><div class="l">Toplam mesafe</div><div class="v">${fmtInt(km)}<small> km <span style="opacity:.75">(ışık hızıyla ${(km/299792.458).toLocaleString('tr-TR',{minimumFractionDigits:1,maximumFractionDigits:1})} sn)</span></small></div><div class="s">${fmtInt(km/1.852)} nm${lg&&lg.d?' · en uzun: '+esc(lg.f.dep)+'–'+esc(lg.f.arr)+' '+fmtInt(lg.d)+' km':''}</div></div>
       <div class="tile"><div class="l">Dünya turu / Ay</div><div class="v">${(km/EARTH_KM).toLocaleString('tr-TR',{maximumFractionDigits:1})}<small> tur</small></div><div class="s">Ay'a ${(km/MOON_KM).toLocaleString('tr-TR',{maximumFractionDigits:1})} kez · gidiş-dönüş ${(km/MOON_KM/2).toLocaleString('tr-TR',{maximumFractionDigits:1})} kez</div></div></div>`})()}
   </div>
   <h2>Limitler ve güncellik</h2>
