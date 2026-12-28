@@ -409,7 +409,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v231'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v232'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -2893,6 +2893,8 @@ async function logbookPdfIOS(html,from,to){toast('PDF hazırlanıyor…',30000,{
     for(let i=0;i<secs.length;i++){const cv=await window.html2canvas(secs[i],{scale:2.2,backgroundColor:'#fff',logging:false});const w=283,h=Math.min(196,w*cv.height/cv.width);if(i)doc.addPage();doc.addImage(cv.toDataURL('image/jpeg',.92),'JPEG',7,7,w,h)}
     box.remove();doc.save(`logbook_${from}_${to}.pdf`);toast('PDF hazır · paylaş menüsünden yazdırabilirsin',4000,{light:true})}
   catch(e){const b=$('#lbRender');if(b)b.remove();toast('PDF hazırlanamadı: '+(e&&e.message||e),5000,{light:true})}}
+/* Ayarlar'daki tarih/uçuş seçimleri: başka sekmeye gidip dönünce sıfırlanmasın (uygulama açık kaldıkça) */
+const SUM_ST={x:new Set()};
 function printLogbook(from,to){
   const html=buildLogbookPdf(from,to);if(html===null){toast('Bu tarih aralığında kayıt yok');return}
   if(IS_IOS){logbookPdfIOS(html,from,to);return} /* iPad/iPhone yatay sayfa ayarını yok sayıp sütunları sıkıştırıyor: orada sayfalar resim olarak yatay PDF'e çevrilir */
@@ -3078,10 +3080,10 @@ function renderSettings(){
   <input type="file" id="snf" accept=".pdf,application/pdf" hidden><button class="btn ghost" id="snBtn" style="width:100%">Kıdem listesi PDF'ini seç</button><p class="meta" id="snRes" style="margin:10px 0 0" hidden></p></div>
   <div class="card"><p><b>Excel'e aktar</b></p><button class="btn ghost" id="csv" style="width:100%">Tablo indir (.csv)</button></div>
   <div class="card"><p><b>Logbook çıktısı (PDF)</b></p><p class="meta" style="margin-top:-4px">Resmi logbook düzeninde, sayfa toplamlarıyla. Yazdır ekranında "PDF olarak kaydet"i seç.</p>
-    <div class="pdfr"><label>Başlangıç<input type="date" id="pdfFrom" value="${new Date().getFullYear()}-01-01"></label><label>Bitiş<input type="date" id="pdfTo" value="${isoToday()}"></label></div>
+    <div class="pdfr"><label>Başlangıç<input type="date" id="pdfFrom" value="${SUM_ST.pf||new Date().getFullYear()+'-01-01'}"></label><label>Bitiş<input type="date" id="pdfTo" value="${SUM_ST.pt||isoToday()}"></label></div>
     <button class="btn ghost" id="pdfGo" style="width:100%;margin-top:10px">PDF oluştur</button></div>
   <div class="card"><p><b>Logbook uçuşlarını topla</b></p><p class="meta" style="margin-top:-4px">İlk ve son uçuşu seç; aradaki uçuşlar toplanır. Aşağıdaki listeden istemediğin uçuşun işaretini kaldırabilirsin.</p>
-    <div class="pdfr"><label>İlk uçuş tarihi<input type="date" id="sumFromD" value="${new Date().getFullYear()}-01-01"></label><label>Son uçuş tarihi<input type="date" id="sumToD" value="${isoToday()}"></label></div>
+    <div class="pdfr"><label>İlk uçuş tarihi<input type="date" id="sumFromD" value="${SUM_ST.fd||new Date().getFullYear()+'-01-01'}"></label><label>Son uçuş tarihi<input type="date" id="sumToD" value="${SUM_ST.td||isoToday()}"></label></div>
     <div class="pdfr" style="margin-top:6px"><label>İlk uçuş<select id="sumFromF"></select></label><label>Son uçuş<select id="sumToF"></select></label></div>
     <div id="sumOut" style="margin-top:10px"></div><div id="sumList" class="suml"></div></div>
   <p class="meta">${flights.length.toLocaleString('tr-TR')} uçuş · ${notes.length} meydan notu · ${pilots.length.toLocaleString('tr-TR')} pilot kayıtlı.</p>
@@ -3121,11 +3123,11 @@ function renderSettings(){
     catch{toast('Bu dosya bir logbook yedeği değil')}};
   $('#exp').onclick=()=>download(`logbook-yedek-${isoToday()}.json`,JSON.stringify({v:2,flights,notes,pilots,planes}),'application/json');
   /* seçilen ilk ve son uçuş arasındaki uçuşların toplamı (logbook çıktısıyla aynı hesap) */
-  {const SUM_X=new Set(); /* listeden çıkarılan uçuşlar */const asc=flownF().filter(f=>f.date).sort((a,b)=>a.date.localeCompare(b.date)||String(a.off||'').localeCompare(String(b.off||'')));
+  {const SUM_X=SUM_ST.x; /* listeden çıkarılan uçuşlar (sayfadan çıkıp dönünce de korunur) */const asc=flownF().filter(f=>f.date).sort((a,b)=>a.date.localeCompare(b.date)||String(a.off||'').localeCompare(String(b.off||'')));
    const lbl=f=>f.sim?`${f.off||''} SIM ${f.ac||''}`:`${f.off||''} ${f.flt||''} ${f.dep||''}-${f.arr||''}`;
-   const fill=(dI,sI,last)=>{const d=$(dI).value;let day=asc.filter(f=>f.date===d);if(!day.length){/* o gün uçuş yoksa en yakın uçuş günü */const near=last?[...asc].reverse().find(f=>f.date<=d):asc.find(f=>f.date>=d);if(near){$(dI).value=near.date;day=asc.filter(f=>f.date===near.date)}}
-     $(sI).innerHTML=day.map(f=>`<option value="${esc(f.id)}">${esc(lbl(f))}</option>`).join('')||'<option value="">uçuş yok</option>';if(day.length)$(sI).value=(last?day[day.length-1]:day[0]).id};
-   const calc=()=>{const i=asc.findIndex(f=>f.id===$('#sumFromF').value),j=asc.findIndex(f=>f.id===$('#sumToF').value),o=$('#sumOut');if(i<0||j<0){o.innerHTML='<p class="meta">Seçilen aralıkta uçuş yok.</p>';return}
+   const fill=(dI,sI,last,keep)=>{const d=$(dI).value;let day=asc.filter(f=>f.date===d);if(!day.length){/* o gün uçuş yoksa en yakın uçuş günü */const near=last?[...asc].reverse().find(f=>f.date<=d):asc.find(f=>f.date>=d);if(near){$(dI).value=near.date;day=asc.filter(f=>f.date===near.date)}}
+     $(sI).innerHTML=day.map(f=>`<option value="${esc(f.id)}">${esc(lbl(f))}</option>`).join('')||'<option value="">uçuş yok</option>';if(day.length)$(sI).value=(keep&&day.some(f=>f.id===keep)?keep:(last?day[day.length-1]:day[0]).id)};
+   const calc=()=>{SUM_ST.fd=$('#sumFromD').value;SUM_ST.td=$('#sumToD').value;SUM_ST.ff=$('#sumFromF').value;SUM_ST.tf=$('#sumToF').value;const i=asc.findIndex(f=>f.id===$('#sumFromF').value),j=asc.findIndex(f=>f.id===$('#sumToF').value),o=$('#sumOut');if(i<0||j<0){o.innerHTML='<p class="meta">Seçilen aralıkta uçuş yok.</p>';return}
      if(i>j){o.innerHTML='<p class="meta">İlk uçuş son uçuştan sonra olamaz.</p>';return}
      const rng=asc.slice(i,j+1);if(SUM_X.r!==rng[0].id+'|'+rng[rng.length-1].id){SUM_X.r=rng[0].id+'|'+rng[rng.length-1].id}
      $('#sumList').innerHTML=rng.map(f=>`<label class="${SUM_X.has(f.id)?'off':''}"><input type="checkbox" data-sid="${esc(f.id)}" ${SUM_X.has(f.id)?'':'checked'}><span class="d">${esc(trDate(f.date).slice(0,5))}</span><span>${esc(lbl(f))}</span><b>${hm(f.sim?(f.simt||f.blk||0):(f.blk||0))}</b></label>`).join('');
@@ -3133,8 +3135,9 @@ function renderSettings(){
      const sel=rng.filter(f=>!SUM_X.has(f.id)),t={};let n=0,ns=0,pf=0;for(const f of sel){addSum(t,logRow(f));if(f.sim)ns++;else{n++;if(f.pf==='SELF')pf++}}
      const H=v=>hm(v||0),row=(a,b)=>`<div class="yl"><span>${a}</span><b class="num">${b}</b></div>`;
      o.innerHTML=`<div class="tile" style="margin:0">${row('Uçuş sayısı',n.toLocaleString('tr-TR')+(ns?` <small>+ ${ns} sim</small>`:'')+(SUM_X.size&&rng.some(f=>SUM_X.has(f.id))?` <small>(${rng.filter(f=>SUM_X.has(f.id)).length} hariç)</small>`:''))}${row('Toplam uçuş saati',H(t.tot))}${row('Gece',H(t.night))}${row('Gündüz',H((t.tot||0)-(t.night||0)))}${row('PIC',H(t.pic))}${row('Co-pilot',H(t.cop))}${row('İniş (gündüz / gece)',(t.ld||0)+' / '+(t.ln||0))}${row('PF olduğum uçuş',pf.toLocaleString('tr-TR'))}${ns?row('Simülatör (FSTD)',H(t.fstd)):''}</div>`};
-   const up=(w)=>{if(w!=='t')fill('#sumFromD','#sumFromF',false);if(w!=='f')fill('#sumToD','#sumToF',true);calc()};
-   $('#sumFromD').onchange=()=>up('f');$('#sumToD').onchange=()=>up('t');$('#sumFromF').onchange=calc;$('#sumToF').onchange=calc;up()}
+   const up=(w,init)=>{if(w!=='t')fill('#sumFromD','#sumFromF',false,init&&SUM_ST.ff);if(w!=='f')fill('#sumToD','#sumToF',true,init&&SUM_ST.tf);calc()};
+   $('#sumFromD').onchange=()=>up('f');$('#sumToD').onchange=()=>up('t');$('#sumFromF').onchange=calc;$('#sumToF').onchange=calc;up(null,true)}
+  $('#pdfFrom').onchange=()=>SUM_ST.pf=$('#pdfFrom').value;$('#pdfTo').onchange=()=>SUM_ST.pt=$('#pdfTo').value;
   $('#pdfGo').onclick=()=>{const a=$('#pdfFrom').value,b=$('#pdfTo').value;if(!a||!b||a>b){toast('Tarih aralığını kontrol et');return}printLogbook(a,b)};
   $('#csv').onclick=()=>{
     const cols=[['date','Tarih'],['flt','Sefer'],['dep','Kalkış'],['off','Off'],['arr','Varış'],['on','On'],['blk','Blok'],['night','Gece'],['simt','SIM'],['ac','Tip'],['reg','Tescil'],['role','Görev'],['pf','PF'],['p1','Pilot 1'],['p2','Pilot 2'],['p3','Pilot 3'],['p4','Pilot 4'],['js','J/S'],['ins','Instructor'],['rem','Açıklama']];
