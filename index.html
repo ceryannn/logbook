@@ -406,7 +406,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v224'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v225'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -2486,8 +2486,11 @@ async function ofpParseImgs(files,onPct,Tf,p,q){const st={w:[],img:true,Tf};let 
 /* Sadece haritadaki gün doğumu/batımı, imsak, iftar ve hesaplanan konum için (logbook gece süresi bundan etkilenmez).
    Take-off ve landing girildiyse uçak bu saatler arasında rotada ilerler, öncesinde kalkış sonrasında varış meydanında sayılır; girilmediyse blok süresi boyunca. */
 function airFrac(blk,tm){const a0=tm.a0||0,a1=tm.a1||tm.dur;if(a1<=a0)return Math.min(1,Math.max(0,blk/tm.dur));return blk<=a0?0:blk>=a1?1:(blk-a0)/(a1-a0)}
+/* Haritadaki gece/gündüz SHGM tanımıyla: gün batımından 30 dk sonrası ile gün doğumundan 30 dk öncesi arası gece (logbook gece süresi ayrı hesaplanır). */
 function routeDayNight(p,q,tm,RT){if(!tm||!p||!q)return null;RT=RT||mkRoute(p,q);const N=Math.max(60,Math.min(400,Math.round(tm.dur/2))),pts=[];
-  for(let i=0;i<=N;i++){const f=i/N,pos=RT.pos(airFrac(f*tm.dur,tm)),t=tm.t0+f*tm.dur*6e4;pts.push({f,lo:pos.lo,la:pos.la,t,nt:sunElev(t,pos.la,pos.lo)<NIGHT_EL})}
+  /* uçağın kendi yolu üzerinde güneş: 30 dk önceki ve sonraki yerinde de güneş batmışsa gece (uçuş öncesi/sonrası meydanda) */
+  const elAt=t=>{const m=(t-tm.t0)/6e4,ps=RT.pos(airFrac(Math.min(tm.dur,Math.max(0,m)),tm));return sunElev(t,ps.la,ps.lo)},shg=t=>elAt(t-18e5)<-.833&&elAt(t+18e5)<-.833;
+  for(let i=0;i<=N;i++){const f=i/N,pos=RT.pos(airFrac(f*tm.dur,tm)),t=tm.t0+f*tm.dur*6e4;pts.push({f,lo:pos.lo,la:pos.la,t,nt:shg(t)})}
   const runs=[];for(const pt of pts){const r=runs[runs.length-1];if(r&&r.nt===pt.nt)r.pts.push(pt);else{if(r)r.pts.push(pt);runs.push({nt:pt.nt,pts:[pt]})}}
   for(const r of runs){const ta=airFrac(r.pts[0].f*tm.dur,tm),tb=airFrac(r.pts[r.pts.length-1].f*tm.dur,tm),a=RT.pos(ta),b=RT.pos(tb);
     r.co=[[a.lo,a.la],...RT.verts.filter(v=>v.t>ta&&v.t<tb).map(v=>[v.lo,v.la]),[b.lo,b.la]]}
