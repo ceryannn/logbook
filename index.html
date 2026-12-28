@@ -346,6 +346,7 @@ select{-webkit-appearance:none;appearance:none;min-height:44px;background-image:
 span.nosim,span.onlysim,#simreg{display:flex;flex-direction:column;min-width:0}
 .pfbox{flex-direction:row;align-items:center;gap:12px;font-size:15px;color:var(--fg);text-transform:none;letter-spacing:0;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:var(--card)}
 .pfbox input{width:24px;height:24px;flex:none}
+.micw{position:relative;display:block}.micw textarea{padding-right:46px}.micb{position:absolute;right:6px;bottom:8px;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--mute);display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}.micb svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.micb.on{background:#e24b4a;border-color:#e24b4a;color:#fff;animation:micp 1.2s ease-in-out infinite}@keyframes micp{50%{box-shadow:0 0 0 7px rgba(226,75,74,.25)}}
 .settop{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 12px;color:var(--fg);font:inherit;cursor:pointer}.settop svg{width:28px;height:28px;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}.settop>span:nth-of-type(1){flex:1;min-width:0;display:flex;flex-direction:column}.settop b{font-size:15px}.settop small{color:var(--mute);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.setsync{flex:none;background:color-mix(in srgb,var(--fg) 10%,transparent);border-radius:9px;padding:6px 12px;font-size:13px;font-weight:600}
 .setgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}.settile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 8px 14px;color:var(--fg);font:600 14px var(--sans,inherit);cursor:pointer}.settile svg{width:30px;height:30px;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.settile:active,.settop:active{transform:scale(.98)}
 .suml{margin-top:8px;max-height:320px;overflow:auto;border-top:1px solid var(--line)}.suml label{display:flex!important;flex-direction:row!important;align-items:center;margin:0;gap:10px;padding:7px 2px;border-bottom:1px dashed var(--line);font:13px var(--mono);text-transform:none;letter-spacing:0;color:var(--fg)}.suml label.off{opacity:.45;text-decoration:line-through}.suml input{width:18px;height:18px;flex:none;margin:0}.suml span.d{color:var(--mute);min-width:62px}.suml b{margin-left:auto;font-weight:600}
@@ -411,7 +412,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v234'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v235'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -3073,6 +3074,16 @@ const setIco=(k,c)=>`<svg viewBox="0 0 24 24" aria-hidden="true" style="stroke:$
 const setSec=()=>{const h=history.state;return h&&h.v==='settings'&&h.sec?h.sec:null};
 const SET_TOP=()=>setSec()?'':`<button type="button" class="settop" data-go="sync">${setIco('cloud',sync?'#6fd3a3':'#8aa4c8')}<span><b>${sync?'Senkron açık':'Senkron kapalı'}</b><small>${sync?esc(syncText()):'Cihazlar arasında eşitlemek için bağlan'}</small></span>${sync?'<span class="setsync" id="snow2">Eşitle</span>':'<span class="setsync">Bağlan</span>'}</button>
   <div class="setgrid">${SET_TILES.filter(t=>t[0]!=='pin'||pinRec()).map(([k,ic,c,l])=>`<button type="button" class="settile" data-go="${k}">${setIco(ic,c)}<span>${l}</span></button>`).join('')}</div>`;
+/* Not alanlarında mikrofon: konuşulanı Türkçe yazıya döker (tarayıcının konuşma tanıması; çoğu cihazda internet ister) */
+const SpeechR=window.SpeechRecognition||window.webkitSpeechRecognition;let micRec=null,micBtn=null;
+function micStop(){if(micRec){try{micRec.stop()}catch{}}micRec=null;if(micBtn)micBtn.classList.remove('on');micBtn=null}
+function micAttach(root){if(!SpeechR)return;(root||document).querySelectorAll('textarea:not(#scode):not([data-mic])').forEach(ta=>{ta.dataset.mic='1';const w=document.createElement('span');w.className='micw';ta.parentNode.insertBefore(w,ta);w.appendChild(ta);
+  const b=document.createElement('button');b.type='button';b.className='micb';b.setAttribute('aria-label','Konuşarak yaz');b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></svg>';w.appendChild(b);
+  b.onclick=()=>{if(micBtn===b){micStop();return}micStop();const r=new SpeechR();r.lang='tr-TR';r.continuous=true;r.interimResults=false;
+    r.onresult=e=>{let t='';for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal)t+=e.results[i][0].transcript;t=t.trim();if(!t)return;const v=ta.value,sep=v&&!/\s$/.test(v)?' ':'';ta.value=v+sep+t;ta.dispatchEvent(new Event('input',{bubbles:true}));ta.scrollTop=ta.scrollHeight};
+    r.onerror=e=>{toast(e.error==='not-allowed'||e.error==='service-not-allowed'?'Mikrofon izni verilmedi':e.error==='network'?'Konuşma tanıma için internet gerekiyor':e.error==='no-speech'?'Ses algılanmadı':'Konuşma tanıma hatası',3000,{light:true})};
+    r.onend=()=>{if(micRec===r)micStop()};try{r.start();micRec=r;micBtn=b;b.classList.add('on')}catch{micStop()}}})}
+new MutationObserver(()=>{micAttach(document.getElementById('main'));if(micBtn&&!document.body.contains(micBtn))micStop()}).observe(document.getElementById('main')||document.body,{childList:true,subtree:true});
 function renderSettings(){
   const sec=setSec();setHeader(sec?SET_TTL[sec]||'Ayarlar':'Ayarlar',!!sec);
   main.innerHTML=`
