@@ -413,7 +413,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v236'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v237'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -2862,17 +2862,15 @@ function gcPoint(a,b,t){const v=p=>{const la=p.la*RAD,lo=p.lo*RAD;return[Math.co
   const A=v(a),B=v(b),dot=Math.min(1,Math.max(-1,A[0]*B[0]+A[1]*B[1]+A[2]*B[2])),w=Math.acos(dot);
   if(w<1e-6)return{la:a.la,lo:a.lo};const s=Math.sin(w),k1=Math.sin((1-t)*w)/s,k2=Math.sin(t*w)/s;
   const x=k1*A[0]+k2*B[0],y=k1*A[1]+k2*B[1],z=k1*A[2]+k2*B[2];return{la:Math.atan2(z,Math.hypot(x,y))/RAD,lo:Math.atan2(y,x)/RAD}}
-const NIGHT_EL=-6,nightCache=new Map(); /* NIGHT_EL artık gece hesabında kullanılmıyor (SHGM 30 dk kuralı) */
+const NIGHT_EL=-6,nightCache=new Map(); /* gece: rota üzerinde güneş ufkun 6° altında (sivil alacakaranlık sonu) */
 /* {n: gece dakikası, ln: iniş gece mi} ya da hesaplanamazsa null */
 function nightOf(f){if(!f||f.sim||!f.date)return null;const a=toMin(f.off),b=toMin(f.on);if(a==null||b==null)return null;
   const G=apGeoMap(),p=G[String(f.dep||'').toUpperCase()],q=G[String(f.arr||'').toUpperCase()];if(!p||!q)return null;
   const key=f.date+f.off+f.on+f.dep+f.arr+(f.rte?f.rte.length+f.rte.slice(-12):'');if(nightCache.has(key))return nightCache.get(key);
   const dur=blockOf(f.off,f.on),t0=Date.parse(f.date+'T00:00:00Z')+a*6e4;if(!dur||isNaN(t0))return null;
   const STEP=2;let n=0;const RT=mkRoute(p,q,rteGet(f.rte,String(f.dep).toUpperCase(),String(f.arr).toUpperCase()));
-  /* SHGM: gün batımından 30 dk sonrası ile gün doğumundan 30 dk öncesi arası gece. Uçağın kendi yolu üzerinde: 30 dk önceki ve 30 dk sonraki yerinde de güneş batmışsa (−0,833°) gece; blok öncesi/sonrası meydanda */
-  const el=m=>{const pos=RT.pos(Math.min(1,Math.max(0,m/dur)));return sunElev(t0+m*6e4,pos.la,pos.lo)},nt=m=>el(m-30)<-.833&&el(m+30)<-.833;
-  for(let s=0;s<dur;s+=STEP){const len=Math.min(STEP,dur-s),m=s+len/2;if(nt(m))n+=len}
-  const r={n:Math.round(Math.min(n,dur)),ln:nt(dur)};nightCache.set(key,r);return r}
+  for(let s=0;s<dur;s+=STEP){const len=Math.min(STEP,dur-s),m=s+len/2,pos=RT.pos(m/dur);if(sunElev(t0+m*6e4,pos.la,pos.lo)<NIGHT_EL)n+=len}
+  const r={n:Math.round(Math.min(n,dur)),ln:sunElev(t0+dur*6e4,q.la,q.lo)<NIGHT_EL};nightCache.set(key,r);return r}
 /* ---------- Logbook çıktısı (EASA düzeni, yazdır → PDF olarak kaydet) ---------- */
 const PDF_ROWS=24;const PDF_COLS=[6.2,3.6,3.6,3.6,3.6,6.2,5.6,5.6,5.6,7.6,3.4,3.4,5.2,5.6,5.4,5.4,2.8,3,4.2,4.2,6];
 function logRow(f){const r=nightOf(f),cpt=f.role==='CPT',ldg=f.pf==='SELF';
