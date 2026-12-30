@@ -413,7 +413,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v237'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v238'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -3083,8 +3083,7 @@ const SET_TTL={sync:'Senkronizasyon',pdf:'Logbook çıktısı',sum:'Uçuşları 
 const SET_ICO={'ti-file-type-pdf':'<path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M5 12V5a2 2 0 0 1 2-2h7l5 5v4"/><path d="M5 18h1.5a1.5 1.5 0 0 0 0-3H5v6M17 18h2M20 15h-3v6M11 15v6h1a2 2 0 0 0 2-2v-2a2 2 0 0 0-2-2z"/>','ti-sum':'<path d="M18 16v2a1 1 0 0 1-1 1H6l6-7-6-7h11a1 1 0 0 1 1 1v2"/>','ti-download':'<path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2M7 11l5 5 5-5M12 4v12"/>','ti-upload':'<path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2M7 9l5-5 5 5M12 4v12"/>','ti-table':'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M10 4v16"/>','ti-address-book':'<path d="M20 6v12a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/><path d="M10 16h6"/><circle cx="13" cy="11" r="2"/><path d="M4 8h3M4 12h3M4 16h3"/>','ti-list-numbers':'<path d="M11 6h9M11 12h9M12 18h8M4 16a2 2 0 1 1 4 0c0 .6-.5 1-1 1.5L4 20h4M6 10V4L4 6"/>','ti-lock':'<rect x="5" y="11" width="14" height="10" rx="2"/><circle cx="12" cy="16" r="1"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>','cloud':'<path d="M7 18a4.6 4.4 0 0 1 0-9 5 4.5 0 0 1 11 2h1a3.5 3.5 0 0 1 0 7z"/>'};
 const setIco=(k,c)=>`<svg viewBox="0 0 24 24" aria-hidden="true" style="stroke:${c}">${SET_ICO[k]||''}</svg>`;
 const setSec=()=>{const h=history.state;return h&&h.v==='settings'&&h.sec?h.sec:null};
-const SET_TOP=()=>setSec()?'':`<button type="button" class="settop" data-go="sync">${setIco('cloud',sync?'#6fd3a3':'#8aa4c8')}<span><b>${sync?'Senkron açık':'Senkron kapalı'}</b><small>${sync?esc(syncText()):'Cihazlar arasında eşitlemek için bağlan'}</small></span>${sync?'<span class="setsync" id="snow2">Eşitle</span>':'<span class="setsync">Bağlan</span>'}</button>
-  <div class="setgrid">${SET_TILES.filter(t=>t[0]!=='pin'||pinRec()).map(([k,ic,c,l])=>`<button type="button" class="settile" data-go="${k}">${setIco(ic,c)}<span>${l}</span></button>`).join('')}</div>`;
+const SET_TOP=()=>setSec()?'':`<div class="setgrid"><button type="button" class="settile" data-go="sync">${setIco('cloud',sync?'#6fd3a3':'#8aa4c8')}<span>Senkronizasyon</span></button>${SET_TILES.filter(t=>t[0]!=='pin'||pinRec()).map(([k,ic,c,l])=>`<button type="button" class="settile" data-go="${k}">${setIco(ic,c)}<span>${l}</span></button>`).join('')}</div>`;
 /* Not alanlarında mikrofon: konuşulanı Türkçe yazıya döker (tarayıcının konuşma tanıması; çoğu cihazda internet ister) */
 const SpeechR=window.SpeechRecognition||window.webkitSpeechRecognition;let micRec=null,micBtn=null;
 function micStop(){if(micRec){try{micRec.stop()}catch{}}micRec=null;if(micBtn)micBtn.classList.remove('on');micBtn=null}
