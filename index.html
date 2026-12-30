@@ -390,6 +390,9 @@ textarea{min-height:90px;resize:vertical}
 .toast button{flex:none;background:rgba(255,255,255,.12);color:#fff;border:0;border-radius:8px;padding:8px 14px;font:700 14px var(--sans);cursor:pointer}
 .toast button:active{background:rgba(255,255,255,.22)}
 .pqbar{display:flex;gap:8px;align-items:center}
+.pflb{position:relative;display:flex;align-items:center;justify-content:center;width:34px;height:32px;margin-left:auto;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--fg);flex:none;padding:0}.pflb svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.pflb.act{border-color:var(--accent);color:var(--accent)}.pflb b{position:absolute;top:-6px;right:-6px;min-width:16px;height:16px;border-radius:8px;background:var(--accent);color:var(--accent-fg,#0d1520);font:700 10px/16px var(--sans,inherit);padding:0 4px}
+.pflp{background:var(--card);border:1px solid var(--accent);border-radius:12px;padding:10px 12px;margin:0 0 10px}.pflr{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:4px 0}.pflr>i{font-style:normal;width:44px;flex:none;color:var(--mute);font-size:13px}.pflsub{margin:2px 0 6px 50px;padding-left:8px;border-left:2px solid var(--accent)}
+.pflc{border:1px solid var(--line);border-radius:14px;padding:4px 11px;font:600 13px var(--sans,inherit);background:transparent;color:var(--fg);cursor:pointer}.pflc.on{background:color-mix(in srgb,var(--accent) 20%,transparent);border-color:var(--accent);color:var(--accent)}.pflsub .pflc{font-size:12px;padding:3px 9px}.pflst{font:600 11px var(--sans,inherit);color:var(--mute);min-width:26px}.pflclr{margin-left:auto;background:none;border:0;color:var(--accent);font:600 13px var(--sans,inherit);cursor:pointer}
 .pmeta{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:8px 0}.pmeta .meta{margin:0}.seg.asort{grid-template-columns:repeat(3,auto);flex:none}.seg.psort.asort button{padding:6px 10px;white-space:nowrap}.seg.psort button{padding:6px 12px;font-size:13px;min-height:32px}.pqbar .search{flex:1;min-width:0;margin:0}.pqbar .btn{flex:none;width:auto;margin:0;padding:10px 14px;white-space:nowrap}.pqbar{align-items:stretch}.pqbar .datebtn{min-height:46px}
 .empty{text-align:center;color:var(--mute);padding:40px 10px}
 button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -413,7 +416,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v240'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v241'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -2356,21 +2359,42 @@ function planeList(){const flights=flownF();
   for(const p of planes)if(!m.has(p.id))m.set(p.id,{reg:p.id,ac:p.ac||'',n:0,last:'',m:0});
   const notes=new Map(planes.map(p=>[p.id,p.note||'']));
   return [...m.values()].map(e=>({...e,note:notes.get(e.reg)||'',omts:omtsOf(e.reg)})).sort((a,b)=>b.last.localeCompare(a.last)||a.reg.localeCompare(b.reg))}
+
+/* Uçaklar filtresi: tip (737/330/350 + alt tipler), OMTS, notlu — seçim cihazda kalır */
+let PFL=(()=>{try{return JSON.parse(localStorage.getItem('planeFlt'))||{}}catch{return {}}})(),pflOpen=false;PFL={t:PFL.t||[],s:PFL.s||{},o:PFL.o||[],n:!!PFL.n};
+const pflSave=()=>{try{localStorage.setItem('planeFlt',JSON.stringify(PFL))}catch{}};
+const acFam=a=>{a=String(a||'');const m=a.match(/\b(?:A|B)?\s*(7\d7|3[2-8]\d)/i);return m?m[1]:''};
+const acSub=a=>{a=String(a||'');if(/max/i.test(a))return 'MAX';const m=a.match(/-(\d{3}F?|\d{3}[A-Z]{0,2})/i);return m?m[1].toUpperCase():''};
+const pflCount=()=>PFL.t.length+PFL.o.length+(PFL.n?1:0)+Object.values(PFL.s).reduce((x,v)=>x+v.length,0);
+function pflPass(e){const f=acFam(e.ac);if(PFL.t.length){if(!PFL.t.includes(f))return false;const ss=PFL.s[f]||[];if(ss.length&&!ss.includes(acSub(e.ac)))return false}
+  if(PFL.o.length&&!PFL.o.includes(omtsSt(e.reg)))return false;if(PFL.n&&!e.note)return false;return true}
+function pflPanel(all){const fams=['737','330','350'].concat([...new Set(all.map(e=>acFam(e.ac)).filter(f=>f&&!['737','330','350'].includes(f)))].sort());
+  const subs=f=>{const o=f==='737'?['400','500','600','700','800','900','MAX']:[];const set=[...new Set(all.filter(e=>acFam(e.ac)===f).map(e=>acSub(e.ac)).filter(Boolean))];return set.sort((a,b)=>{const ia=o.indexOf(a),ib=o.indexOf(b);return ia>=0&&ib>=0?ia-ib:a.localeCompare(b,'tr',{numeric:true})})};
+  const ch=(k,v,on,l)=>`<button type="button" class="pflc${on?' on':''}" data-k="${k}" data-v="${esc(v)}">${esc(l||v)}</button>`;
+  return `<div class="pflp" id="pflp"><div class="pflr"><i>Tip</i>${fams.map(f=>ch('t',f,PFL.t.includes(f))).join('')}</div>
+  ${fams.filter(f=>PFL.t.includes(f)).map(f=>{const sb=subs(f);return sb.length>1?`<div class="pflr pflsub">${PFL.t.length>1?'<span class="pflst">'+f+'</span>':''}${ch('sa',f,!(PFL.s[f]||[]).length,'Tümü')}${sb.map(x=>ch('s:'+f,x,(PFL.s[f]||[]).includes(x))).join('')}</div>`:''}).join('')}
+  <div class="pflr"><i>OMTS</i>${ch('o','1',PFL.o.includes('1'),'Var')}${ch('o','0',PFL.o.includes('0'),'Yok')}${ch('o','?',PFL.o.includes('?'),'Bilinmiyor')}</div>
+  <div class="pflr"><i>Not</i>${ch('n','1',PFL.n,'Notlu')}${pflCount()?'<button type="button" class="pflclr" id="pflclr">Temizle</button>':''}</div></div>`}
+function pflBind(){const p=$('#pflp');if(p)p.querySelectorAll('.pflc').forEach(b=>b.onclick=()=>{const k=b.dataset.k,v=b.dataset.v,tg=(a,x)=>a.includes(x)?a.filter(y=>y!==x):a.concat(x);
+    if(k==='t'){PFL.t=tg(PFL.t,v);if(!PFL.t.includes(v))delete PFL.s[v]}else if(k==='sa')PFL.s[v]=[];else if(k.startsWith('s:')){const f=k.slice(2);PFL.s[f]=tg(PFL.s[f]||[],v)}else if(k==='o')PFL.o=tg(PFL.o,v);else if(k==='n')PFL.n=!PFL.n;
+    pflSave();planeShown=80;renderPlanes()});
+  const c=$('#pflclr');if(c)c.onclick=()=>{PFL={t:[],s:{},o:[],n:false};pflSave();planeShown=80;renderPlanes()};
+  const fb=$('#pflb');if(fb)fb.onclick=()=>{pflOpen=!pflOpen;renderPlanes()}}
 let planeSort=getSort('planeSort','recent');
 function renderPlanes(){
   setHeader('Uçaklar');
   const all=planeList(),q=fold(planeQuery);
-  const list=all.filter(e=>!q||fold(e.reg+' '+e.reg.replace('-','')+' '+e.ac+' '+e.note).includes(q));
+  const list=all.filter(e=>(!q||fold(e.reg+' '+e.reg.replace('-','')+' '+e.ac+' '+e.note).includes(q))&&pflPass(e)),fc=pflCount();
   if(planeSort==='most')list.sort((a,b)=>b.n-a.n||b.m-a.m||a.reg.localeCompare(b.reg));else if(planeSort==='az')list.sort((a,b)=>a.reg.localeCompare(b.reg));
   main.innerHTML=`<input class="search" id="aq" type="search" placeholder="Ara" value="${esc(planeQuery)}">
-  <div class="pmeta"><div class="meta">${list.length.toLocaleString('tr-TR')} uçak · ${all.filter(e=>e.note).length} notlu</div>${sortSeg('plso',planeSort)}</div><div class="list" id="al"></div><button class="more" id="amore" hidden>Daha fazla göster</button>`;
+  <div class="pmeta"><div class="meta">${list.length.toLocaleString('tr-TR')} uçak · ${all.filter(e=>e.note).length} notlu</div><button type="button" class="pflb${fc||pflOpen?' act':''}" id="pflb" aria-label="Filtre" aria-expanded="${pflOpen}"><svg viewBox="0 0 24 24"><path d="M4 5h16l-6 8v6l-4-2v-4z"/></svg>${fc?'<b>'+fc+'</b>':''}</button>${sortSeg('plso',planeSort)}</div>${pflOpen?pflPanel(all):''}<div class="list" id="al"></div><button class="more" id="amore" hidden>Daha fazla göster</button>`;
   const draw=()=>{$('#al').innerHTML=list.slice(0,planeShown).map(e=>`<div class="row" data-id="${esc(e.reg)}">
       <div class="route">${esc(e.reg)}${omtsBadge(e.reg)}</div><div class="badges">${e.note?'<span class="ndot" title="Bu uçakta not var"></span>':''}</div>
       <div class="sub">${[esc(e.ac),e.n?e.n+' uçuş':'',e.m?hm(e.m)+' saat':'',e.last?'son '+trDate(e.last):''].filter(Boolean).join(' · ')}</div><div></div></div>`).join('')||'<div class="empty">Sonuç yok</div>';
     $('#amore').hidden=list.length<=planeShown;
     document.querySelectorAll('#al .row').forEach(r=>r.onclick=()=>nav({v:'editPlane',id:r.dataset.id}))};
   $('#amore').onclick=()=>{planeShown+=100;draw()};
-  bindSort('plso','planeSort',s=>{planeSort=s;planeShown=80;renderPlanes();scrollTo(0,0)});
+  bindSort('plso','planeSort',s=>{planeSort=s;planeShown=80;renderPlanes();scrollTo(0,0)});pflBind();
   const aq=$('#aq');aq.oninput=()=>{planeQuery=aq.value;planeShown=80;renderPlanes();const e=$('#aq');e.focus();e.setSelectionRange(e.value.length,e.value.length)};
   draw()}
 /* Uçak (tescil) kartı: o uçakla uçuşların özeti, gidilen meydanlar, birlikte uçulan pilotlar, notlar */
