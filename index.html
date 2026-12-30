@@ -416,7 +416,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v241'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v242'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -526,7 +526,10 @@ function linkUnassigned(p){const k=fold(p.name);let n=0;
 function unassignedCount(p){const k=fold(p.name);let n=0;for(const f of flights)if(SLOTS.some(s=>fold(f[s])===k&&!(f.pid&&f.pid[s])))n++;return n}
 /* Bir kerelik temizlik (her cihazda bir kez): eski otomatik Ali Fuat düzeltmesinin bıraktığı 93426 kaydı.
    O düzeltme kaldırıldı; 93426 artık kendiliğinden oluşmaz. Uçuşları ve fotoğrafı 71187'ye geri verilir. */
-async function runFixes(){const a=await fixSim1115(),b=await fixAF();return a||b}
+/* A330 alt tipleri: tescile göre gerçek tip (internet kayıtları, kullanıcı onayıyla 31.12.2026). Her açılışta kontrol edilir; doğruysa dokunmaz. */
+const A330_REG={'TC-JDP':'A330-200F','TC-JDS':'A330-200F','TC-JOZ':'A330-200F','TC-JCI':'A330-200F','TC-JOO':'A330-200F','TC-JOU':'A330-200F','TC-JIO':'A330-200','TC-JIP':'A330-200','TC-JIR':'A330-200','TC-JIZ':'A330-200','TC-JNA':'A330-200','TC-JND':'A330-200','TC-JNE':'A330-200'};
+async function fixA330(){let n=0;for(const f of flights){const t=A330_REG[String(f.reg||'').toUpperCase()];if(t&&!f.sim&&/^A330/.test(f.ac||'')&&f.ac!==t){f.ac=t;mark('f',f.id,f);n++}}if(n){await save();console.log('A330 tip düzeltmesi:',n)}return n>0}
+async function runFixes(){const a=await fixSim1115(),b=await fixAF(),c=await fixA330();return a||b||c}
 /* Bir kerelik: 6 Kasım 2015 kaydı simülatör (B737-800, TC-ZZZ, 4:00). Elle SIM'e çevrilmiş olsa da tarihten bulunur. */
 async function fixSim1115(){
   try{if(localStorage.getItem('fixSIM1115b'))return false}catch{}
