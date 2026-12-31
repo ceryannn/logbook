@@ -311,7 +311,7 @@ input[type=search]::-webkit-search-cancel-button:hover{opacity:1}
 .caln{grid-row:1;font-size:11px;color:var(--mute);padding:3px 0 0 6px;z-index:1;pointer-events:none}.caln.out{opacity:.35}
 .calb{position:absolute;left:calc((100% - 6 * var(--cg)) / 7 * var(--x0) + var(--cg) * var(--g0));width:calc((100% - 6 * var(--cg)) / 7 * (var(--x1) - var(--x0)) + var(--cg) * (var(--g1) - var(--g0)) - 1px);z-index:2;height:var(--bh);margin:0;border:0;border-radius:6px;background:color-mix(in srgb,var(--accent) 55%,var(--card));color:var(--fg);font:700 10px var(--mono);display:flex;align-items:center;justify-content:space-between;gap:4px;padding:0 5px;white-space:nowrap;overflow:visible;cursor:pointer;min-width:0}
 .calb span{font-weight:400;opacity:.75;font-size:9.5px;overflow:hidden;text-overflow:ellipsis}.calb.cl{border-top-left-radius:0;border-bottom-left-radius:0}.calb.cr{border-top-right-radius:0;border-bottom-right-radius:0}
-.calb.lr{justify-content:flex-end}.calb.pl{background:transparent;border:1px dashed var(--accent);color:var(--accent)}.calb.sim{background:var(--chip);color:var(--mute)}
+.calb.lr{justify-content:flex-end}.calb.pl.sim{color:var(--mute);border-color:var(--mute)}.calb.pl{background:transparent;border:1px dashed var(--accent);color:var(--accent)}.calb.sim{background:var(--chip);color:var(--mute)}
 .callg{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mute);margin:8px 2px 4px}.callg i{display:inline-block;width:16px;height:9px;border-radius:3px;margin-right:5px;vertical-align:-1px;background:color-mix(in srgb,var(--accent) 55%,var(--card))}.callg i.pl{background:transparent;border:1px dashed var(--accent)}
 .lvtg{display:flex;gap:2px;padding:2px;border-radius:999px;background:rgba(255,255,255,.18);margin-right:6px}.lvtg[hidden]{display:none}
 .lvtg button{width:32px;height:26px;padding:0;border-radius:999px;display:flex;align-items:center;justify-content:center;opacity:.55;color:inherit;background:transparent}
@@ -417,7 +417,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v244'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v245'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -428,6 +428,7 @@ let flights=[], notes=[], pilots=[], settings=[], planes=[];
 async function load(){flights=(await dbGet('flights'))||[];notes=(await dbGet('notes'))||[];pilots=(await dbGet('pilots'))||[];settings=(await dbGet('settings'))||[];planes=(await dbGet('planes'))||[];flights.forEach(f=>{if(f.off)f.off=padT(f.off);if(f.blk&&!f.sim&&isPlanned(f)&&f.pblk!==f.blk)f.pblk=f.blk;if(f.on)f.on=padT(f.on);if(f.tko)f.tko=padT(f.tko);if(f.ldg)f.ldg=padT(f.ldg)});
   sync=(await dbGet('sync'))||null;pending=(await dbGet('pending'))||{};
   flights.forEach(normF);sortF();if(flights.length&&(await dbGet('fmt'))!==2){await saveData();await dbPut('fmt',2)}
+  {const ps=flights.filter(f=>f.sim&&isPlanned(f)&&!f.plan);if(ps.length){ps.forEach(f=>{f.plan=1;mark('f',f.id,f)});await saveData()}} /* ileri tarihli simülatörler planlı */
   if(!(await dbGet('planMig'))){/* bugüne kadar eklenen planlı uçuşları işaretle */flights.filter(isPlanned).forEach(f=>{if(!f.plan){f.plan=1;mark('f',f.id,f)}});await saveData();await dbPut('planMig',1)}
   if(syncPilotNames())await saveData(); /* Pilotlar'da düzeltilen isimler uçuşlara da yansısın */
   shadowAll();
@@ -603,12 +604,12 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 const pad=n=>String(n).padStart(2,'0');
 function hm(m){m=Math.round(m||0);const h=Math.floor(m/60);return h.toLocaleString('tr-TR')+':'+pad(m%60)}
 /* Planlı uçuş: kalkış zamanı (UTC) henüz gelmemiş uçuş */
-function isPlanned(f){if(!f||f.sim||!f.date)return false;const t=Date.parse(f.date+'T'+(padT(f.off)||'00:00')+':00Z');return t>Date.now()}
+function isPlanned(f){if(!f||!f.date)return false; /* ileri tarihli simülatör de planlı */const t=Date.parse(f.date+'T'+(padT(f.off)||'00:00')+':00Z');return t>Date.now()}
 let warnSeen=false; /* uyarıya basılınca program yeniden açılana kadar gizlenir */
 /* × ile kapatılan uyarı o gün (aynı içerikle) bir daha gösterilmez */
 function warnKey(wl){return new Date().toLocaleDateString('sv')+'|'+wl.join('|').length+'|'+wl.map(s=>s.replace(/<[^>]+>/g,'')).join('|').slice(0,400)}
 function warnHidden(wl){try{return localStorage.getItem('warnHide')===warnKey(wl)}catch{return false}}
-const plannedIn=ym=>flights.filter(f=>isPlanned(f)&&String(f.date).startsWith(ym)); /* o aydaki planlı uçuşlar */
+const plannedIn=ym=>flights.filter(f=>!f.sim&&isPlanned(f)&&String(f.date).startsWith(ym)); /* o aydaki planlı uçuşlar */
 const omtsOf=r=>!!(r&&planes.find(p=>p.id===r&&p.omts===true));
 const omtsSt=r=>{const p=planes.find(x=>x.id===r);return p&&typeof p.omts==='boolean'?(p.omts?'1':'0'):'?'}; /* 1 var, 0 yok, ? bilinmiyor */ /* uçakta OMTS (mobil telefon) var mı */
 /* OMTS etiketi: yazı, cihazdaki gerçek yazı tipiyle ölçülüp yeşil/kırmızı alanın tam ortasına konur */
@@ -963,7 +964,7 @@ function renderList(){
     if(fc)for(const k in fc)if(fc[k].first){const p=fc[k].first;wl.push(`<b>${nm[k]}</b> ${trDate(p.date)} ${esc(p.flt||'')} ${esc(p.dep)}→${esc(p.arr)} planlı uçuşuyla aşılıyor`)}}
   const todo=flights.filter(needsDone).sort((a,b)=>a.date.localeCompare(b.date));
   const cwHtml=wl.length&&!warnSeen&&!warnHidden(wl)?`<button type="button" class="curwarn${cw.some(c=>c.left===null||c.left<0)||dw.some(d=>d.left<0)?' bad':''}" id="curwarn">⚠︎ <span>${wl.join('<br>')}</span><i class="wx" role="button" aria-label="Bugün gizle" title="Bugün gizle">×</i></button>`:'';
-  const todoHtml=todo.length?`<button type="button" class="curwarn todo" id="todowarn">✎ <span><b>${todo.length} uçuş tamamlanmayı bekliyor.</b> Programdan geldiler, saatleri tarifeli: gerçek off/on, tescil ve PF/PM'i gir ›</span></button>`:'';
+  const todoHtml=todo.length?`<button type="button" class="curwarn todo" id="todowarn">✎ <span><b>${todo.length} ${todo.every(f=>f.sim)?'simülatör':'uçuş'} tamamlanmayı bekliyor.</b> Saatleri planlanan saatler: ${todo.every(f=>f.sim)?'gerçek saatleri gir':'gerçek off/on, tescil ve PF/PM\'i gir'} ›</span></button>`:'';
   main.innerHTML=cwHtml+todoHtml+`<div class="calv" id="calv" hidden></div><div class="qbar"><input class="search" id="q" type="search" placeholder="Ara" value="${esc(query)}"><button type="button" class="datebtn" id="jdb" title="Tarihe git" aria-label="Tarihe git"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></button><div class="jpop" id="jpop" hidden><form id="jform"><input id="jtx" inputmode="numeric" autocomplete="off" placeholder="gg.aa.yyyy" maxlength="10" aria-label="Tarih yaz"><button class="btn" type="submit">Git</button></form><div class="jrow"><span class="meta" id="jhint">Örn. 7.11.2026 · 071126 · 7.11</span><label class="jcal">Takvim<input type="date" id="jd" tabindex="-1"></label></div></div><button type="button" class="datebtn" id="rosterb" title="Programdan planlı uçuş ekle" aria-label="Programdan planlı uçuş ekle"><svg viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M7 12h10"/></svg></button><input type="file" id="rosterf" accept="image/*,application/pdf" hidden><input type="file" id="rosterg" accept="image/*" hidden><input type="file" id="rosterc" accept="image/*" capture="environment" hidden></div><div class="meta" id="cnt"></div><div class="list" id="lst"></div><button class="more" id="more" hidden>Daha fazla göster</button>`;
   const q=$('#q');q.oninput=()=>{query=q.value;shown=60;drawRows()};
   {const w=$('#curwarn');if(w)w.onclick=e=>{if(e.target.closest('.wx')){try{localStorage.setItem('warnHide',warnKey(wl))}catch{}w.onclick=null;w.classList.add('wdone');w.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Uyarı bugün için gizlendi</span>';setTimeout(()=>{w.classList.add('wgo');setTimeout(()=>w.remove(),420)},1800);return}warnSeen=true;document.querySelector('nav button[data-v=stats]').click()}}
@@ -1736,7 +1737,7 @@ function crewMissing(f,seats){if(!seats||!seats.length)return [];const have=new 
 const timesChanged=(ex,x)=>!!(ex&&isPlanned(ex)&&x.off&&(ex.date!==x.date||ex.off!==x.off||(x.on&&ex.on!==x.on)||ex.dep!==x.dep||ex.arr!==x.arr));
 const span=f=>{const d=Date.parse(f.date+'T'+(f.off||'00:00')+':00Z');let a=f.on?Date.parse(f.date+'T'+f.on+':00Z'):d+60*6e4;while(a<=d)a+=864e5;return [d,a]};
 function rosterConflicts(x,list){if(rosterExists(x)||!x.date||!x.off)return [];const [d,a]=span(x),pad=30*6e4;
-  return flights.filter(f=>isPlanned(f)&&!list.some(y=>rosterExists(y)===f)&&(()=>{const [fd,fa]=span(f);return fd<a+pad&&fa>d-pad})())}
+  return flights.filter(f=>!f.sim&&isPlanned(f)&&!list.some(y=>rosterExists(y)===f)&&(()=>{const [fd,fa]=span(f);return fd<a+pad&&fa>d-pad})())}
 function rosterDialog(list){return new Promise(res=>{
   const ov=document.createElement('div');ov.className='pinov';
   const now=Date.now();
