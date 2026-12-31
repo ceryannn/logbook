@@ -68,7 +68,7 @@ body.mapfull-on{overflow:hidden}
 .crow .nm{font-weight:600}.crow{width:100%;text-align:left;background:none;border:0;color:inherit;font:inherit;cursor:pointer}
 h3.sec{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin:18px 2px 8px}
 .topb{position:fixed;left:max(14px,env(safe-area-inset-left,0px));bottom:calc(80px + env(safe-area-inset-bottom,0px));z-index:6;display:flex;align-items:center;gap:8px;opacity:0;transform:translateY(8px);transition:opacity .18s,transform .18s;pointer-events:none}
-.topb.on{opacity:1;transform:none}.topb.on>*{pointer-events:auto}
+.topb.on{opacity:1;transform:none}.topb.dn .tgo svg{transform:rotate(180deg)}.topb.on>*{pointer-events:auto}
 .tinfo{display:flex;flex-direction:column;gap:1px;padding:7px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--fg);box-shadow:0 6px 18px rgba(0,0,0,.28);cursor:default;user-select:none}
 .tinfo b{font-size:14px;font-weight:600}.tinfo .tc{font-size:11.5px;opacity:.65;font-variant-numeric:tabular-nums}
 .tgo{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--accent);color:var(--accent-fg);display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.3)}
@@ -306,14 +306,14 @@ input[type=search]::-webkit-search-cancel-button:hover{opacity:1}
 @media (min-width:1600px){#calv{--cn:34px;--cb:36px;--cp:30px;width:min(1560px,calc(100vw - 96px))}#calv .calh b{font-size:28px}#calv .calh .meta{font-size:18px}#calv .calnav{width:46px;height:46px;font-size:28px}#calv .calwd{font-size:16px}#calv .calwk{column-gap:8px;--cg:8px;margin-bottom:8px}#calv .caln{font-size:17px;padding:8px 0 0 11px}#calv .calb{--bh:32px;font-size:15.5px;padding:0 12px;border-radius:8px}#calv .calb span{font-size:14px}#calv .callg{font-size:16px}}.calh{display:flex;align-items:center;gap:6px;margin:2px 0 8px}.calh b{font-size:17px;min-width:0}.calh .meta{margin-left:auto;font-size:12.5px}
 .calnav{width:34px;height:34px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--fg);font-size:20px;line-height:1;cursor:pointer}
 .calm .calh b{display:inline-block;padding:3px 13px;border-radius:999px;border:1px solid var(--line);color:var(--mute)}.calm.cur .calh b{border:1.5px solid var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 15%,transparent)}.calm.dk .cald:not(.out){background:color-mix(in srgb,var(--card) 62%,var(--bg));border-color:color-mix(in srgb,var(--line) 65%,var(--bg))}.calm.dk .caln{opacity:.75}
-.calv .cald.today{border:2px solid var(--accent);background:color-mix(in srgb,var(--accent) 22%,var(--card));box-shadow:0 0 10px color-mix(in srgb,var(--accent) 60%,transparent)}.caln.today{color:var(--fg);font-weight:800}
+.calv .cald.hit{outline:3px solid #f5b400;outline-offset:1px;transition:outline-color .3s}.qbar.calq{justify-content:flex-end}.calv .cald.today{border:2px solid var(--accent);background:color-mix(in srgb,var(--accent) 22%,var(--card));box-shadow:0 0 10px color-mix(in srgb,var(--accent) 60%,transparent)}.caln.today{color:var(--fg);font-weight:800}
 .calwd{display:grid;grid-template-columns:repeat(7,1fr);font-size:11px;color:var(--mute);text-align:center;margin-bottom:3px}
 .calwk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));column-gap:3px;margin-bottom:3px}
 .cald{grid-row:1/-1;background:var(--card);border:1px solid var(--line);border-radius:7px}.cald.out{background:transparent;border-color:transparent}.cald.today{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
 .caln{grid-row:1;font-size:11px;color:var(--mute);padding:3px 0 0 6px;z-index:1;pointer-events:none}.caln.out{opacity:.35}
-.calb{position:absolute;left:calc((100% - 6 * var(--cg)) / 7 * var(--x0) + var(--cg) * var(--g0));width:calc((100% - 6 * var(--cg)) / 7 * (var(--x1) - var(--x0)) + var(--cg) * (var(--g1) - var(--g0)) - 1px);z-index:2;height:var(--bh);margin:0;border:0;border-radius:6px;background:color-mix(in srgb,var(--accent) 55%,var(--card));color:var(--fg);font:700 10px var(--mono);display:flex;align-items:center;justify-content:space-between;gap:4px;padding:0 5px;white-space:nowrap;overflow:visible;cursor:pointer;min-width:0}
+.calb{position:absolute;left:calc((100% - 6 * var(--cg)) / 7 * var(--x0) + var(--cg) * var(--g0));width:calc((100% - 6 * var(--cg)) / 7 * (var(--x1) - var(--x0)) + var(--cg) * (var(--g1) - var(--g0)) - 1px);min-width:8px;z-index:2;height:var(--bh);margin:0;border:0;border-radius:6px;background:color-mix(in srgb,var(--accent) 55%,var(--card));color:var(--fg);font:700 10px var(--mono);display:flex;align-items:center;justify-content:space-between;gap:4px;padding:0 5px;white-space:nowrap;overflow:visible;cursor:pointer;min-width:0}
 .calb span{font-weight:400;opacity:.75;font-size:9.5px;overflow:hidden;text-overflow:ellipsis}.calb.cl{border-top-left-radius:0;border-bottom-left-radius:0}.calb.cr{border-top-right-radius:0;border-bottom-right-radius:0}
-.calb.lr{justify-content:flex-end}.calb.pl.sim{color:var(--mute);border-color:var(--mute)}.calb.pl{background:transparent;border:1px dashed var(--accent);color:var(--accent)}.calb.sim{background:var(--chip);color:var(--mute)}
+.calb.lr{justify-content:flex-end}.calt{font-style:normal;overflow:hidden;text-overflow:clip;display:block;flex:none}.calb.pl.sim{color:var(--mute);border-color:var(--mute)}.calb.pl{background:transparent;border:1px dashed var(--accent);color:var(--accent)}.calb.sim{background:var(--chip);color:var(--mute)}
 .callg{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mute);margin:8px 2px 4px}.callg i{display:inline-block;width:16px;height:9px;border-radius:3px;margin-right:5px;vertical-align:-1px;background:color-mix(in srgb,var(--accent) 55%,var(--card))}.callg i.pl{background:transparent;border:1px dashed var(--accent)}
 .lvtg{display:flex;gap:2px;padding:2px;border-radius:999px;background:rgba(255,255,255,.18);margin-right:6px}.lvtg[hidden]{display:none}
 .lvtg button{width:32px;height:26px;padding:0;border-radius:999px;display:flex;align-items:center;justify-content:center;opacity:.55;color:inherit;background:transparent}
@@ -419,7 +419,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v246'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v247'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -771,7 +771,14 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{const v=b.data
 $('#back').onclick=back;
 /* Uçuşlar listesinde aşağı inince solda: hangi aydasın + kaçıncı uçuş; basınca en başa */
 {const tb=$('#topb'),AY=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];let raf=0;
-  const upd=()=>{raf=0;const lst=document.getElementById('lst');const show=view==='list'&&lst&&window.scrollY>window.innerHeight*.8;
+  const updCal=()=>{const cur=document.querySelector('#calv .calm.cur'),hdr=document.querySelector('header'),y=(hdr?hdr.getBoundingClientRect().bottom:0)+40;
+    const r=cur&&cur.getBoundingClientRect(),show=!!r&&(r.bottom<y||r.top>innerHeight-60);
+    if(!show){if(!tb.hidden){tb.classList.remove('on');tb.hidden=true}return}
+    let sec=null;for(const m of document.querySelectorAll('#calv .calm')){if(m.getBoundingClientRect().bottom>y){sec=m;break}}
+    if(sec){$('#topm').textContent=sec.querySelector('.calh b').textContent;$('#topc').textContent=sec.querySelector('.calh .meta').textContent}
+    tb.classList.toggle('dn',r.top>y);const g=$('#topgo');g.setAttribute('aria-label','Bu aya git');g.title='Bu aya git';
+    if(tb.hidden){tb.hidden=false;requestAnimationFrame(()=>tb.classList.add('on'))}};
+  const upd=()=>{raf=0;if(view==='list'&&listMode==='cal'&&$('#calv')&&!$('#calv').hidden)return updCal();tb.classList.remove('dn');{const g=$('#topgo');g.setAttribute('aria-label','En başa dön');g.title='En başa dön'}const lst=document.getElementById('lst');const show=view==='list'&&lst&&window.scrollY>window.innerHeight*.8;
     if(!show){if(!tb.hidden){tb.classList.remove('on');tb.hidden=true}return}
     const hdr=document.querySelector('header'),y=(hdr?hdr.getBoundingClientRect().bottom:0)+12;
     let row=null;const el=document.elementFromPoint(window.innerWidth/2,y);row=el&&el.closest&&el.closest('.row');
@@ -782,7 +789,7 @@ $('#back').onclick=back;
     if(tb.hidden){tb.hidden=false;requestAnimationFrame(()=>tb.classList.add('on'))}};
   window.addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(upd)},{passive:true});
   window.addEventListener('logbook:view',upd);
-  $('#topgo').onclick=()=>{window.scrollTo({top:0,behavior:'smooth'})}}
+  $('#topgo').onclick=()=>{if(view==='list'&&listMode==='cal'){const t=document.querySelector('#calv .cald.today')||document.querySelector('#calv .calm.cur');if(t){t.scrollIntoView({behavior:'smooth',block:'center'});return}}window.scrollTo({top:0,behavior:'smooth'})}}
 $('#fab').onclick=()=>nav({v:view==='notes'?'editNote':view==='pilots'?'editPilot':'editFlight',id:null});
 function render(){({list:renderList,stats:renderStats,pilots:renderPilots,planes:renderPlanes,notes:renderNotes,map:renderMap,settings:renderSettings})[view]?.()}
 
@@ -983,13 +990,20 @@ function renderList(){
   ['#rosterf','#rosterg','#rosterc'].forEach(s=>{const i=$(s);i.onchange=()=>{const f=i.files[0];i.value='';if(f)importRoster(f)}});
   $('#rosterb').onclick=()=>fileSheet('Programdan planlı uçuş ekle','Aylık program (PDF ya da resim), CrewApp görev ekranı veya Check-In uçuş ekranı','#rosterg','#rosterc','#rosterf');
   {const tg=$('#lvtg');tg.hidden=false;tg.querySelectorAll('button').forEach(b=>{const on=b.dataset.m===listMode;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.onclick=()=>{if(listMode===b.dataset.m)return;listMode=b.dataset.m;try{localStorage.setItem('listMode',listMode)}catch{}renderList()}})}
-  if(listMode==='cal'){['.qbar','#cnt','#lst','#more'].forEach(s=>{const e=document.querySelector(s);if(e)e.hidden=true});$('#calv').hidden=false;drawCal();return}
+  if(listMode==='cal'){['#q','#rosterb','#cnt','#lst','#more'].forEach(s=>{const e=document.querySelector(s);if(e)e.hidden=true});{const qb=document.querySelector('.qbar'),cv=$('#calv');if(qb&&cv){qb.classList.add('calq');cv.before(qb)}}$('#calv').hidden=false;drawCal();return}
   drawRows();
 }
 /* Takvim görünümü: her ay bir takvim; gece yarısını geçen uçuş (UTC) değdiği günlere uzanan tek çubuk */
 let listMode='list';try{listMode=localStorage.getItem('listMode')==='cal'?'cal':'list'}catch{}
 const TRAY=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
-let calFrom=null,calKeep=false;
+let calFrom=null,calKeep=false,calHit=null;
+/* takvimde tarihe git: o ay çizilmemişse eklenir, gün ortaya gelir ve kısa süre parlar */
+function calJump(d){const ym=d.slice(0,7),dates=flights.map(f=>f.date).filter(Boolean).sort(),f0=(dates[0]||d).slice(0,7);
+  if(ym<f0){toast(trDate(d)+' ilk uçuşundan önce');d=dates[0];}
+  calHit=d;if(!calFrom||d.slice(0,7)<calFrom){const [y,m]=d.split('-').map(Number);calFrom=new Date(Date.UTC(y,m-4,1)).toISOString().slice(0,7);calKeep=true;drawCal()}
+  const c=document.querySelector(`#calv .cald[data-d="${d}"]`);if(!c){toast(trDate(d)+' takvimde yok');return}
+  c.scrollIntoView({block:'center'});c.classList.add('hit');setTimeout(()=>{calHit=null;document.querySelectorAll('#calv .cald.hit').forEach(x=>x.classList.remove('hit'))},2200)}
+
 function drawCal(){const box=$('#calv');if(!box)return;
   const iso=d=>d.toISOString().slice(0,10),addD=(s,n)=>{const d=new Date(s+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return iso(d)},addM=(ym,n)=>{const [y,m]=ym.split('-').map(Number);return new Date(Date.UTC(y,m-1+n,1)).toISOString().slice(0,7)};
   const today=iso(new Date()),curM=today.slice(0,7),dates=flights.map(f=>f.date).filter(Boolean).sort(),firstM=(dates[0]||today).slice(0,7),lastM=(dates[dates.length-1]||today).slice(0,7);
@@ -998,8 +1012,7 @@ function drawCal(){const box=$('#calv');if(!box)return;
   const evs=flights.filter(f=>f.date&&f.date.slice(0,7)>=addM(calFrom,-1)).map(f=>{
     const a=toMin(f.off),b=toMin(f.on);let end=f.date;if(a!=null&&b!=null&&b<a)end=addD(f.date,1);const tm=a!=null&&b!=null;
     return {f,s:f.date,e:end,fs:tm?a/1440:0,fe:tm?(b||1440)/1440:1,pl:isPlanned(f)}}).sort((x,y)=>x.s.localeCompare(y.s)||x.fs-y.fs);
-  const MIN=.25; /* çok kısa uçuşlar en az 6 saatlik genişlikte */
-  const CW=Math.max(30,(box.clientWidth||360)/7),CH=innerWidth>=1600?9.3:innerWidth>=900?7.8:6.1;
+    const CW=Math.max(30,(box.clientWidth||360)/7),CH=innerWidth>=1600?9.3:innerWidth>=900?7.8:6.1;
   {const hd=document.querySelector('header');box.style.setProperty('--hdrh',(hd?hd.getBoundingClientRect().height:56)+'px')}
   const month=ym=>{const [Y,M]=ym.split('-').map(Number),m0=ym+'-01',days=new Date(Date.UTC(Y,M,0)).getUTCDate(),m1=ym+'-'+String(days).padStart(2,'0');
     const lead=(new Date(Date.UTC(Y,M-1,1)).getUTCDay()+6)%7,start=addD(m0,-lead),weeks=Math.ceil((lead+days)/7);
@@ -1008,13 +1021,17 @@ function drawCal(){const box=$('#calv');if(!box)return;
     for(let w=0;w<weeks;w++){const ws=addD(start,w*7),we=addD(ws,6),lo=ws<m0?m0:ws,hi=we>m1?m1:we;const lanes=[],bars=[];
       for(const v of evs){if(v.e<lo||v.s>hi)continue;const cutL=v.s<lo,cutR=v.e>hi,s=cutL?lo:v.s,e=cutR?hi:v.e;
         const c0=Math.round((Date.parse(s)-Date.parse(ws))/864e5),c1=Math.round((Date.parse(e)-Date.parse(ws))/864e5);
-        let x0=c0+(cutL?0:v.fs),x1=c1+(cutR?1:v.fe);if(x1-x0<MIN){x1=Math.min(c1+1,x0+MIN);if(x1-x0<MIN)x0=Math.max(c0,x1-MIN)}
-        let lw=((v.f.sim?3:String(v.f.dep||'').length+String(v.f.arr||'').length+1)*CH+12)/CW,xe=Math.max(x1,x0+lw); /* yazı çubuktan taşarsa yanındakiyle çakışmasın */
-        let L=0;while(lanes[L]!=null&&lanes[L]>x0+.01)L++;lanes[L]=xe;bars.push({v,x0,x1,L,cutL,cutR,lr:x0+lw>7.02})}
+        let x0=c0+(cutL?0:v.fs),x1=c1+(cutR?1:v.fe);if(x1-x0<.02)x1=Math.min(c1+1,x0+.02);
+        const lf=v.f.sim?3:String(v.f.dep||'').length+String(v.f.arr||'').length+1,la=v.f.sim?3:String(v.f.arr||'').length;
+        let L=0;while(lanes[L]!=null&&lanes[L]>x0+.004)L++;lanes[L]=x1;bars.push({v,x0,x1,L,cutL,cutR,lf,la})} /* şeritler gerçek saatlere göre: saatleri çakışmayan uçuşlar aynı satırda */
+      for(let Ln=0;Ln<lanes.length;Ln++){const row=bars.filter(o=>o.L===Ln).sort((p,q)=>p.x0-q.x0);let pe=0; /* yazılar: sığarsa tam, sığmazsa varış, o da sığmazsa yazısız; öncekinin yazısıyla çakışmaz */
+        row.forEach((b,k)=>{const nx=k+1<row.length?row[k+1].x0:7,px=d=>d*CW-6,full=b.lf*CH+12,shr=b.la*CH+12,dl=w=>w/CW;
+          if(px(nx-b.x0)>=full){b.mode='f';pe=Math.max(b.x1,b.x0+dl(full))}else if(k+1===row.length&&px(b.x1-pe)>=full){b.mode='f';b.lr=1;pe=b.x1}
+          else if(px(nx-b.x0)>=shr){b.mode='a';pe=Math.max(b.x1,b.x0+dl(shr))}else if(k+1===row.length&&px(b.x1-pe)>=shr){b.mode='a';b.lr=1;pe=b.x1}else{b.mode='n';pe=Math.max(pe,b.x1)}})}
       const nL=Math.max(1,lanes.length);
       h+=`<div class="calwk" style="grid-template-rows:var(--cn) repeat(${nL},var(--cb)) var(--cp)">`;
-      for(let i=0;i<7;i++){const d=addD(ws,i),out=d<m0||d>m1;h+=`<div class="cald${out?' out':''}${d===today&&!out?' today':''}" style="grid-column:${i+1}">${out?'':'<i class="caltk"></i>'}</div>${out?'':`<div class="caln${d===today?' today':''}" style="grid-column:${i+1}">${+d.slice(8)}</div>`}`}
-      for(const b of bars){const f=b.v.f,lbl=f.sim?'SIM':`${esc(f.dep||'')}→${esc(f.arr||'')}`,wide=b.x1-b.x0>1.2,tm=wide&&f.off&&f.on&&!f.sim?`<span>${esc(padT(f.off))}–${esc(padT(f.on))}</span>`:'';
+      for(let i=0;i<7;i++){const d=addD(ws,i),out=d<m0||d>m1;h+=`<div class="cald${out?' out':''}${d===today&&!out?' today':''}${d===calHit&&!out?' hit':''}"${out?'':` data-d="${d}"`} style="grid-column:${i+1}">${out?'':'<i class="caltk"></i>'}</div>${out?'':`<div class="caln${d===today?' today':''}" style="grid-column:${i+1}">${+d.slice(8)}</div>`}`}
+      for(const b of bars){const f=b.v.f,lbl0=b.mode==='n'?'':f.sim?'SIM':b.mode==='a'?esc(f.arr||''):`${esc(f.dep||'')}→${esc(f.arr||'')}`,lbl=b.mw?`<em class="calt" style="width:${Math.round(b.mw)}px">${lbl0}</em>`:lbl0,wide=b.x1-b.x0>1.2,tm=wide&&f.off&&f.on&&!f.sim?`<span>${esc(padT(f.off))}–${esc(padT(f.on))}</span>`:'';
         h+=`<button type="button" class="calb${b.lr?' lr':''}${b.v.pl?' pl':''}${f.sim?' sim':''}${b.cutL?' cl':''}${b.cutR?' cr':''}" data-id="${f.id}" style="--x0:${b.x0.toFixed(4)};--x1:${b.x1.toFixed(4)};--g0:${Math.min(6,Math.floor(b.x0))};--g1:${Math.min(6,Math.ceil(b.x1)-1)};top:calc(var(--cn) + ${b.L} * var(--cb) + (var(--cb) - var(--bh)) / 2)" title="${esc((f.flt||'')+' '+(f.dep||'')+'→'+(f.arr||'')+' '+(f.off||'')+'–'+(f.on||'')+' UTC')}">${lbl}${tm}</button>`}
       h+=`</div>`}
     return h+`</section>`};
@@ -1051,7 +1068,7 @@ function swipeBind(lst){if(!lst||lst.dataset.swb)return;lst.dataset.swb=1;let st
       if(st.dx<-60){st.row.style.transition='transform .18s';st.row.style.transform='translateX(-96px)'}else swClose()}st=null};
   lst.addEventListener('pointerup',end);lst.addEventListener('pointercancel',end)}
 /* Seçilen tarihe atla: o gün (yoksa ondan önceki en yakın uçuş) üstte görünür */
-function jumpTo(d){
+function jumpTo(d){if(listMode==='cal'){calJump(d);return}
   if(query){query='';$('#q').value=''}
   const i=flights.findIndex(f=>f.date<=d);if(i<0){toast(trDate(d)+' ve öncesinde uçuş yok');return}
   shown=Math.max(shown,i+40);drawRows();
