@@ -421,7 +421,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v252'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v253'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -1006,16 +1006,19 @@ function calPinch(box){if(box._pinch)return;box._pinch=1;let st=null,lastTap=0;
   const setZ=(nz,mx,my)=>{const c=z();if(!c)return;nz=Math.min(3,Math.max(1,nz));const r=box.getBoundingClientRect(),cr=c.getBoundingClientRect(),oz=calZoom;
     const px=(mx-r.left+box.scrollLeft)/oz,py=(my-cr.top)/oz;calZoom=nz;c.style.zoom=nz;box.classList.toggle('zoomed',nz>1.01);
     box.scrollLeft=px*nz-(mx-r.left);const cr2=c.getBoundingClientRect();window.scrollBy(0,(cr2.top+py*nz)-my)};
-  box.addEventListener('touchstart',e=>{if(e.touches.length===2){st={d:dist(e.touches),z:calZoom};e.preventDefault()}
+  box.addEventListener('touchstart',e=>{if(e.touches.length===2){const c=z(),m=mid(e.touches),r=box.getBoundingClientRect(),cr=c.getBoundingClientRect();st={d:dist(e.touches),z:calZoom,m,k:1,last:m,px:(m.x-r.left+box.scrollLeft)/calZoom,py:(m.y-cr.top)/calZoom};c.style.transformOrigin=`${(m.x-cr.left)/calZoom}px ${(m.y-cr.top)/calZoom}px`;c.style.willChange='transform';e.preventDefault()}
     else if(e.touches.length===1&&!e.target.closest('.calb')){const t=Date.now();if(t-lastTap<300&&calZoom>1.01){const tt=e.touches[0];setZ(1,tt.clientX,tt.clientY);lastTap=0;e.preventDefault()}else lastTap=t}},{passive:false});
-  box.addEventListener('touchmove',e=>{if(st&&e.touches.length===2){e.preventDefault();const m=mid(e.touches);setZ(st.z*dist(e.touches)/st.d,m.x,m.y)}},{passive:false});
+  /* parmaklar hareket ederken yalnız görüntü ölçeklenir (akıcı); bırakınca takvim o boyutta yeniden dizilir */
+  box.addEventListener('touchmove',e=>{if(st&&e.touches.length===2){e.preventDefault();const m=mid(e.touches),nz=Math.min(3,Math.max(1,st.z*dist(e.touches)/st.d));st.k=nz/st.z;st.last=m;const c=z();if(c)c.style.transform=`translate(${(m.x-st.m.x)/st.z}px,${(m.y-st.m.y)/st.z}px) scale(${st.k})`}},{passive:false});
+  const commit=()=>{const c=z();if(!st||!c)return;const nz=Math.min(3,Math.max(1,st.z*st.k)),m=st.last,px=st.px,py=st.py;c.style.transform='';c.style.willChange='';calZoom=nz;c.style.zoom=nz;box.classList.toggle('zoomed',nz>1.01);
+    const r=box.getBoundingClientRect();box.scrollLeft=px*nz-(m.x-r.left);const cr=c.getBoundingClientRect();window.scrollBy(0,(cr.top+py*nz)-m.y);st=null};
   /* büyükken tek parmakla serbest (çapraz/dairesel) gezinme + bırakınca kayarak yavaşlama */
   let pan=null,raf=0;const stopI=()=>{if(raf){cancelAnimationFrame(raf);raf=0}};
   box.addEventListener('touchstart',e=>{stopI();if(calZoom>1.01&&e.touches.length===1){const t=e.touches[0];pan={x:t.clientX,y:t.clientY,t:performance.now(),vx:0,vy:0,moved:false}}else pan=null},{passive:true});
   box.addEventListener('touchmove',e=>{if(!pan||st||e.touches.length!==1)return;const t=e.touches[0],now=performance.now(),dx=t.clientX-pan.x,dy=t.clientY-pan.y,dt=Math.max(1,now-pan.t);
     if(!pan.moved&&Math.hypot(dx,dy)<4)return;pan.moved=true;e.preventDefault();box.scrollLeft-=dx;window.scrollBy(0,-dy);
     pan.vx=.8*pan.vx+.2*(dx/dt);pan.vy=.8*pan.vy+.2*(dy/dt);pan.x=t.clientX;pan.y=t.clientY;pan.t=now},{passive:false});
-  box.addEventListener('touchend',e=>{if(e.touches.length<2)st=null;if(pan&&pan.moved&&!e.touches.length){let vx=pan.vx*16,vy=pan.vy*16;const step=()=>{vx*=.94;vy*=.94;if(Math.abs(vx)<.3&&Math.abs(vy)<.3){raf=0;return}box.scrollLeft-=vx;window.scrollBy(0,-vy);raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step)}
+  box.addEventListener('touchend',e=>{if(e.touches.length<2&&st)commit();if(pan&&pan.moved&&!e.touches.length){let vx=pan.vx*16,vy=pan.vy*16;const step=()=>{vx*=.94;vy*=.94;if(Math.abs(vx)<.3&&Math.abs(vy)<.3){raf=0;return}box.scrollLeft-=vx;window.scrollBy(0,-vy);raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step)}
     if(pan&&pan.moved){const c=e.target.closest&&e.target.closest('.calb');if(c){c.dataset.nop=1;setTimeout(()=>delete c.dataset.nop,400)}}pan=null})}
 let calFrom=null,calKeep=false,calHit=null; /* bugüne kaydırma yalnız takvime girerken; yeniden çizimde (senkron vb.) yer korunur */
 /* takvimde tarihe git: o ay çizilmemişse eklenir, gün ortaya gelir ve kısa süre parlar */
