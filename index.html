@@ -305,6 +305,8 @@ input[type=search]::-webkit-search-cancel-button:hover{opacity:1}
 @media (min-width:900px){#calv{--cn:28px;--cb:30px;--cp:22px;width:min(1180px,calc(100vw - 64px));position:relative;left:50%;transform:translateX(-50%)}#calv .calh b{font-size:22px}#calv .calh .meta{font-size:15px}#calv .calnav{width:40px;height:40px;font-size:24px}#calv .calwd{font-size:14px;margin-bottom:6px}#calv .calwk{column-gap:6px;--cg:6px;margin-bottom:6px}#calv .cald{border-radius:10px}#calv .caln{font-size:14px;padding:6px 0 0 9px}#calv .calb{--bh:26px;font-size:13px;padding:0 9px;border-radius:7px}#calv .calb span{font-size:12px}#calv .callg{font-size:14px;margin-top:12px}}
 @media (min-width:1600px){#calv{--cn:34px;--cb:36px;--cp:30px;width:min(1560px,calc(100vw - 96px))}#calv .calh b{font-size:28px}#calv .calh .meta{font-size:18px}#calv .calnav{width:46px;height:46px;font-size:28px}#calv .calwd{font-size:16px}#calv .calwk{column-gap:8px;--cg:8px;margin-bottom:8px}#calv .caln{font-size:17px;padding:8px 0 0 11px}#calv .calb{--bh:32px;font-size:15.5px;padding:0 12px;border-radius:8px}#calv .calb span{font-size:14px}#calv .callg{font-size:16px}}.calh{display:flex;align-items:center;gap:6px;margin:2px 0 8px}.calh b{font-size:17px;min-width:0}.calh .meta{margin-left:auto;font-size:12.5px}
 .calnav{width:34px;height:34px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--fg);font-size:20px;line-height:1;cursor:pointer}
+.calm .calh b{display:inline-block;padding:3px 13px;border-radius:999px;border:1px solid var(--line);color:var(--mute)}.calm.cur .calh b{border:1.5px solid var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 15%,transparent)}.calm.dk .cald:not(.out){background:color-mix(in srgb,var(--card) 62%,var(--bg));border-color:color-mix(in srgb,var(--line) 65%,var(--bg))}.calm.dk .caln{opacity:.75}
+.calv .cald.today{border:2px solid var(--accent);background:color-mix(in srgb,var(--accent) 22%,var(--card));box-shadow:0 0 10px color-mix(in srgb,var(--accent) 60%,transparent)}.caln.today{color:var(--fg);font-weight:800}
 .calwd{display:grid;grid-template-columns:repeat(7,1fr);font-size:11px;color:var(--mute);text-align:center;margin-bottom:3px}
 .calwk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));column-gap:3px;margin-bottom:3px}
 .cald{grid-row:1/-1;background:var(--card);border:1px solid var(--line);border-radius:7px}.cald.out{background:transparent;border-color:transparent}.cald.today{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
@@ -417,7 +419,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v245'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v246'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -1002,7 +1004,7 @@ function drawCal(){const box=$('#calv');if(!box)return;
   const month=ym=>{const [Y,M]=ym.split('-').map(Number),m0=ym+'-01',days=new Date(Date.UTC(Y,M,0)).getUTCDate(),m1=ym+'-'+String(days).padStart(2,'0');
     const lead=(new Date(Date.UTC(Y,M-1,1)).getUTCDay()+6)%7,start=addD(m0,-lead),weeks=Math.ceil((lead+days)/7);
     const inM=evs.filter(v=>v.s.slice(0,7)===ym&&!v.pl&&!v.f.sim),tot=inM.reduce((t,v)=>t+(v.f.blk||blockOf(v.f.off,v.f.on)),0),npl=evs.filter(v=>v.s.slice(0,7)===ym&&v.pl).length;
-    let h=`<section class="calm" data-ym="${ym}"><div class="calh"><b>${TRAY[M-1]} ${Y}</b><span class="meta">${inM.length} uçuş · ${hm(tot)}${npl?` · ${npl} planlı`:''}</span></div>`;
+    let h=`<section class="calm ${ym===curM?'cur':'dk'}" data-ym="${ym}"><div class="calh"><b>${TRAY[M-1]} ${Y}</b><span class="meta">${inM.length} uçuş · ${hm(tot)}${npl?` · ${npl} planlı`:''}</span></div>`;
     for(let w=0;w<weeks;w++){const ws=addD(start,w*7),we=addD(ws,6),lo=ws<m0?m0:ws,hi=we>m1?m1:we;const lanes=[],bars=[];
       for(const v of evs){if(v.e<lo||v.s>hi)continue;const cutL=v.s<lo,cutR=v.e>hi,s=cutL?lo:v.s,e=cutR?hi:v.e;
         const c0=Math.round((Date.parse(s)-Date.parse(ws))/864e5),c1=Math.round((Date.parse(e)-Date.parse(ws))/864e5);
@@ -1011,7 +1013,7 @@ function drawCal(){const box=$('#calv');if(!box)return;
         let L=0;while(lanes[L]!=null&&lanes[L]>x0+.01)L++;lanes[L]=xe;bars.push({v,x0,x1,L,cutL,cutR,lr:x0+lw>7.02})}
       const nL=Math.max(1,lanes.length);
       h+=`<div class="calwk" style="grid-template-rows:var(--cn) repeat(${nL},var(--cb)) var(--cp)">`;
-      for(let i=0;i<7;i++){const d=addD(ws,i),out=d<m0||d>m1;h+=`<div class="cald${out?' out':''}${d===today&&!out?' today':''}" style="grid-column:${i+1}">${out?'':'<i class="caltk"></i>'}</div>${out?'':`<div class="caln" style="grid-column:${i+1}">${+d.slice(8)}</div>`}`}
+      for(let i=0;i<7;i++){const d=addD(ws,i),out=d<m0||d>m1;h+=`<div class="cald${out?' out':''}${d===today&&!out?' today':''}" style="grid-column:${i+1}">${out?'':'<i class="caltk"></i>'}</div>${out?'':`<div class="caln${d===today?' today':''}" style="grid-column:${i+1}">${+d.slice(8)}</div>`}`}
       for(const b of bars){const f=b.v.f,lbl=f.sim?'SIM':`${esc(f.dep||'')}→${esc(f.arr||'')}`,wide=b.x1-b.x0>1.2,tm=wide&&f.off&&f.on&&!f.sim?`<span>${esc(padT(f.off))}–${esc(padT(f.on))}</span>`:'';
         h+=`<button type="button" class="calb${b.lr?' lr':''}${b.v.pl?' pl':''}${f.sim?' sim':''}${b.cutL?' cl':''}${b.cutR?' cr':''}" data-id="${f.id}" style="--x0:${b.x0.toFixed(4)};--x1:${b.x1.toFixed(4)};--g0:${Math.min(6,Math.floor(b.x0))};--g1:${Math.min(6,Math.ceil(b.x1)-1)};top:calc(var(--cn) + ${b.L} * var(--cb) + (var(--cb) - var(--bh)) / 2)" title="${esc((f.flt||'')+' '+(f.dep||'')+'→'+(f.arr||'')+' '+(f.off||'')+'–'+(f.on||'')+' UTC')}">${lbl}${tm}</button>`}
       h+=`</div>`}
