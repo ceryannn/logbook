@@ -300,7 +300,7 @@ input[type=search]::-webkit-search-cancel-button:hover{opacity:1}
 .oic{width:30px;height:30px;flex:none;border-radius:9px;background:color-mix(in srgb,var(--accent) 22%,var(--card));color:var(--accent);display:flex;align-items:center;justify-content:center;align-self:center}.oic svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #orphb{align-items:center;gap:12px}#orphb>.oic{flex:0 0 30px;width:30px}#orphb>span:last-child{flex:1;min-width:0}
 .lvseg{display:grid;grid-template-columns:1fr 1fr;margin:0 0 10px}.lvseg button{display:flex;align-items:center;justify-content:center;gap:7px;padding:9px;font-size:14px}.lvseg svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.calv{--cn:20px;--cb:36px;--cp:6px;--cg:3px;--bh:10px;--lf:9px}.calm{margin-bottom:14px}.calwdS{position:sticky;top:var(--hdrh,56px);z-index:4;background:var(--bg);padding:4px 0}.calwk{position:relative}.caltk{position:absolute;left:0;right:0;bottom:3px;height:2px;background:linear-gradient(90deg,transparent 0 calc(25% - .5px),var(--line) calc(25% - .5px) calc(25% + .5px),transparent 0 calc(50% - .5px),var(--line) calc(50% - .5px) calc(50% + .5px),transparent 0 calc(75% - .5px),var(--line) calc(75% - .5px) calc(75% + .5px),transparent 0);pointer-events:none}.cald{position:relative}.calv[hidden]{display:none}
+.calv{--cn:20px;--cb:36px;--cp:6px;--cg:3px;--bh:10px;--lf:9px}.calm{margin-bottom:14px}#calv{overflow-anchor:none}.calwdS{position:sticky;top:var(--hdrh,56px);z-index:4;background:var(--bg);padding:4px 0}.calwk{position:relative}.caltk{position:absolute;left:0;right:0;bottom:3px;height:2px;background:linear-gradient(90deg,transparent 0 calc(25% - .5px),var(--line) calc(25% - .5px) calc(25% + .5px),transparent 0 calc(50% - .5px),var(--line) calc(50% - .5px) calc(50% + .5px),transparent 0 calc(75% - .5px),var(--line) calc(75% - .5px) calc(75% + .5px),transparent 0);pointer-events:none}.cald{position:relative}.calv[hidden]{display:none}
 /* bilgisayarda takvim liste sütunundan taşıp ekranın büyük kısmını kullanır */
 @media (min-width:900px){#calv{--cn:28px;--cb:46px;--cp:16px;--lf:12px;width:min(1180px,calc(100vw - 64px));position:relative;left:50%;transform:translateX(-50%)}#calv .calh b{font-size:22px}#calv .calh .meta{font-size:15px}#calv .calnav{width:40px;height:40px;font-size:24px}#calv .calwd{font-size:14px;margin-bottom:6px}#calv .calwk{column-gap:6px;--cg:6px;margin-bottom:6px}#calv .cald{border-radius:10px}#calv .caln{font-size:14px;padding:6px 0 0 9px}#calv .calb{--bh:14px;padding:0;border-radius:5px}#calv .calb span{font-size:12px}#calv .callg{font-size:14px;margin-top:12px}}
 @media (min-width:1600px){#calv{--cn:34px;--cb:54px;--cp:20px;--lf:14px;width:min(1560px,calc(100vw - 96px))}#calv .calh b{font-size:28px}#calv .calh .meta{font-size:18px}#calv .calnav{width:46px;height:46px;font-size:28px}#calv .calwd{font-size:16px}#calv .calwk{column-gap:8px;--cg:8px;margin-bottom:8px}#calv .caln{font-size:17px;padding:8px 0 0 11px}#calv .calb{--bh:16px;padding:0;border-radius:6px}#calv .calb span{font-size:14px}#calv .callg{font-size:16px}}.calh{display:flex;align-items:center;gap:6px;margin:2px 0 8px}.calh b{font-size:17px;min-width:0}.calh .meta{margin-left:auto;font-size:12.5px}
@@ -421,7 +421,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v249'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v250'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -754,8 +754,8 @@ async function unlockNotes(){
   for(let t=0;t<5;t++){const v=await pinDialog('PIN',sub);if(v==null)return false;if(await pinHash(v)===r.h){pinOK=true;return true}sub='PIN yanlış, tekrar dene.'}
   return false}
 async function toggleNotes(after){if(showNotes){showNotes=false;after();return}if(await unlockNotes()){showNotes=true;after()}}
-let listScroll=null;
-function go(v){view=v;setTimeout(()=>window.dispatchEvent(new Event('logbook:view')),0);pmEdit=false;if(document.body.classList.contains('mapfull-on')){document.body.classList.remove('mapfull-on');if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));$('#fab').hidden=!(v==='list'||v==='notes'||v==='pilots');render();
+let listScroll=null;var calInited=false; /* takvim: bugüne kaydırma yalnız takvime girerken */
+function go(v){if(v==='list'&&listScroll==null)calInited=false;view=v;setTimeout(()=>window.dispatchEvent(new Event('logbook:view')),0);pmEdit=false;if(document.body.classList.contains('mapfull-on')){document.body.classList.remove('mapfull-on');if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));$('#fab').hidden=!(v==='list'||v==='notes'||v==='pilots');render();
   if(v==='list'&&listScroll!=null){const y=listScroll;listScroll=null;window.scrollTo(0,y)}else window.scrollTo(0,0)}
 /* Android geri tuşu: her ekran tarayıcı geçmişine yazılır, geri tuşu bir önceki ekrana döner */
 function show(st){st=st||{v:'list'};if(st.v!=='editFlight'){const m=document.getElementById('main');if(m)m.style.minHeight=''}{const t=document.getElementById('lvtg');if(t)t.hidden=true;const c=document.getElementById('caljb');if(c)c.hidden=true}setTimeout(()=>window.dispatchEvent(new Event('logbook:view')),0);if(st.v==='editFlight')editFlight(st.id);else if(st.v==='editPilot')editPilot(st.id);else if(st.v==='editNote')editNote(st.id,st.apt);else if(st.v==='apt')aptCard(st.id);else if(st.v==='editPlane')editPlane(st.id);else if(st.v==='orphans')renderOrphans(st.q||'');else if(st.v==='dir')renderDir(st.q||'');else if(st.v==='pay')renderPay(st.ym);else if(st.v==='settings'&&st.sec){go('settings')}else go(TABS.includes(st.v)?st.v:'list')}
@@ -965,7 +965,7 @@ function renderPay(ym){
 
 /* ---------- Uçuş listesi ---------- */
 function matches(f,q){return fold([f.date,trDate(f.date),f.flt,f.dep,f.arr,city(f.dep),city(f.arr),f.ac,f.reg,f.p1,f.p2,f.p3,f.p4,f.js,f.ins,f.rem,f.sim?'sim':''].join(' ')).includes(q)}
-function renderList(){
+function renderList(){const _y0=window.scrollY;
   setHeader('Logbook');
   if(!flights.length){main.innerHTML=`<div class="empty"><p><b>Henüz uçuş yok.</b></p><p>Excel'den aktardığın kayıtları yüklemek için <b>Ayarlar → Yedek dosyasını yükle</b>'ye git, ya da + ile ilk uçuşunu ekle.</p></div>`;return}
   const cw=currency().filter(c=>c.active&&(c.left===null||c.left<=CUR_WARN)),dw=docList().filter(d=>d.left!==null&&d.left<=DOC_WARN);
@@ -991,15 +991,15 @@ function renderList(){
   $('#jform').onsubmit=e=>{e.preventDefault();const iso=typedDate(jt.value);if(!iso){$('#jhint').textContent='Tarih anlaşılmadı: gg.aa.yyyy yaz';return}jp.hidden=true;jumpTo(iso)};
   ['#rosterf','#rosterg','#rosterc'].forEach(s=>{const i=$(s);i.onchange=()=>{const f=i.files[0];i.value='';if(f)importRoster(f)}});
   $('#rosterb').onclick=()=>fileSheet('Programdan planlı uçuş ekle','Aylık program (PDF ya da resim), CrewApp görev ekranı veya Check-In uçuş ekranı','#rosterg','#rosterc','#rosterf');
-  {const tg=$('#lvtg');tg.hidden=false;tg.querySelectorAll('button').forEach(b=>{const on=b.dataset.m===listMode;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.onclick=()=>{if(listMode===b.dataset.m)return;listMode=b.dataset.m;try{localStorage.setItem('listMode',listMode)}catch{}renderList()}})}
+  {const tg=$('#lvtg');tg.hidden=false;tg.querySelectorAll('button').forEach(b=>{const on=b.dataset.m===listMode;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.onclick=()=>{if(listMode===b.dataset.m)return;listMode=b.dataset.m;calInited=false;try{localStorage.setItem('listMode',listMode)}catch{}renderList()}})}
   {const cj=$('#caljb');cj.hidden=listMode!=='cal';cj.onclick=e=>{e.stopPropagation();$('#jdb').click()}}
-  if(listMode==='cal'){['#q','#rosterb','#cnt','#lst','#more'].forEach(s=>{const e=document.querySelector(s);if(e)e.hidden=true});{const qb=document.querySelector('.qbar'),cv=$('#calv');if(qb&&cv){qb.classList.add('calq');cv.before(qb)}}$('#calv').hidden=false;drawCal();return}
+  if(listMode==='cal'){['#q','#rosterb','#cnt','#lst','#more'].forEach(s=>{const e=document.querySelector(s);if(e)e.hidden=true});{const qb=document.querySelector('.qbar'),cv=$('#calv');if(qb&&cv){qb.classList.add('calq');cv.before(qb)}}$('#calv').hidden=false;const keepY=calInited?_y0:null;drawCal();if(keepY!=null)window.scrollTo(0,keepY);return}
   drawRows();
 }
 /* Takvim görünümü: her ay bir takvim; gece yarısını geçen uçuş (UTC) değdiği günlere uzanan tek çubuk */
 let listMode='list';try{listMode=localStorage.getItem('listMode')==='cal'?'cal':'list'}catch{}
 const TRAY=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
-let calFrom=null,calKeep=false,calHit=null;
+let calFrom=null,calKeep=false,calHit=null; /* bugüne kaydırma yalnız takvime girerken; yeniden çizimde (senkron vb.) yer korunur */
 /* takvimde tarihe git: o ay çizilmemişse eklenir, gün ortaya gelir ve kısa süre parlar */
 function calJump(d){const ym=d.slice(0,7),dates=flights.map(f=>f.date).filter(Boolean).sort(),f0=(dates[0]||d).slice(0,7);
   if(ym<f0){toast(trDate(d)+' ilk uçuşundan önce');d=dates[0];}
@@ -1049,7 +1049,7 @@ function drawCal(){const box=$('#calv');if(!box)return;
   const top=$('#caltop');if(top&&!top.hidden&&'IntersectionObserver' in window){const io=new IntersectionObserver(en=>{if(!en.some(e=>e.isIntersecting))return;io.disconnect();
       const anchor=box.querySelector('.calm'),y0=anchor?anchor.getBoundingClientRect().top:0;calFrom=addM(calFrom,-6);drawCal();const a2=box.querySelector(`.calm[data-ym="${anchor&&anchor.dataset.ym}"]`);if(a2)window.scrollBy(0,a2.getBoundingClientRect().top-y0)},{rootMargin:'300px 0px 0px 0px'});
     setTimeout(()=>{if(top.isConnected)io.observe(top)},400)}
-  if(!calKeep&&!box._init){box._init=1;requestAnimationFrame(()=>{const t=box.querySelector('.cald.today')||box.querySelector(`.calm[data-ym="${curM}"]`);if(t)t.scrollIntoView({block:'center'})})}
+  if(!calKeep&&!calInited){calInited=true;requestAnimationFrame(()=>{const t=box.querySelector('.cald.today')||box.querySelector(`.calm[data-ym="${curM}"]`);if(t)t.scrollIntoView({block:'center'})})}
   calKeep=false}
 /* Telefonda dosya seçimi: Galeri / Kamera / Dosyalar alt penceresi (ids: galeri, kamera, dosya input'ları) */
 function fileSheet(title,desc,g,c,f){if(!matchMedia('(pointer:coarse)').matches){$(f).click();return}
