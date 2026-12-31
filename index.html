@@ -300,7 +300,7 @@ input[type=search]::-webkit-search-cancel-button:hover{opacity:1}
 .oic{width:30px;height:30px;flex:none;border-radius:9px;background:color-mix(in srgb,var(--accent) 22%,var(--card));color:var(--accent);display:flex;align-items:center;justify-content:center;align-self:center}.oic svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #orphb{align-items:center;gap:12px}#orphb>.oic{flex:0 0 30px;width:30px}#orphb>span:last-child{flex:1;min-width:0}
 .lvseg{display:grid;grid-template-columns:1fr 1fr;margin:0 0 10px}.lvseg button{display:flex;align-items:center;justify-content:center;gap:7px;padding:9px;font-size:14px}.lvseg svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.calv{--cn:20px;--cb:36px;--cp:6px;--cg:3px;--bh:10px;--lf:9px}.calm{margin-bottom:14px}#calv{overflow-anchor:none}#calv.zoomed{overflow-x:auto;overscroll-behavior-x:contain}#calv{touch-action:pan-x pan-y}#calv.zoomed .calwdS{position:static}.calwdS{position:sticky;top:var(--hdrh,56px);z-index:4;background:var(--bg);padding:4px 0}.calwk{position:relative}.caltk{position:absolute;left:0;right:0;bottom:3px;height:2px;background:linear-gradient(90deg,transparent 0 calc(25% - .5px),var(--line) calc(25% - .5px) calc(25% + .5px),transparent 0 calc(50% - .5px),var(--line) calc(50% - .5px) calc(50% + .5px),transparent 0 calc(75% - .5px),var(--line) calc(75% - .5px) calc(75% + .5px),transparent 0);pointer-events:none}.cald{position:relative}.calv[hidden]{display:none}
+.calv{--cn:20px;--cb:36px;--cp:6px;--cg:3px;--bh:10px;--lf:9px}.calm{margin-bottom:14px}#calv{overflow-anchor:none}#calv.zoomed{overflow-x:auto;overscroll-behavior-x:contain;touch-action:none}#calv{touch-action:pan-x pan-y}#calv.zoomed .calwdS{position:static}.calwdS{position:sticky;top:var(--hdrh,56px);z-index:4;background:var(--bg);padding:4px 0}.calwk{position:relative}.caltk{position:absolute;left:0;right:0;bottom:3px;height:2px;background:linear-gradient(90deg,transparent 0 calc(25% - .5px),var(--line) calc(25% - .5px) calc(25% + .5px),transparent 0 calc(50% - .5px),var(--line) calc(50% - .5px) calc(50% + .5px),transparent 0 calc(75% - .5px),var(--line) calc(75% - .5px) calc(75% + .5px),transparent 0);pointer-events:none}.cald{position:relative}.calv[hidden]{display:none}
 /* bilgisayarda takvim liste sütunundan taşıp ekranın büyük kısmını kullanır */
 @media (min-width:900px){#calv{--cn:28px;--cb:46px;--cp:16px;--lf:12px;width:min(1180px,calc(100vw - 64px));position:relative;left:50%;transform:translateX(-50%)}#calv .calh b{font-size:22px}#calv .calh .meta{font-size:15px}#calv .calnav{width:40px;height:40px;font-size:24px}#calv .calwd{font-size:14px;margin-bottom:6px}#calv .calwk{column-gap:6px;--cg:6px;margin-bottom:6px}#calv .cald{border-radius:10px}#calv .caln{font-size:14px;padding:6px 0 0 9px}#calv .calb{--bh:14px;padding:0;border-radius:5px}#calv .calb span{font-size:12px}#calv .callg{font-size:14px;margin-top:12px}}
 @media (min-width:1600px){#calv{--cn:34px;--cb:54px;--cp:20px;--lf:14px;width:min(1560px,calc(100vw - 96px))}#calv .calh b{font-size:28px}#calv .calh .meta{font-size:18px}#calv .calnav{width:46px;height:46px;font-size:28px}#calv .calwd{font-size:16px}#calv .calwk{column-gap:8px;--cg:8px;margin-bottom:8px}#calv .caln{font-size:17px;padding:8px 0 0 11px}#calv .calb{--bh:16px;padding:0;border-radius:6px}#calv .calb span{font-size:14px}#calv .callg{font-size:16px}}.calh{display:flex;align-items:center;gap:6px;margin:2px 0 8px}.calh b{font-size:17px;min-width:0}.calh .meta{margin-left:auto;font-size:12.5px}
@@ -421,7 +421,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v251'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v252'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -1009,7 +1009,14 @@ function calPinch(box){if(box._pinch)return;box._pinch=1;let st=null,lastTap=0;
   box.addEventListener('touchstart',e=>{if(e.touches.length===2){st={d:dist(e.touches),z:calZoom};e.preventDefault()}
     else if(e.touches.length===1&&!e.target.closest('.calb')){const t=Date.now();if(t-lastTap<300&&calZoom>1.01){const tt=e.touches[0];setZ(1,tt.clientX,tt.clientY);lastTap=0;e.preventDefault()}else lastTap=t}},{passive:false});
   box.addEventListener('touchmove',e=>{if(st&&e.touches.length===2){e.preventDefault();const m=mid(e.touches);setZ(st.z*dist(e.touches)/st.d,m.x,m.y)}},{passive:false});
-  box.addEventListener('touchend',e=>{if(e.touches.length<2)st=null})}
+  /* büyükken tek parmakla serbest (çapraz/dairesel) gezinme + bırakınca kayarak yavaşlama */
+  let pan=null,raf=0;const stopI=()=>{if(raf){cancelAnimationFrame(raf);raf=0}};
+  box.addEventListener('touchstart',e=>{stopI();if(calZoom>1.01&&e.touches.length===1){const t=e.touches[0];pan={x:t.clientX,y:t.clientY,t:performance.now(),vx:0,vy:0,moved:false}}else pan=null},{passive:true});
+  box.addEventListener('touchmove',e=>{if(!pan||st||e.touches.length!==1)return;const t=e.touches[0],now=performance.now(),dx=t.clientX-pan.x,dy=t.clientY-pan.y,dt=Math.max(1,now-pan.t);
+    if(!pan.moved&&Math.hypot(dx,dy)<4)return;pan.moved=true;e.preventDefault();box.scrollLeft-=dx;window.scrollBy(0,-dy);
+    pan.vx=.8*pan.vx+.2*(dx/dt);pan.vy=.8*pan.vy+.2*(dy/dt);pan.x=t.clientX;pan.y=t.clientY;pan.t=now},{passive:false});
+  box.addEventListener('touchend',e=>{if(e.touches.length<2)st=null;if(pan&&pan.moved&&!e.touches.length){let vx=pan.vx*16,vy=pan.vy*16;const step=()=>{vx*=.94;vy*=.94;if(Math.abs(vx)<.3&&Math.abs(vy)<.3){raf=0;return}box.scrollLeft-=vx;window.scrollBy(0,-vy);raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step)}
+    if(pan&&pan.moved){const c=e.target.closest&&e.target.closest('.calb');if(c){c.dataset.nop=1;setTimeout(()=>delete c.dataset.nop,400)}}pan=null})}
 let calFrom=null,calKeep=false,calHit=null; /* bugüne kaydırma yalnız takvime girerken; yeniden çizimde (senkron vb.) yer korunur */
 /* takvimde tarihe git: o ay çizilmemişse eklenir, gün ortaya gelir ve kısa süre parlar */
 function calJump(d){const ym=d.slice(0,7),dates=flights.map(f=>f.date).filter(Boolean).sort(),f0=(dates[0]||d).slice(0,7);
@@ -1055,7 +1062,7 @@ function drawCal(){const box=$('#calv');if(!box)return;
   for(let ym=calFrom;ym<=toM;ym=addM(ym,1))html+=month(ym);
   html+=`<div class="callg"><span><i></i>Uçulan</span><span><i class="pl"></i>Planlı</span><span class="meta">Saatler UTC · kutu = 00–24Z</span></div>`;
   box.innerHTML=`<div class="calz" style="zoom:${calZoom};width:${box.clientWidth||360}px">${html}</div>`;box.classList.toggle('zoomed',calZoom>1.01);calPinch(box);
-  box.querySelectorAll('.calb').forEach(b=>b.onclick=()=>{listScroll=window.scrollY;calKeep=true;nav({v:'editFlight',id:b.dataset.id})});
+  box.querySelectorAll('.calb').forEach(b=>b.onclick=()=>{if(b.dataset.nop)return;listScroll=window.scrollY;calKeep=true;nav({v:'editFlight',id:b.dataset.id})});
   /* yukarı kaydırıp en başa gelince 6 ay daha eski eklenir (sayfa yerinde kalır) */
   const top=$('#caltop');if(top&&!top.hidden&&'IntersectionObserver' in window){const io=new IntersectionObserver(en=>{if(!en.some(e=>e.isIntersecting))return;io.disconnect();
       const anchor=box.querySelector('.calm'),y0=anchor?anchor.getBoundingClientRect().top:0;calFrom=addM(calFrom,-6);drawCal();const a2=box.querySelector(`.calm[data-ym="${anchor&&anchor.dataset.ym}"]`);if(a2)window.scrollBy(0,a2.getBoundingClientRect().top-y0)},{rootMargin:'300px 0px 0px 0px'});
