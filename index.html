@@ -421,7 +421,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <datalist id="dlAc"></datalist><datalist id="dlReg"></datalist><datalist id="dlPil"></datalist><datalist id="dlApt"></datalist>
 
 <script>
-const APP_VERSION='v254'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
+const APP_VERSION='v255'; /* her yeni sürümde güncellenir (sw.js içindeki CACHE adıyla aynı) */
 /* ---------- Depolama (IndexedDB) ---------- */
 const DBN='logbook', ST='kv';
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -853,7 +853,7 @@ async function payslipRead(file){const pdfjs=await loadPdfjs(),doc=await pdfjs.g
   const d=txt.match(/[ÜU]CRET\s*D[ÖO]NEM[İI]\s*:\s*([^\s|]+\s+\d{4})/i);if(d)o.donem=d[1];
   for(const k in o)if(!o[k])delete o[k];return o}
 /* Gelir vergisi tarifesi (ücretliler). 2027: yeniden değerleme oranına göre beklenen dilimler, tebliğ çıkınca kesinleştirilecek. */
-const GV_TAR={2026:{l:[190000,400000,1500000,5300000],ok:1},2027:{l:[240000,500000,1900000,6700000],ok:0}},GV_RT=[.15,.2,.27,.35,.4];
+const GV_TAR={2026:{l:[190000,400000,1500000,5300000],ok:1},2027:{l:[240000,500000,1900000,6700000],ok:1}},GV_RT=[.15,.2,.27,.35,.4];
 const gvTar=y=>GV_TAR[y]||GV_TAR[Math.max(...Object.keys(GV_TAR).map(Number).filter(k=>k<=y))]||GV_TAR[2026];
 function gvTax(y,m){const L=gvTar(y).l;let t=0,prev=0;for(let i=0;i<5;i++){const hi=i<4?L[i]:Infinity;if(m<=prev)break;t+=(Math.min(m,hi)-prev)*GV_RT[i];prev=hi}return t}
 /* Harcırah (01.01.2027 kuralları): yurt dışı/dış hat konaklama süresi = varış on-block → dönüş off-block.
